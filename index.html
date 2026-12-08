@@ -12,7 +12,7 @@
     :root {
       --bg: #0b0f19;
       --bg-soft: #111827;
-      --card: rgba(21, 29, 46, 0.88);
+      --card: rgba(21, 29, 46, 0.9);
       --card-solid: #151d2e;
       --border: rgba(255, 255, 255, 0.08);
       --text: #f1f5f9;
@@ -30,7 +30,7 @@
     body.light {
       --bg: #f1f5f9;
       --bg-soft: #e2e8f0;
-      --card: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.95);
       --card-solid: #ffffff;
       --border: rgba(15, 23, 42, 0.09);
       --text: #0f172a;
@@ -133,6 +133,7 @@
     /* Main Workspace */
     .main {
       flex: 1;
+      min-width: 0;
       padding: 14px 14px 96px;
       max-width: 1320px;
       margin: 0 auto;
@@ -151,6 +152,7 @@
       padding: 12px 16px;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
+      flex-wrap: wrap;
     }
 
     .topbar-title h2 { font-size: 16px; font-weight: 800; }
@@ -169,6 +171,7 @@
       cursor: pointer;
       font-size: 16px;
       transition: transform 0.15s ease, border-color 0.2s ease;
+      flex-shrink: 0;
     }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn:hover { border-color: var(--primary); }
@@ -185,10 +188,12 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
       box-shadow: 0 8px 20px var(--primary-glow);
       transition: transform 0.15s ease;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .btn-primary:active { transform: scale(0.96); }
 
@@ -203,7 +208,37 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
+
+    /* Quick Command Bar (Persian IME Safe) */
+    .command-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+    .command-bar textarea {
+      flex: 1;
+      min-width: 0;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      padding: 10px 14px;
+      border-radius: 14px;
+      outline: none;
+      resize: none;
+      min-height: 46px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .command-bar textarea::placeholder { font-size: 13px; color: var(--muted); }
+    .command-bar textarea:focus { border-color: var(--primary); }
+    .command-bar .btn-primary { min-height: 46px; padding: 0 18px; }
 
     /* Portfolio Load Banner */
     .load-banner {
@@ -259,6 +294,7 @@
       border-radius: var(--radius);
       padding: 16px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .card-head {
@@ -278,21 +314,6 @@
     .kpi-value { font-size: 22px; font-weight: 800; margin: 6px 0 3px; letter-spacing: -0.4px; }
     .kpi-foot { font-size: 11px; color: var(--muted); }
     .kpi-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-
-    /* Quick Command Bar */
-    .command-bar { display: flex; gap: 8px; margin-bottom: 16px; }
-    .command-bar input {
-      flex: 1;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13.5px;
-      padding: 12px 15px;
-      border-radius: 14px;
-      outline: none;
-    }
-    .command-bar input:focus { border-color: var(--primary); }
 
     /* Timeline */
     .timeline { display: flex; flex-direction: column; gap: 10px; }
@@ -316,9 +337,10 @@
       background: rgba(6, 182, 212, 0.11);
       padding: 5px 8px;
       border-radius: 10px;
+      flex-shrink: 0;
     }
     .event-item.ai-src .event-time { color: var(--primary); background: var(--primary-glow); }
-    .event-body { flex: 1; }
+    .event-body { flex: 1; min-width: 0; }
     .event-title { font-size: 13.5px; font-weight: 700; }
     .event-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
@@ -359,6 +381,7 @@
       border-radius: var(--radius);
       padding: 16px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
     .goal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
     .goal-title { font-size: 15px; font-weight: 800; }
@@ -435,7 +458,7 @@
       bottom: 12px;
       left: 12px;
       right: 12px;
-      background: rgba(18, 24, 38, 0.93);
+      background: rgba(18, 24, 38, 0.94);
       backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -496,12 +519,12 @@
       border: 1px solid var(--border);
       color: var(--text);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 15px;
       padding: 10px 12px;
       border-radius: 12px;
       outline: none;
     }
-    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .toast {
@@ -560,7 +583,7 @@
       <label>رمز اتصال (APP_SECRET)</label>
       <input id="cfgSecret" type="password" dir="ltr" value="sharif_6m_secret_1405" />
     </div>
-    <button class="btn-primary" style="width:100%; justify-content:center;" onclick="saveConfig()">اتصال و بارگذاری داشبورد</button>
+    <button class="btn-primary" style="width:100%;" onclick="saveConfig()">اتصال و بارگذاری داشبورد</button>
   </div>
 </div>
 
@@ -600,9 +623,9 @@
     </div>
     <div class="form-group">
       <label>یادداشت کوتاه (اختیاری)</label>
-      <input id="sessNotes" type="text" placeholder="مثلاً وسط پارت تماس داشتم یا سوالات سخت بود" />
+      <textarea id="sessNotes" rows="2" dir="rtl" lang="fa" placeholder="مثلاً وسط پارت تماس داشتم یا سوالات سخت بود"></textarea>
     </div>
-    <button class="btn-primary" style="width:100%; justify-content:center;" onclick="submitSession()">ثبت و بروزرسانی سرعت و فشار</button>
+    <button class="btn-primary" style="width:100%;" onclick="submitSession()">ثبت و بروزرسانی سرعت و فشار</button>
   </div>
 </div>
 
@@ -619,12 +642,12 @@
     </div>
     <div class="form-group">
       <label>عنوان ریزکار</label>
-      <input id="wiTitle" type="text" placeholder="مثلاً تمرین سری ۵ یا پیاده‌سازی ۱۲ ویس" />
+      <input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً تمرین سری ۵ یا پیاده‌سازی ۱۲ ویس" />
     </div>
     <div class="form-row">
       <div class="form-group">
         <label>واحد سنجش (مقیاس)</label>
-        <input id="wiUnit" type="text" placeholder="سوال / صفحه / جلسه / تست" />
+        <input id="wiUnit" type="text" dir="rtl" lang="fa" placeholder="سوال / صفحه / جلسه / تست" />
       </div>
       <div class="form-group">
         <label>حجم کل (تعداد واحد)</label>
@@ -633,7 +656,7 @@
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>تخمین ساعت کل کار (برای فشار نسبی)</label>
+        <label>تخمین ساعت کل کار</label>
         <input id="wiEstHrs" type="number" step="0.5" placeholder="مثلاً 6" />
       </div>
       <div class="form-group">
@@ -641,7 +664,7 @@
         <input id="wiDeadline" type="text" dir="ltr" placeholder="1405/09/25" />
       </div>
     </div>
-    <button class="btn-primary" style="width:100%; justify-content:center;" onclick="submitWorkItem()">ذخیره ریزکار</button>
+    <button class="btn-primary" style="width:100%;" onclick="submitWorkItem()">ذخیره ریزکار</button>
   </div>
 </div>
 
@@ -654,7 +677,7 @@
     </div>
     <div class="form-group">
       <label>عنوان هدف / پروژه</label>
-      <input id="gTitle" type="text" placeholder="مثلاً دوره سالیدورکس یا پروژه جدید استاد" />
+      <input id="gTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً دوره سالیدورکس یا پروژه جدید استاد" />
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -680,7 +703,7 @@
     <div class="form-row">
       <div class="form-group">
         <label>فاز اجرایی</label>
-        <input id="gPhase" type="text" value="فاز ۱" />
+        <input id="gPhase" type="text" dir="rtl" lang="fa" value="فاز ۱" />
       </div>
       <div class="form-group">
         <label>تخمین ساعت کل</label>
@@ -693,9 +716,9 @@
     </div>
     <div class="form-group">
       <label>استراتژی و توضیحات</label>
-      <textarea id="gNotes" rows="2" placeholder="جزئیات مهم برای کوچ هوشمند..."></textarea>
+      <textarea id="gNotes" rows="2" dir="rtl" lang="fa" placeholder="جزئیات مهم برای کوچ هوشمند..."></textarea>
     </div>
-    <button class="btn-primary" style="width:100%; justify-content:center;" onclick="submitGoal()">ثبت هدف در نقشه ۶ ماهه</button>
+    <button class="btn-primary" style="width:100%;" onclick="submitGoal()">ثبت هدف در نقشه ۶ ماهه</button>
   </div>
 </div>
 
@@ -721,7 +744,7 @@
       </nav>
     </div>
     <div style="display:flex; flex-direction:column; gap:8px;">
-      <button class="btn-primary" style="width:100%; justify-content:center;" onclick="openSessionModal()">⏱️ ثبت پارت واقعی</button>
+      <button class="btn-primary" style="width:100%;" onclick="openSessionModal()">⏱️ ثبت پارت واقعی</button>
       <button class="btn-ghost" style="width:100%;" onclick="openWorkItemModal()">🧩 ریزکار جدید</button>
       <button class="btn-ghost" style="width:100%;" onclick="openModal('setupModal')">⚙️ تنظیمات اتصال</button>
     </div>
@@ -745,7 +768,7 @@
     <!-- TAB 1: TODAY -->
     <section id="tab-today" class="tab-pane active">
       <div class="command-bar">
-        <input id="quickCmdInput" type="text" placeholder="کار لحظه‌آخری یا دستور سریع بنویس... (مثلاً: تا ساعت ۵ درگیر شدم برنامه عصر رو بازچینی کن)" onkeydown="if(event.key==='Enter') sendQuickChat()" />
+        <textarea id="quickCmdInput" rows="1" dir="rtl" lang="fa" placeholder="کار لحظه‌آخری یا دستور سریع بنویس... (مثلاً: تا ساعت ۵ درگیر شدم برنامه عصر رو بازچینی کن)"></textarea>
         <button class="btn-primary" onclick="sendQuickChat()">ارسال</button>
       </div>
 
@@ -936,6 +959,7 @@
   if (tg) {
     tg.ready();
     tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
     if (tg.colorScheme === 'light' && !localStorage.getItem('theme_pref')) {
       document.body.classList.add('light');
     }
@@ -1038,7 +1062,6 @@
     document.getElementById('syncTime').textContent = 'آخرین سینک: ' + STATE.now;
 
     const st = STATE.stats || {};
-    // Portfolio Load Banner
     const loadPct = st.portfolioLoadPct || 0;
     const reqD = st.portfolioReqDaily || 0;
     document.getElementById('loadTxt').textContent = `${reqD} ساعت/روز مورد نیاز (${loadPct}٪ ظرفیت)`;
@@ -1050,7 +1073,6 @@
     else if (loadPct >= 80) { lBadge.className = 'tag med'; lBadge.textContent = '🟠 فشار بالا ولی قابل مدیریت'; }
     else { lBadge.className = 'tag ok'; lBadge.textContent = '🟢 متعادل / دارای ظرفیت اضافه'; }
 
-    // KPIs
     document.getElementById('kpiUni').textContent = st.uniEfficiency !== null && st.uniEfficiency !== undefined ? st.uniEfficiency + '٪' : 'کالیبره نشده';
     document.getElementById('kpiDorm').textContent = st.dormEfficiency !== null && st.dormEfficiency !== undefined ? st.dormEfficiency + '٪' : 'کالیبره نشده';
     document.getElementById('kpiAvg').textContent = st.avgEfficiency !== null && st.avgEfficiency !== undefined ? st.avgEfficiency + '٪' : '--';
@@ -1281,6 +1303,19 @@
     document.getElementById('sessUnitLbl').textContent = (opt && opt.dataset.unit) || 'واحد';
   });
 
+  // Auto-grow & Persian IME-safe Enter handling for quick command bar
+  const quickCmdEl = document.getElementById('quickCmdInput');
+  quickCmdEl.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(120, Math.max(46, this.scrollHeight)) + 'px';
+  });
+  quickCmdEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      sendQuickChat();
+    }
+  });
+
   function openWorkItemModal() { openModal('workItemModal'); }
 
   async function submitSession() {
@@ -1350,10 +1385,10 @@
   }
 
   async function sendQuickChat() {
-    const inp = document.getElementById('quickCmdInput');
-    const text = inp.value.trim();
+    const text = quickCmdEl.value.trim();
     if (!text) return;
-    inp.value = '';
+    quickCmdEl.value = '';
+    quickCmdEl.style.height = '46px';
     const box = document.getElementById('quickReplyBox');
     const out = document.getElementById('quickReplyText');
     box.style.display = 'block';
