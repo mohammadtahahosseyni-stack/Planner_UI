@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>داشبورد هوشمند ۶ ماهه</title>
+  <title>داشبورد هوشمند ۶ ماهه v3.0</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
     :root {
       --bg: #0b0f19;
       --bg-soft: #111827;
-      --card: rgba(21, 29, 46, 0.9);
+      --card: rgba(21, 29, 46, 0.92);
       --card-solid: #151d2e;
       --border: rgba(255, 255, 255, 0.08);
       --text: #f1f5f9;
@@ -30,7 +30,7 @@
     body.light {
       --bg: #f1f5f9;
       --bg-soft: #e2e8f0;
-      --card: rgba(255, 255, 255, 0.95);
+      --card: rgba(255, 255, 255, 0.96);
       --card-solid: #ffffff;
       --border: rgba(15, 23, 42, 0.09);
       --text: #0f172a;
@@ -54,16 +54,18 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
+    .ltr { direction: ltr; unicode-bidi: embed; display: inline-block; }
+
     .app-shell { display: flex; min-height: 100vh; }
 
-    /* Sidebar (Tablet & Desktop) */
+    /* Sidebar */
     .sidebar {
       display: none;
-      width: 242px;
+      width: 246px;
       flex-shrink: 0;
       background: var(--card-solid);
       border-left: 1px solid var(--border);
-      padding: 22px 16px;
+      padding: 20px 15px;
       flex-direction: column;
       justify-content: space-between;
       position: sticky;
@@ -75,488 +77,275 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 4px 8px 20px;
+      padding: 4px 8px 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 42px; height: 42px; border-radius: 14px;
       background: linear-gradient(135deg, var(--primary), var(--cyan));
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #fff;
-      box-shadow: 0 8px 22px var(--primary-glow);
-      font-size: 17px;
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+      box-shadow: 0 8px 22px var(--primary-glow); font-size: 16px;
     }
-
     .brand h1 { font-size: 15px; font-weight: 800; }
     .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
 
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
     .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      width: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 12px 14px;
-      border-radius: 13px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-align: right;
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      padding: 11px 13px; border-radius: 13px; cursor: pointer; transition: all 0.2s ease; text-align: right;
     }
     .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-    .nav-btn.active {
-      background: var(--primary-glow);
-      color: var(--primary);
-      border-color: rgba(16, 185, 129, 0.32);
-    }
-    .nav-btn .badge {
-      margin-right: auto;
-      background: var(--rose);
-      color: #fff;
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 99px;
-      font-weight: 700;
-    }
+    .nav-btn.active { background: var(--primary-glow); color: var(--primary); border-color: rgba(16, 185, 129, 0.32); }
+    .nav-btn .badge { margin-right: auto; background: var(--rose); color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 99px; font-weight: 700; }
 
-    /* Main Workspace */
-    .main {
-      flex: 1;
-      min-width: 0;
-      padding: 14px 14px 96px;
-      max-width: 1320px;
-      margin: 0 auto;
-      width: 100%;
-    }
+    .main { flex: 1; min-width: 0; padding: 14px 14px 96px; max-width: 1360px; margin: 0 auto; width: 100%; }
 
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px; background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); padding: 12px 15px; border-radius: var(--radius); box-shadow: var(--shadow);
     }
-
     .topbar-title h2 { font-size: 16px; font-weight: 800; }
     .topbar-title p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; }
 
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 16px;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-      flex-shrink: 0;
+      width: 37px; height: 37px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); display: grid; place-items: center;
+      cursor: pointer; font-size: 15px; transition: transform 0.15s ease; flex-shrink: 0;
     }
     .icon-btn:active { transform: scale(0.92); }
-    .icon-btn:hover { border-color: var(--primary); }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #059669);
-      color: #fff;
-      border: none;
-      padding: 10px 15px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      box-shadow: 0 8px 20px var(--primary-glow);
-      transition: transform 0.15s ease;
-      white-space: nowrap;
-      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), #059669); color: #fff; border: none;
+      padding: 9px 14px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 8px 20px var(--primary-glow); white-space: nowrap; flex-shrink: 0;
     }
     .btn-primary:active { transform: scale(0.96); }
-
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 8px 13px; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.38);
+      padding: 8px 13px; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
     .btn-ghost {
-      background: var(--bg-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      background: var(--bg-soft); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
 
-    /* Quick Command Bar (Persian IME Safe) */
-    .command-bar {
-      display: flex;
-      align-items: stretch;
-      gap: 8px;
-      margin-bottom: 16px;
-      width: 100%;
+    /* Live Timer Widget */
+    .timer-bar {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      box-shadow: var(--shadow);
     }
+    .timer-bar.paused {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(244, 63, 94, 0.08));
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .timer-clock { font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+    .timer-bar.paused .timer-clock { color: var(--amber); }
+
+    /* Location & Energy Strip */
+    .quick-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 14px; margin-bottom: 14px;
+    }
+    .seg-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .seg-btn {
+      font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .eng-btn {
+      width: 31px; height: 31px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .eng-btn.active { background: var(--violet); color: #fff; border-color: var(--violet); }
+
+    /* Command Bar */
+    .command-bar { display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px; width: 100%; }
     .command-bar textarea {
-      flex: 1;
-      min-width: 0;
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 16px;
-      line-height: 1.5;
-      padding: 10px 14px;
-      border-radius: 14px;
-      outline: none;
-      resize: none;
-      min-height: 46px;
-      max-height: 120px;
-      overflow-y: auto;
+      flex: 1; min-width: 0; background: var(--card-solid); border: 1px solid var(--border);
+      color: var(--text); font-family: inherit; font-size: 16px; line-height: 1.5;
+      padding: 10px 14px; border-radius: 14px; outline: none; resize: none; min-height: 46px; max-height: 120px;
     }
-    .command-bar textarea::placeholder { font-size: 13px; color: var(--muted); }
+    .command-bar textarea::placeholder { font-size: 12.5px; color: var(--muted); }
     .command-bar textarea:focus { border-color: var(--primary); }
     .command-bar .btn-primary { min-height: 46px; padding: 0 18px; }
 
-    /* Portfolio Load Banner */
-    .load-banner {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-    .load-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-    .load-track {
-      height: 10px;
-      background: var(--bg-soft);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .load-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--primary), var(--cyan));
-      transition: width 0.5s ease;
-    }
+    /* Load Banner */
+    .load-banner { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .load-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; }
+    .load-track { height: 9px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; }
+    .load-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--cyan)); transition: width 0.45s ease; }
     .load-fill.warn { background: linear-gradient(90deg, var(--amber), #fb923c); }
     .load-fill.over { background: linear-gradient(90deg, var(--rose), #fb7185); }
 
-    /* Grids */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      min-width: 0;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .card-head h3 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    /* Grids & Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 14px; }
+    .bento-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+    .card { background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow); min-width: 0; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; gap: 8px; flex-wrap: wrap; }
+    .card-head h3 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
     .card-sub { font-size: 11.5px; color: var(--muted); }
 
-    /* KPI Card */
-    .kpi { position: relative; overflow: hidden; padding: 14px 16px; }
+    .kpi { position: relative; overflow: hidden; padding: 13px 15px; }
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
-    .kpi-value { font-size: 22px; font-weight: 800; margin: 6px 0 3px; letter-spacing: -0.4px; }
+    .kpi-value { font-size: 21px; font-weight: 800; margin: 5px 0 3px; }
     .kpi-foot { font-size: 11px; color: var(--muted); }
     .kpi-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
 
     /* Timeline */
-    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .timeline { display: flex; flex-direction: column; gap: 9px; }
     .event-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-right: 4px solid var(--cyan);
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 13px;
+      background: var(--bg-soft); border: 1px solid var(--border); border-right: 4px solid var(--cyan);
     }
     .event-item.ai-src { border-right-color: var(--primary); }
     .event-time {
-      min-width: 86px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--cyan);
-      text-align: center;
-      background: rgba(6, 182, 212, 0.11);
-      padding: 5px 8px;
-      border-radius: 10px;
-      flex-shrink: 0;
+      min-width: 92px; font-size: 11.5px; font-weight: 700; color: var(--cyan); text-align: center;
+      background: rgba(6, 182, 212, 0.11); padding: 5px 8px; border-radius: 9px; flex-shrink: 0;
     }
     .event-item.ai-src .event-time { color: var(--primary); background: var(--primary-glow); }
     .event-body { flex: 1; min-width: 0; }
-    .event-title { font-size: 13.5px; font-weight: 700; }
+    .event-title { font-size: 13px; font-weight: 700; }
     .event-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     /* Pills & Tags */
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; }
     .pill {
-      padding: 6px 13px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
-      font-family: inherit;
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-family: inherit;
     }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 8px;
-      background: rgba(139, 92, 246, 0.16);
-      color: #a78bfa;
-      white-space: nowrap;
-    }
+    .tag { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; background: rgba(139, 92, 246, 0.16); color: #a78bfa; white-space: nowrap; }
     .tag.crit { background: rgba(244, 63, 94, 0.22); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
     .tag.high { background: rgba(244, 63, 94, 0.15); color: var(--rose); }
     .tag.med { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
     .tag.ok { background: var(--primary-glow); color: var(--primary); }
 
     /* Goals & WorkItems */
-    .goals-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .goal-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      min-width: 0;
-    }
-    .goal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-    .goal-title { font-size: 15px; font-weight: 800; }
-
-    .prog-track { height: 8px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .goals-grid { display: grid; grid-template-columns: 1fr; gap: 13px; }
+    .goal-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow); min-width: 0; }
+    .goal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 9px; }
+    .goal-title { font-size: 14.5px; font-weight: 800; }
+    .prog-track { height: 7px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; margin: 7px 0; }
     .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--primary)); transition: width 0.45s ease; }
 
-    .work-items {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-    .wi-row {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 12px;
-    }
+    .work-items { margin-top: 11px; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .wi-row { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 13px; padding: 11px 12px; }
     .wi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
     .wi-metrics { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
     .wi-metrics b { color: var(--text); }
-    .wi-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+    .wi-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 
     .mini-btn {
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--card-solid);
-      color: var(--primary);
-      cursor: pointer;
+      font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card-solid); color: var(--primary); cursor: pointer;
     }
+    .mini-btn.del { color: #fb7185; }
+    .mini-btn.edit { color: var(--cyan); }
+
+    /* Accordion for Completed Items */
+    details.acc { margin-top: 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 15px; }
+    details.acc summary { cursor: pointer; font-weight: 800; font-size: 13.5px; color: var(--muted); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.acc[open] summary { margin-bottom: 12px; color: var(--primary); }
+
+    /* Exams Grid */
+    .exams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .exam-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 13px; padding: 11px 13px; border-right: 4px solid var(--violet); }
+    .exam-card.uni { border-right-color: var(--rose); }
+    .exam-card.clash { border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.08); }
 
     /* Simulator & Chart */
-    .sim-box { display: flex; flex-direction: column; gap: 14px; }
-    .sim-result {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 14px;
-      text-align: center;
-    }
-    .sim-num { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .sim-box { display: flex; flex-direction: column; gap: 13px; }
+    .sim-result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; background: var(--bg-soft); border: 1px solid var(--border); padding: 13px; border-radius: 13px; text-align: center; }
+    .sim-num { font-size: 19px; font-weight: 800; color: var(--primary); }
     .sim-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .chart-wrap {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      height: 170px;
-      padding: 14px 6px 4px;
-      border-bottom: 1px solid var(--border);
+    .chart-wrap { display: flex; align-items: flex-end; gap: 10px; height: 175px; padding: 14px 6px 4px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .bar-col { flex: 1; min-width: 44px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
+    .bar-val { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .bar-pair { display: flex; gap: 3px; align-items: flex-end; height: 115px; }
+    .bar-rect { width: 14px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--primary), var(--cyan)); min-height: 5px; }
+    .bar-rect.plan { background: linear-gradient(180deg, var(--violet), #6366f1); }
+    .bar-lbl { font-size: 10px; color: var(--muted); }
+
+    /* Archive Heatmap */
+    .heatmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+    .hm-cell {
+      border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-soft); transition: transform 0.15s ease;
     }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 6px; }
-    .bar-val { font-size: 11px; font-weight: 700; color: var(--muted); }
-    .bar-rect { width: 100%; max-width: 34px; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg, var(--primary), var(--cyan)); min-height: 6px; transition: height 0.4s ease; }
-    .bar-lbl { font-size: 10.5px; color: var(--muted); }
+    .hm-cell:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .hm-cell.l1 { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.3); }
+    .hm-cell.l2 { background: rgba(16, 185, 129, 0.32); border-color: rgba(16, 185, 129, 0.5); }
+    .hm-cell.l3 { background: rgba(16, 185, 129, 0.52); border-color: var(--primary); }
+    .hm-cell.selected { outline: 2px solid var(--cyan); }
 
     /* Proposals */
-    .prop-card { background: var(--bg-soft); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 15px; padding: 14px; margin-bottom: 10px; }
-    .prop-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .prop-card { background: var(--bg-soft); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .prop-actions { display: flex; gap: 8px; margin-top: 11px; }
 
-    /* Bottom Dock (Mobile) */
+    /* Bottom Dock (5 Tabs Mobile) */
     .bottom-dock {
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: rgba(18, 24, 38, 0.94);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
-      z-index: 50;
+      position: fixed; bottom: 10px; left: 10px; right: 10px;
+      background: rgba(18, 24, 38, 0.95); backdrop-filter: blur(18px); border: 1px solid var(--border);
+      border-radius: 19px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45); z-index: 50;
     }
-    body.light .bottom-dock { background: rgba(255,255,255,0.95); }
+    body.light .bottom-dock { background: rgba(255,255,255,0.96); }
     .dock-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 8px 4px;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 10.5px; font-weight: 700; padding: 7px 2px; border-radius: 13px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
     }
-    .dock-btn span.ico { font-size: 18px; }
+    .dock-btn span.ico { font-size: 17px; }
     .dock-btn.active { background: var(--primary-glow); color: var(--primary); }
 
     /* Modals & Forms */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 15px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      width: 100%;
-      max-width: 490px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .form-group { margin-bottom: 12px; }
+    .modal { background: var(--card-solid); border: 1px solid var(--border); border-radius: 21px; width: 100%; max-width: 500px; padding: 19px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+    .form-group { margin-bottom: 11px; }
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 15px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      outline: none;
+      width: 100%; background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; font-size: 14.5px; padding: 9px 12px; border-radius: 11px; outline: none;
     }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      background: var(--card-solid);
-      border: 1px solid var(--primary);
-      color: var(--text);
-      padding: 10px 18px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: var(--shadow);
-      z-index: 200;
-      transition: transform 0.25s ease;
+      position: fixed; top: 15px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: var(--card-solid); border: 1px solid var(--primary); color: var(--text);
+      padding: 10px 17px; border-radius: 13px; font-size: 12.5px; font-weight: 700;
+      box-shadow: var(--shadow); z-index: 200; transition: transform 0.25s ease;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
-
-    .empty { text-align: center; padding: 24px 10px; color: var(--muted); font-size: 13px; }
+    .empty { text-align: center; padding: 22px 10px; color: var(--muted); font-size: 13px; }
     .tab-pane { display: none; }
-    .tab-pane.active { display: block; animation: fadeIn 0.22s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Tablet & Desktop Upgrade */
     @media (min-width: 768px) {
       .sidebar { display: flex; }
       .bottom-dock { display: none; }
-      .main { padding: 22px 28px 40px; }
+      .main { padding: 20px 26px 40px; }
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-      .bento-grid { grid-template-columns: 1.2fr 1fr; }
+      .bento-grid { grid-template-columns: 1.15fr 1fr; }
       .goals-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
@@ -572,29 +361,63 @@
       <h3>🔐 اتصال امن به سرور شخصی</h3>
       <button class="icon-btn" onclick="closeModal('setupModal')">✕</button>
     </div>
-    <p style="font-size:12.5px; color:var(--muted); line-height:1.8; margin-bottom:14px;">
-      این اطلاعات فقط در حافظه محلی همین دستگاه ذخیره می‌شود و در کد گیت‌هاب وجود ندارد.
+    <p style="font-size:12.5px; color:var(--muted); line-height:1.8; margin-bottom:13px;">
+      اطلاعات فقط در حافظه محلی دستگاه ذخیره می‌شود.
     </p>
     <div class="form-group">
-      <label>لینک Web App (از Google Apps Script)</label>
+      <label>لینک Web App (Google Apps Script)</label>
       <input id="cfgUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
     <div class="form-group">
       <label>رمز اتصال (APP_SECRET)</label>
       <input id="cfgSecret" type="password" dir="ltr" value="sharif_6m_secret_1405" />
     </div>
-    <button class="btn-primary" style="width:100%;" onclick="saveConfig()">اتصال و بارگذاری داشبورد</button>
+    <button class="btn-primary" style="width:100%;" onclick="saveConfig()">اتصال و بارگذاری</button>
   </div>
 </div>
 
-<!-- 2. Log Work Session Modal -->
+<!-- 2. Stop Timer & Log Modal -->
+<div id="stopTimerModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-head">
+      <h3>⏹ پایان پارت و ثبت نهایی</h3>
+      <button class="icon-btn" onclick="closeModal('stopTimerModal')">✕</button>
+    </div>
+    <p id="stopTimerSummary" style="font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.8;"></p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>پیشرفت این پارت (<span id="stUnit1">واحد</span>)</label>
+        <input id="stDelta" type="number" step="0.1" placeholder="مثلاً 1.5" />
+      </div>
+      <div class="form-group">
+        <label>یا پیشرفت کل جدید (اختیاری)</label>
+        <input id="stTotal" type="number" step="0.1" placeholder="مثلاً 17 از 24" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>پرتی اضافه حین کار (دقیقه، جدا از پازها)</label>
+      <input id="stWaste" type="number" step="5" value="0" />
+    </div>
+    <div class="form-group">
+      <label>یادداشت کوتاه</label>
+      <input id="stNotes" type="text" dir="rtl" lang="fa" placeholder="توضیح دلخواه..." />
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" style="flex:1;" onclick="confirmStopTimer()">✅ ذخیره و بستن پارت</button>
+      <button class="btn-danger" onclick="cancelActiveTimer()">لغو کامل</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Manual Log / Edit Session Modal -->
 <div id="sessionModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head">
-      <h3>⏱️ ثبت پارت واقعی (راستی‌آزمایی سرعت)</h3>
+      <h3 id="sessModalTitle">⏱️ ثبت پارت دستی</h3>
       <button class="icon-btn" onclick="closeModal('sessionModal')">✕</button>
     </div>
-    <div class="form-group">
+    <input id="editSessId" type="hidden" value="" />
+    <div class="form-group" id="sessItemGroup">
       <label>درس و زیرکار</label>
       <select id="sessItem"></select>
     </div>
@@ -602,155 +425,172 @@
       <div class="form-group">
         <label>مکان مطالعه</label>
         <select id="sessLoc">
+          <option value="خانه">🏠 خانه</option>
+          <option value="خوابگاه">🛏️ خوابگاه</option>
           <option value="دانشگاه">🏛️ دانشگاه</option>
-          <option value="خوابگاه">🏠 خوابگاه</option>
         </select>
       </div>
       <div class="form-group">
-        <label>مقدار انجام‌شده (<span id="sessUnitLbl">واحد</span>)</label>
-        <input id="sessUnits" type="number" step="0.5" placeholder="مثلاً 3" />
+        <label>مقدار این پارت (<span id="sessUnitLbl">واحد</span>)</label>
+        <input id="sessUnits" type="number" step="0.1" placeholder="مثلاً 1" />
       </div>
+    </div>
+    <div class="form-group" id="sessNewTotalGroup">
+      <label>یا عدد کل جدید (اختیاری — اگر پر کنی خود سیستم تفاضل می‌گیرد)</label>
+      <input id="sessNewTotal" type="number" step="0.1" placeholder="مثلاً رسیدم به جلسه 17" />
     </div>
     <div class="form-row">
       <div class="form-group">
         <label>زمان کل تقویمی (ساعت)</label>
-        <input id="sessCal" type="number" step="0.25" value="2" />
+        <input id="sessCal" type="number" step="0.1" value="2" />
       </div>
       <div class="form-group">
         <label>زمان مفید واقعی (ساعت)</label>
-        <input id="sessFoc" type="number" step="0.25" value="1.5" />
+        <input id="sessFoc" type="number" step="0.1" value="1.5" />
       </div>
     </div>
     <div class="form-group">
-      <label>یادداشت کوتاه (اختیاری)</label>
-      <textarea id="sessNotes" rows="2" dir="rtl" lang="fa" placeholder="مثلاً وسط پارت تماس داشتم یا سوالات سخت بود"></textarea>
+      <label>یادداشت کوتاه</label>
+      <textarea id="sessNotes" rows="2" dir="rtl" lang="fa"></textarea>
     </div>
-    <button class="btn-primary" style="width:100%;" onclick="submitSession()">ثبت و بروزرسانی سرعت و فشار</button>
+    <button class="btn-primary" style="width:100%;" onclick="submitSession()">ذخیره و بازمحاسبه آمار</button>
   </div>
 </div>
 
-<!-- 3. Add WorkItem Modal -->
+<!-- 4. Add / Edit WorkItem Modal -->
 <div id="workItemModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head">
-      <h3>🧩 افزودن ریزکار و مقیاس جدید</h3>
+      <h3 id="wiModalTitle">🧩 افزودن / ویرایش ریزکار</h3>
       <button class="icon-btn" onclick="closeModal('workItemModal')">✕</button>
     </div>
+    <input id="wiEditId" type="hidden" value="" />
     <div class="form-group">
-      <label>زیرمجموعه کدام درس/هدف؟</label>
+      <label>زیرمجموعه هدف</label>
       <select id="wiGoal"></select>
     </div>
     <div class="form-group">
       <label>عنوان ریزکار</label>
-      <input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً تمرین سری ۵ یا پیاده‌سازی ۱۲ ویس" />
+      <input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً پاک‌نویس جزوه یا تمرین سری ۶" />
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>واحد سنجش (مقیاس)</label>
-        <input id="wiUnit" type="text" dir="rtl" lang="fa" placeholder="سوال / صفحه / جلسه / تست" />
+        <label>واحد سنجش</label>
+        <input id="wiUnit" type="text" dir="rtl" lang="fa" placeholder="جلسه / سوال / درصد" />
       </div>
       <div class="form-group">
-        <label>حجم کل (تعداد واحد)</label>
-        <input id="wiTotal" type="number" step="1" placeholder="مثلاً 10" />
+        <label>حجم کل (واحد)</label>
+        <input id="wiTotal" type="number" step="1" />
       </div>
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>تخمین ساعت کل کار</label>
-        <input id="wiEstHrs" type="number" step="0.5" placeholder="مثلاً 6" />
+        <label>تخمین ساعت کل</label>
+        <input id="wiEstHrs" type="number" step="0.5" />
       </div>
       <div class="form-group">
         <label>ددلاین شمسی (YYYY/MM/DD)</label>
-        <input id="wiDeadline" type="text" dir="ltr" placeholder="1405/09/25" />
+        <input id="wiDeadline" type="text" dir="ltr" placeholder="1405/10/04" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>روزهای تکرار کلاسی (مثلاً: شنبه,دوشنبه)</label>
+        <input id="wiRecDays" type="text" dir="rtl" lang="fa" placeholder="خالی یا شنبه,دوشنبه" />
+      </div>
+      <div class="form-group">
+        <label>گام افزایش خودکار</label>
+        <input id="wiRecStep" type="number" step="1" value="0" />
       </div>
     </div>
     <button class="btn-primary" style="width:100%;" onclick="submitWorkItem()">ذخیره ریزکار</button>
   </div>
 </div>
 
-<!-- 4. Add New 6M Goal Modal -->
+<!-- 5. Add Goal Modal -->
 <div id="goalModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head">
-      <h3>🎯 افزودن هدف کلان جدید به برنامه ۶ ماهه</h3>
+      <h3>🎯 افزودن هدف کلان جدید</h3>
       <button class="icon-btn" onclick="closeModal('goalModal')">✕</button>
     </div>
-    <div class="form-group">
-      <label>عنوان هدف / پروژه</label>
-      <input id="gTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً دوره سالیدورکس یا پروژه جدید استاد" />
-    </div>
+    <div class="form-group"><label>عنوان هدف</label><input id="gTitle" type="text" dir="rtl" lang="fa" /></div>
     <div class="form-row">
-      <div class="form-group">
-        <label>دسته‌بندی</label>
-        <select id="gCat">
-          <option value="دانشگاه">دانشگاه</option>
-          <option value="کنکور">کنکور</option>
-          <option value="پروژه">پروژه</option>
-          <option value="زبان">زبان</option>
-          <option value="شخصی">شخصی</option>
-        </select>
+      <div class="form-group"><label>دسته</label>
+        <select id="gCat"><option>دانشگاه</option><option>کنکور</option><option>پروژه</option><option>زبان</option><option>شخصی</option></select>
       </div>
-      <div class="form-group">
-        <label>اولویت</label>
-        <select id="gPrio">
-          <option value="بسیار بالا">بسیار بالا</option>
-          <option value="بالا">بالا</option>
-          <option value="متوسط" selected>متوسط</option>
-          <option value="شناور">شناور</option>
-        </select>
+      <div class="form-group"><label>اولویت</label>
+        <select id="gPrio"><option>بسیار بالا</option><option>بالا</option><option selected>متوسط</option><option>شناور</option></select>
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group">
-        <label>فاز اجرایی</label>
-        <input id="gPhase" type="text" dir="rtl" lang="fa" value="فاز ۱" />
-      </div>
-      <div class="form-group">
-        <label>تخمین ساعت کل</label>
-        <input id="gEst" type="number" step="1" placeholder="مثلاً 20" />
-      </div>
+      <div class="form-group"><label>فاز</label><input id="gPhase" type="text" dir="rtl" value="فاز ۱" /></div>
+      <div class="form-group"><label>تخمین ساعت</label><input id="gEst" type="number" step="1" value="20" /></div>
     </div>
-    <div class="form-group">
-      <label>ددلاین شمسی (YYYY/MM/DD)</label>
-      <input id="gDeadline" type="text" dir="ltr" placeholder="1405/11/01" />
+    <div class="form-group"><label>ددلاین شمسی</label><input id="gDeadline" type="text" dir="ltr" placeholder="1405/11/03" /></div>
+    <div class="form-group"><label>استراتژی</label><textarea id="gNotes" rows="2" dir="rtl" lang="fa"></textarea></div>
+    <button class="btn-primary" style="width:100%;" onclick="submitGoal()">ثبت هدف</button>
+  </div>
+</div>
+
+<!-- 6. Add Mock Exam Score Modal -->
+<div id="mockModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-head">
+      <h3>📝 ثبت کارنامه آزمون آزمایشی (مدرسان شریف)</h3>
+      <button class="icon-btn" onclick="closeModal('mockModal')">✕</button>
     </div>
-    <div class="form-group">
-      <label>استراتژی و توضیحات</label>
-      <textarea id="gNotes" rows="2" dir="rtl" lang="fa" placeholder="جزئیات مهم برای کوچ هوشمند..."></textarea>
+    <div class="form-row">
+      <div class="form-group"><label>عنوان آزمون</label><input id="mkName" type="text" dir="rtl" placeholder="آزمون آزمایشی سوم" /></div>
+      <div class="form-group"><label>تاریخ شمسی</label><input id="mkDate" type="text" dir="ltr" placeholder="1405/09/27" /></div>
     </div>
-    <button class="btn-primary" style="width:100%;" onclick="submitGoal()">ثبت هدف در نقشه ۶ ماهه</button>
+    <div class="form-row">
+      <div class="form-group"><label>درصد جامدات</label><input id="mkJam" type="number" step="1" /></div>
+      <div class="form-group"><label>درصد ارتعاشات/دینامیک</label><input id="mkVib" type="number" step="1" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>درصد ساخت و تولید</label><input id="mkMfg" type="number" step="1" /></div>
+      <div class="form-group"><label>درصد ریاضیات</label><input id="mkMath" type="number" step="1" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>درصد زبان</label><input id="mkLang" type="number" step="1" /></div>
+      <div class="form-group"><label>تراز / رتبه کل</label><input id="mkTraz" type="text" dir="ltr" placeholder="مثلاً 6400" /></div>
+    </div>
+    <div class="form-group"><label>نقاط ضعف و تحلیل کوتاه</label><textarea id="mkWeak" rows="2" dir="rtl" lang="fa"></textarea></div>
+    <button class="btn-primary" style="width:100%;" onclick="submitMockExam()">ذخیره نتیجه آزمون</button>
   </div>
 </div>
 
 <div class="app-shell">
-  <!-- Tablet/Desktop Sidebar -->
+  <!-- Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <div class="brand-icon">۶M</div>
+        <div class="brand-icon">v3</div>
         <div>
           <h1>کوچ ۶ ماهه</h1>
-          <span>موتور تطبیقی v2.2</span>
+          <span>موتور مهندسی نسخه ۳.۰</span>
         </div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
-        <button class="nav-btn" data-tab="roadmap" onclick="switchTab('roadmap')">🎯 نقشه ۶ ماهه</button>
-        <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">📈 تحلیل و شبیه‌ساز</button>
+        <button class="nav-btn" data-tab="roadmap" onclick="switchTab('roadmap')">🎯 ۶ ماهه و امتحانات</button>
+        <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">📈 شبیه‌ساز و پارت‌ها</button>
+        <button class="nav-btn" data-tab="archive" onclick="switchTab('archive')">🗓️ آرشیو ۵ ماهه</button>
         <button class="nav-btn" data-tab="coach" onclick="switchTab('coach')">
           🤖 پیشنهادها و کوچ
           <span id="sidePropBadge" class="badge" style="display:none;">0</span>
         </button>
       </nav>
     </div>
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      <button class="btn-primary" style="width:100%;" onclick="openSessionModal()">⏱️ ثبت پارت واقعی</button>
+    <div style="display:flex; flex-direction:column; gap:7px;">
+      <button class="btn-primary" style="width:100%;" onclick="openSessionModal()">⏱️ ثبت پارت دستی</button>
       <button class="btn-ghost" style="width:100%;" onclick="openWorkItemModal()">🧩 ریزکار جدید</button>
       <button class="btn-ghost" style="width:100%;" onclick="openModal('setupModal')">⚙️ تنظیمات اتصال</button>
     </div>
   </aside>
 
-  <!-- Main Content -->
+  <!-- Main Workspace -->
   <main class="main">
     <header class="topbar">
       <div class="topbar-title">
@@ -767,12 +607,47 @@
 
     <!-- TAB 1: TODAY -->
     <section id="tab-today" class="tab-pane active">
+      <!-- Live Timer Widget -->
+      <div id="liveTimerBar" class="timer-bar" style="display:none;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">⏱️ پارت فعال (<span id="tmrLoc">--</span> • شروع <span id="tmrStart" class="ltr">--</span>)</div>
+          <div id="tmrTitle" style="font-size:15px; font-weight:800; margin-top:2px;">--</div>
+          <div id="tmrMeta" style="font-size:11.5px; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div id="tmrClock" class="timer-clock ltr">00:00:00</div>
+          <div style="display:flex; gap:6px;">
+            <button id="tmrPauseBtn" class="btn-amber" onclick="toggleTimerPause()">⏸ پاز</button>
+            <button class="btn-primary" onclick="openStopTimerModal()">⏹ پایان و ثبت</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Location & Energy Strip -->
+      <div class="quick-strip">
+        <div class="seg-group">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">📍 مکان امروز:</span>
+          <button class="seg-btn" data-loc="خانه" onclick="setLocation('خانه')">🏠 خانه</button>
+          <button class="seg-btn" data-loc="خوابگاه" onclick="setLocation('خوابگاه')">🛏️ خوابگاه</button>
+          <button class="seg-btn" data-loc="دانشگاه" onclick="setLocation('دانشگاه')">🏛️ دانشگاه</button>
+        </div>
+        <div class="seg-group">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">⚡ انرژی امروز:</span>
+          <button class="eng-btn" data-e="1" onclick="setEnergy(1)">۱</button>
+          <button class="eng-btn" data-e="2" onclick="setEnergy(2)">۲</button>
+          <button class="eng-btn" data-e="3" onclick="setEnergy(3)">۳</button>
+          <button class="eng-btn" data-e="4" onclick="setEnergy(4)">۴</button>
+          <button class="eng-btn" data-e="5" onclick="setEnergy(5)">۵</button>
+        </div>
+      </div>
+
+      <!-- Command Bar -->
       <div class="command-bar">
-        <textarea id="quickCmdInput" rows="1" dir="rtl" lang="fa" placeholder="کار لحظه‌آخری یا دستور سریع بنویس... (مثلاً: تا ساعت ۵ درگیر شدم برنامه عصر رو بازچینی کن)"></textarea>
+        <textarea id="quickCmdInput" rows="1" dir="rtl" lang="fa" placeholder="کار لحظه‌آخری یا دستور سریع بنویس... (مثلاً: برنامه امروز رو برای خونه بچین)"></textarea>
         <button class="btn-primary" onclick="sendQuickChat()">ارسال</button>
       </div>
 
-      <div id="quickReplyBox" class="card" style="display:none; margin-bottom:16px; border-color:var(--primary);">
+      <div id="quickReplyBox" class="card" style="display:none; margin-bottom:14px; border-color:var(--primary);">
         <div class="card-head" style="margin-bottom:6px;">
           <h3>🤖 پاسخ فوری کوچ</h3>
           <button class="mini-btn" onclick="document.getElementById('quickReplyBox').style.display='none'">بستن</button>
@@ -780,41 +655,40 @@
         <div id="quickReplyText" style="font-size:13.5px; line-height:1.85;"></div>
       </div>
 
-      <!-- Portfolio Capacity Gauge -->
+      <!-- Portfolio Load -->
       <div class="load-banner">
         <div class="load-head">
           <span><b>⚖️ بار کل پورتفولیو:</b> <span id="loadTxt">--</span></span>
           <span id="loadBadge" class="tag ok">--</span>
         </div>
-        <div class="load-track">
-          <div id="loadFill" class="load-fill" style="width:0%"></div>
-        </div>
+        <div class="load-track"><div id="loadFill" class="load-fill" style="width:0%"></div></div>
       </div>
 
+      <!-- 4 KPIs (3 Separate Environments + Today Plan Realization) -->
       <div class="kpi-grid">
         <div class="card kpi">
           <div class="kpi-accent" style="background:var(--primary);"></div>
-          <div class="kpi-label">ضریب تمرکز دانشگاه</div>
-          <div id="kpiUni" class="kpi-value">--</div>
-          <div id="kpiCalib" class="kpi-foot">وضعیت کالیبراسیون</div>
+          <div class="kpi-label">🏠 تمرکز خانه</div>
+          <div id="kpiHome" class="kpi-value">--</div>
+          <div id="kpiSamples" class="kpi-foot">--</div>
         </div>
         <div class="card kpi">
           <div class="kpi-accent" style="background:var(--amber);"></div>
-          <div class="kpi-label">ضریب تمرکز خوابگاه</div>
+          <div class="kpi-label">🛏️ تمرکز خوابگاه</div>
           <div id="kpiDorm" class="kpi-value">--</div>
-          <div class="kpi-foot">بر اساس پارت‌های واقعی</div>
+          <div id="kpiUniSmall" class="kpi-foot">🏛️ دانشگاه: --</div>
         </div>
         <div class="card kpi">
           <div class="kpi-accent" style="background:var(--cyan);"></div>
-          <div class="kpi-label">میانگین کل بازدهی</div>
-          <div id="kpiAvg" class="kpi-value">--</div>
-          <div id="kpiSamples" class="kpi-foot">۰ نمونه ثبت‌شده</div>
+          <div class="kpi-label">🎯 تحقق برنامه امروز</div>
+          <div id="kpiPlanReal" class="kpi-value">--</div>
+          <div id="kpiPlanSub" class="kpi-foot">۰ از ۵.۵ ساعت مفید</div>
         </div>
         <div class="card kpi">
           <div class="kpi-accent" style="background:var(--violet);"></div>
-          <div class="kpi-label">میانگین انرژی اخیر</div>
-          <div id="kpiEnergy" class="kpi-value">--</div>
-          <div class="kpi-foot">مقیاس ۱ تا ۵</div>
+          <div class="kpi-label">⚡ انرژی اخیر / میانگین</div>
+          <div id="kpiEnergy" class="kpi-value ltr">--</div>
+          <div id="kpiAvgFocus" class="kpi-foot">تمرکز کل پارت‌ها: --</div>
         </div>
       </div>
 
@@ -824,9 +698,7 @@
             <h3>📅 تایم‌لاین ۳ روز آینده</h3>
             <span class="card-sub">آبی: تقویم اصلی • سبز: AI Planner</span>
           </div>
-          <div id="timelineList" class="timeline">
-            <div class="empty">در حال خواندن تقویم...</div>
-          </div>
+          <div id="timelineList" class="timeline"><div class="empty">در حال خواندن تقویم...</div></div>
         </div>
 
         <div class="card">
@@ -834,16 +706,24 @@
             <h3>🔥 اولویت‌های داغ (بر اساس فشار نسبی)</h3>
             <button class="mini-btn" onclick="openWorkItemModal()">+ ریزکار جدید</button>
           </div>
-          <div id="hotWorkItems" style="display:flex; flex-direction:column; gap:10px;">
-            <div class="empty">در حال بارگذاری...</div>
-          </div>
+          <div id="hotWorkItems" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: ROADMAP -->
+    <!-- TAB 2: ROADMAP & EXAMS -->
     <section id="tab-roadmap" class="tab-pane">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <!-- Upcoming Exams & Mock Exams Strip -->
+      <div class="card" style="margin-bottom:15px;">
+        <div class="card-head">
+          <h3>🎓 شمارش معکوس امتحانات ترم و آزمون‌های مدرسان شریف</h3>
+          <button class="mini-btn" onclick="openModal('mockModal')">+ ثبت کارنامه آزمون</button>
+        </div>
+        <div id="examsGrid" class="exams-grid"></div>
+        <div id="mockScoresWrap" style="margin-top:12px;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:13px;">
         <div id="catPills" class="pills"></div>
         <div style="display:flex; gap:8px;">
           <button class="btn-ghost" onclick="openModal('goalModal')">🎯 هدف کلان جدید</button>
@@ -851,6 +731,14 @@
         </div>
       </div>
       <div id="goalsContainer" class="goals-grid"></div>
+
+      <details id="completedAccordion" class="acc" style="display:none;">
+        <summary>
+          <span>✅ کارهای تکمیل‌شده (<span id="compCount">0</span>)</span>
+          <span style="font-size:11.5px;">برای مشاهده کلیک کن ▾</span>
+        </summary>
+        <div id="completedList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </details>
     </section>
 
     <!-- TAB 3: INSIGHTS & SIMULATOR -->
@@ -859,39 +747,31 @@
         <div class="card">
           <div class="card-head">
             <h3>🧮 شبیه‌ساز پیش‌بینی آینده</h3>
-            <span class="card-sub">بر پایه سرعت و تمرکز واقعی تو</span>
+            <span class="card-sub">بر پایه سرعت خالص و تمرکز ۳ محیط</span>
           </div>
           <div class="sim-box">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>انتخاب ریزکار</label>
+              <select id="simItem" onchange="updateSimulator()"></select>
+            </div>
             <div class="form-row">
-              <div class="form-group" style="margin-bottom:0;">
-                <label>انتخاب ریزکار</label>
-                <select id="simItem" onchange="updateSimulator()"></select>
-              </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label>مکان مطالعه آینده</label>
                 <select id="simLoc" onchange="updateSimulator()">
+                  <option value="home">🏠 خانه</option>
+                  <option value="dorm">🛏️ خوابگاه</option>
                   <option value="uni">🏛️ دانشگاه</option>
-                  <option value="dorm">🏠 خوابگاه</option>
                 </select>
               </div>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>زمان آزاد تقویمی در روزهای پیش رو: <b id="simHrsLbl" style="color:var(--primary);">۴ ساعت</b></label>
-              <input id="simRange" type="range" min="1" max="14" step="0.5" value="4" oninput="updateSimulator()" style="width:100%; accent-color:var(--primary);" />
+              <div class="form-group" style="margin-bottom:0;">
+                <label>تایم آزاد: <b id="simHrsLbl" style="color:var(--primary);">۴ ساعت</b></label>
+                <input id="simRange" type="range" min="1" max="14" step="0.5" value="4" oninput="updateSimulator()" style="width:100%; accent-color:var(--primary); margin-top:8px;" />
+              </div>
             </div>
             <div class="sim-result">
-              <div>
-                <div id="simFocusOut" class="sim-num">--</div>
-                <div class="sim-lbl">ساعت مفید واقعی</div>
-              </div>
-              <div>
-                <div id="simUnitsOut" class="sim-num">--</div>
-                <div id="simUnitName" class="sim-lbl">پیشروی تخمینی</div>
-              </div>
-              <div>
-                <div id="simRateOut" class="sim-num">--</div>
-                <div class="sim-lbl">ضریب تمرکز مبنا</div>
-              </div>
+              <div><div id="simFocusOut" class="sim-num ltr">--</div><div class="sim-lbl">ساعت مفید واقعی</div></div>
+              <div><div id="simUnitsOut" class="sim-num ltr">--</div><div id="simUnitName" class="sim-lbl">پیشروی تخمینی</div></div>
+              <div><div id="simRateOut" class="sim-num ltr">--</div><div class="sim-lbl">ضریب تمرکز مبنا</div></div>
             </div>
             <p id="simHint" style="font-size:12px; color:var(--muted); line-height:1.7;"></p>
           </div>
@@ -899,45 +779,78 @@
 
         <div class="card">
           <div class="card-head">
-            <h3>📊 روند بازدهی روزهای اخیر</h3>
-            <span class="card-sub">درصد تمرکز واقعی</span>
+            <h3>📊 تحقق برنامه (بنفش) در برابر تمرکز پارت (سبز)</h3>
+            <span class="card-sub">بالای ۱۰۰٪ = اضافه‌کاری</span>
           </div>
-          <div id="effChart" class="chart-wrap">
-            <div class="empty" style="width:100%;">هنوز لاگی ثبت نشده است.</div>
-          </div>
+          <div id="effChart" class="chart-wrap"></div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <!-- Adaptive Weekday Morning Routines -->
+      <div class="card" style="margin-top:15px;">
         <div class="card-head">
-          <h3>🧾 آخرین پارت‌های راستی‌آزمایی‌شده (Work Sessions)</h3>
+          <h3>🌅 روتین صبحگاهی تطبیقی (یادگیری خودکار بر اساس روز هفته)</h3>
+          <span class="card-sub">هر روز با شروع پارت اولت به‌روز می‌شود</span>
+        </div>
+        <div id="routinesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px;"></div>
+      </div>
+
+      <!-- Editable Work Sessions -->
+      <div class="card" style="margin-top:15px;">
+        <div class="card-head">
+          <h3>🧾 آخرین پارت‌های واقعی (قابل ویرایش و حذف)</h3>
+          <span class="card-sub">با هر تغییر، کل آمار شیت بازمحاسبه می‌شود</span>
         </div>
         <div id="sessionsList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
 
-    <!-- TAB 4: COACH & PROPOSALS -->
+    <!-- TAB 4: ARCHIVE HEATMAP -->
+    <section id="tab-archive" class="tab-pane">
+      <div class="card" style="margin-bottom:15px;">
+        <div class="card-head">
+          <h3>🗓️ تقویم حرارتی و آرشیو کامل مطالعه (حتی ۵ ماه قبل)</h3>
+          <button class="mini-btn" onclick="loadArchive(true)">🔄 بارگذاری مجدد آرشیو</button>
+        </div>
+        <p id="archiveSummary" style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">در حال بارگذاری...</p>
+        <div id="heatmapGrid" class="heatmap-grid"></div>
+      </div>
+
+      <div class="bento-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3 id="archiveDayTitle">📌 جزئیات روز انتخاب‌شده</h3>
+          </div>
+          <div id="archiveDayDetails"><div class="empty">روی هر روز در تقویم بالا کلیک کن تا پارت‌های دقیق آن روز باز شود.</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📊 سهم کل ساعت مفید به تفکیک درس/هدف</h3>
+          </div>
+          <div id="archiveGoalBars" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: COACH & PROPOSALS -->
     <section id="tab-coach" class="tab-pane">
       <div class="bento-grid">
         <div class="card">
           <div class="card-head">
-            <h3>💡 پیشنهادهای هوشمند منتظر تایید</h3>
-            <span class="card-sub">تغییر تقویم فقط با تایید تو</span>
+            <h3>💡 پیشنهادهای هوشمند فعال</h3>
+            <span class="card-sub">پیشنهادهای بالای ۲۴ ساعت خودکار منقضی می‌شوند</span>
           </div>
           <div id="proposalsList"></div>
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <h3>🧠 ممیزی و درخواست تحلیلی از کوچ</h3>
-          </div>
-          <p style="font-size:12.5px; color:var(--muted); line-height:1.8; margin-bottom:12px;">
-            برای ممیزی ظرفیت اهداف ۶ ماهه، چک کردن فشار ددلاین‌ها یا چیدن برنامه فردا روی تقویم، یک میانبر بزن:
-          </p>
+          <div class="card-head"><h3>🧠 ممیزی و درخواست تحلیلی از کوچ</h3></div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-            <button class="pill" onclick="runPresetChat('ظرفیت اهداف ۶ ماهه‌ام رو با توجه به بار روزانه و سرعت واقعیم ممیزی کن و بگو کدوما شدنیه و کدوما باید جابه‌جا بشه')">⚖️ ممیزی ظرفیت ۶ ماهه</button>
-            <button class="pill" onclick="runPresetChat('روند خستگی و بازدهی چند روز اخیرم رو تحلیل کن و بگو آیا نیاز به تایم تفریح و استراحت دارم یا باید فشار رو بیشتر کنم؟')">🩺 چک خستگی / بطالت</button>
-            <button class="pill" onclick="runPresetChat('برنامه فردا رو با توجه به فشار نسبی ددلاین‌ها و تقویم اصلیم برام بچین و تو AI Planner ثبت کن')">📅 چیدن برنامه فردا</button>
+            <button class="pill" onclick="runPresetChat('ظرفیت اهداف ۶ ماهه‌ام رو با توجه به امتحانات ترم، آزمون‌های مدرسان شریف و سرعت واقعیم ممیزی کن')">⚖️ ممیزی ظرفیت ۶ ماهه</button>
+            <button class="pill" onclick="runPresetChat('برنامه امتحانات دانشگاهم و تداخل‌ها رو چک کن و بگو از الان تا ۳ بهمن استراتژی دقیق چیه')">🎓 تحلیل امتحانات و تداخل‌ها</button>
+            <button class="pill" onclick="runPresetChat('روند خستگی، تمرکز و تحقق برنامه روزهای اخیرم رو تحلیل کن')">🩺 چک خستگی و بازدهی</button>
+            <button class="pill" onclick="runPresetChat('برنامه امروز رو با توجه به مکان فعلیم و فشار ددلاین‌ها بچین و تو AI Planner ثبت کن')">📅 چیدن برنامه امروز</button>
           </div>
           <div id="coachResponse" class="wi-row" style="display:none; font-size:13px; line-height:1.85;"></div>
         </div>
@@ -949,62 +862,55 @@
 <!-- Mobile Bottom Dock -->
 <nav class="bottom-dock">
   <button class="dock-btn active" data-tab="today" onclick="switchTab('today')"><span class="ico">📅</span>امروز</button>
-  <button class="dock-btn" data-tab="roadmap" onclick="switchTab('roadmap')"><span class="ico">🎯</span>۶ ماهه</button>
+  <button class="dock-btn" data-tab="roadmap" onclick="switchTab('roadmap')"><span class="ico">🎯</span>امتحانات</button>
   <button class="dock-btn" data-tab="insights" onclick="switchTab('insights')"><span class="ico">📈</span>شبیه‌ساز</button>
+  <button class="dock-btn" data-tab="archive" onclick="switchTab('archive')"><span class="ico">🗓️</span>آرشیو</button>
   <button class="dock-btn" data-tab="coach" onclick="switchTab('coach')"><span class="ico">🤖</span>کوچ</button>
 </nav>
 
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
-    tg.ready();
-    tg.expand();
+    tg.ready(); tg.expand();
     if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-    if (tg.colorScheme === 'light' && !localStorage.getItem('theme_pref')) {
-      document.body.classList.add('light');
-    }
+    if (tg.colorScheme === 'light' && !localStorage.getItem('theme_pref')) document.body.classList.add('light');
   }
   if (localStorage.getItem('theme_pref') === 'light') document.body.classList.add('light');
 
   let STATE = null;
+  let ARCHIVE = null;
   let ACTIVE_CAT = 'همه';
+  let TIMER_INTERVAL = null;
 
-  function haptic(type = 'light') {
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
-  }
-
+  function haptic(type = 'light') { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); }
   function toast(msg) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
+    el.textContent = msg; el.classList.add('show');
     setTimeout(() => el.classList.remove('show'), 2800);
   }
-
   function toggleTheme() {
-    haptic();
-    document.body.classList.toggle('light');
+    haptic(); document.body.classList.toggle('light');
     localStorage.setItem('theme_pref', document.body.classList.contains('light') ? 'light' : 'dark');
   }
-
   function openModal(id) { haptic(); document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   function switchTab(tab) {
     haptic();
-    const titles = { today: 'نمای امروز', roadmap: 'نقشه ۶ ماهه و مقیاس‌ها', insights: 'تحلیل و شبیه‌ساز آینده', coach: 'پیشنهادها و کوچ هوشمند' };
+    const titles = {
+      today: 'نمای امروز', roadmap: 'نقشه ۶ ماهه و امتحانات',
+      insights: 'شبیه‌ساز، روتین‌ها و پارت‌ها', archive: 'آرشیو و تقویم حرارتی', coach: 'پیشنهادها و کوچ هوشمند'
+    };
     document.getElementById('pageTitle').textContent = titles[tab] || '';
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'archive' && !ARCHIVE) loadArchive(false);
   }
 
   function getCfg() {
-    return {
-      url: localStorage.getItem('planner_api_url') || '',
-      secret: localStorage.getItem('planner_api_secret') || ''
-    };
+    return { url: localStorage.getItem('planner_api_url') || '', secret: localStorage.getItem('planner_api_secret') || '' };
   }
-
   function saveConfig() {
     const url = document.getElementById('cfgUrl').value.trim();
     const secret = document.getElementById('cfgSecret').value.trim();
@@ -1017,29 +923,40 @@
 
   async function loadData() {
     const { url, secret } = getCfg();
-    if (!url || !secret) {
-      openModal('setupModal');
-      return;
-    }
-    document.getElementById('syncTime').textContent = 'در حال همگام‌سازی با گوگل...';
+    if (!url || !secret) return openModal('setupModal');
+    document.getElementById('syncTime').textContent = 'در حال همگام‌سازی...';
     try {
       const res = await fetch(`${url}?secret=${encodeURIComponent(secret)}`, { redirect: 'follow' });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'خطای احراز هویت');
       STATE = json.data;
+      ARCHIVE = null;
       renderAll();
-      toast('داده‌ها به‌روزرسانی شد ✓');
+      toast('داده‌ها به‌روز شد ✓');
     } catch (err) {
       document.getElementById('syncTime').textContent = 'خطا در اتصال — تنظیمات را چک کن';
       toast('خطا: ' + err.message);
     }
   }
 
+  async function loadArchive(force) {
+    const { url, secret } = getCfg();
+    if (!url || !secret) return;
+    if (ARCHIVE && !force) return renderArchive();
+    document.getElementById('archiveSummary').textContent = 'در حال دریافت کل آرشیو از گوگل شیت...';
+    try {
+      const res = await fetch(`${url}?secret=${encodeURIComponent(secret)}&view=archive`, { redirect: 'follow' });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error);
+      ARCHIVE = json.data;
+      renderArchive();
+    } catch (e) { document.getElementById('archiveSummary').textContent = 'خطا: ' + e.message; }
+  }
+
   async function apiPost(action, extra = {}) {
     const { url, secret } = getCfg();
     const res = await fetch(url, {
-      method: 'POST',
-      redirect: 'follow',
+      method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ source: 'miniapp', secret, action, ...extra })
     });
@@ -1061,31 +978,148 @@
     if (!STATE) return;
     document.getElementById('syncTime').textContent = 'آخرین سینک: ' + STATE.now;
 
+    // Location & Energy Strip
+    document.querySelectorAll('.seg-btn[data-loc]').forEach(b => b.classList.toggle('active', b.dataset.loc === STATE.todayLocation));
+    const tEng = STATE.stats && STATE.stats.todayEnergy;
+    document.querySelectorAll('.eng-btn[data-e]').forEach(b => b.classList.toggle('active', Number(b.dataset.e) === Number(tEng)));
+
+    renderTimerWidget();
+
     const st = STATE.stats || {};
     const loadPct = st.portfolioLoadPct || 0;
-    const reqD = st.portfolioReqDaily || 0;
-    document.getElementById('loadTxt').textContent = `${reqD} ساعت/روز مورد نیاز (${loadPct}٪ ظرفیت)`;
+    document.getElementById('loadTxt').textContent = `${st.portfolioReqDaily || 0} ساعت/روز مورد نیاز (${loadPct}٪ ظرفیت)`;
     const fill = document.getElementById('loadFill');
     fill.style.width = Math.min(100, loadPct) + '%';
     fill.className = 'load-fill' + (loadPct > 100 ? ' over' : (loadPct >= 80 ? ' warn' : ''));
     const lBadge = document.getElementById('loadBadge');
-    if (loadPct > 100) { lBadge.className = 'tag crit'; lBadge.textContent = '🚨 سرریز ظرفیت — نیازمند بازچینی'; }
-    else if (loadPct >= 80) { lBadge.className = 'tag med'; lBadge.textContent = '🟠 فشار بالا ولی قابل مدیریت'; }
-    else { lBadge.className = 'tag ok'; lBadge.textContent = '🟢 متعادل / دارای ظرفیت اضافه'; }
+    if (loadPct > 100) { lBadge.className = 'tag crit'; lBadge.textContent = '🚨 سرریز ظرفیت'; }
+    else if (loadPct >= 80) { lBadge.className = 'tag med'; lBadge.textContent = '🟠 پرفشار ولی قابل مدیریت'; }
+    else { lBadge.className = 'tag ok'; lBadge.textContent = '🟢 متعادل'; }
 
-    document.getElementById('kpiUni').textContent = st.uniEfficiency !== null && st.uniEfficiency !== undefined ? st.uniEfficiency + '٪' : 'کالیبره نشده';
-    document.getElementById('kpiDorm').textContent = st.dormEfficiency !== null && st.dormEfficiency !== undefined ? st.dormEfficiency + '٪' : 'کالیبره نشده';
-    document.getElementById('kpiAvg').textContent = st.avgEfficiency !== null && st.avgEfficiency !== undefined ? st.avgEfficiency + '٪' : '--';
-    document.getElementById('kpiEnergy').textContent = st.avgEnergy !== null && st.avgEnergy !== undefined ? st.avgEnergy + ' / 5' : '--';
-    document.getElementById('kpiCalib').textContent = st.isCalibrated ? '✅ کالیبره با داده واقعی' : '⏳ منتظر ثبت پارت اول';
-    document.getElementById('kpiSamples').textContent = (st.sampleCount || 0) + ' نمونه واقعی ثبت‌شده';
+    // KPIs (3 environments + Plan Realization)
+    document.getElementById('kpiHome').textContent = st.homeEfficiency !== null ? st.homeEfficiency + '٪' : 'ثبت نشده';
+    document.getElementById('kpiDorm').textContent = st.dormEfficiency !== null ? st.dormEfficiency + '٪' : 'ثبت نشده';
+    document.getElementById('kpiUniSmall').textContent = '🏛️ دانشگاه: ' + (st.uniEfficiency !== null ? st.uniEfficiency + '٪' : 'کالیبره نشده');
+    document.getElementById('kpiSamples').textContent = `${st.sampleCount || 0} پارت واقعی ثبت‌شده`;
+    document.getElementById('kpiPlanReal').textContent = st.todayRealizationPct !== null ? st.todayRealizationPct + '٪' : '0٪';
+    document.getElementById('kpiPlanSub').textContent = `${st.todayActualHrs || 0} از ${st.todayPlannedHrs || 5.5} ساعت مفید`;
+    document.getElementById('kpiEnergy').textContent = st.avgEnergy !== null ? `${st.avgEnergy} / 5` : '--';
+    document.getElementById('kpiAvgFocus').textContent = 'تمرکز کل پارت‌ها: ' + (st.avgEfficiency !== null ? st.avgEfficiency + '٪' : '--');
 
     renderTimeline();
     renderHotWorkItems();
+    renderExams();
     renderRoadmap();
     renderInsights();
     renderProposals();
     populateSelects();
+  }
+
+  function renderTimerWidget() {
+    if (TIMER_INTERVAL) { clearInterval(TIMER_INTERVAL); TIMER_INTERVAL = null; }
+    const bar = document.getElementById('liveTimerBar');
+    const t = STATE.activeTimer;
+    if (!t || !t.active) { bar.style.display = 'none'; return; }
+
+    bar.style.display = 'flex';
+    bar.classList.toggle('paused', Boolean(t.paused));
+    document.getElementById('tmrTitle').textContent = t.title || t.item_id;
+    document.getElementById('tmrLoc').textContent = t.location_mode || STATE.todayLocation;
+    document.getElementById('tmrStart').textContent = t.started_hhmm || '--';
+    document.getElementById('tmrPauseBtn').textContent = t.paused ? '▶️ ادامه کار' : '⏸ پاز';
+
+    const updateClock = () => {
+      const nowMs = Date.now();
+      const curPause = t.paused && t.paused_at_ms ? (nowMs - t.paused_at_ms) : 0;
+      const totPause = (t.total_paused_ms || 0) + curPause;
+      const focSec = Math.max(0, Math.floor((nowMs - t.started_at_ms - totPause) / 1000));
+      const h = String(Math.floor(focSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((focSec % 3600) / 60)).padStart(2, '0');
+      const s = String(focSec % 60).padStart(2, '0');
+      document.getElementById('tmrClock').textContent = `${h}:${m}:${s}`;
+      document.getElementById('tmrMeta').textContent = t.paused
+        ? `⏸ متوقف‌شده • کل پاز: ${Math.round(totPause / 60000)} دقیقه`
+        : `در حال شمارش زمان مفید • کل پاز: ${Math.round(totPause / 60000)} دقیقه`;
+    };
+    updateClock();
+    TIMER_INTERVAL = setInterval(updateClock, 1000);
+  }
+
+  async function startTimerForItem(itemId, goalId, title, unit) {
+    try {
+      haptic('medium');
+      toast('در حال روشن کردن تایمر...');
+      await apiPost('timer_action', {
+        payload: { op: 'start', item_id: itemId, goal_id: goalId, title, unit, location_mode: STATE.todayLocation }
+      });
+      switchTab('today');
+      await loadData();
+    } catch (e) { toast('خطا: ' + e.message); }
+  }
+
+  async function toggleTimerPause() {
+    if (!STATE || !STATE.activeTimer || !STATE.activeTimer.active) return;
+    const op = STATE.activeTimer.paused ? 'resume' : 'pause';
+    try {
+      haptic('medium');
+      await apiPost('timer_action', { payload: { op } });
+      await loadData();
+    } catch (e) { toast('خطا: ' + e.message); }
+  }
+
+  function openStopTimerModal() {
+    const t = STATE && STATE.activeTimer;
+    if (!t || !t.active) return;
+    document.getElementById('stUnit1').textContent = t.unit || 'واحد';
+    document.getElementById('stopTimerSummary').textContent =
+      `پارت «${t.title}» از ساعت ${t.started_hhmm} (${t.location_mode}) | زمان خام: ~${t.elapsed_cal_hrs} ساعت | مفید تا الان: ~${t.elapsed_foc_hrs} ساعت (پاز: ${t.paused_min} دقیقه)`;
+    document.getElementById('stDelta').value = '';
+    document.getElementById('stTotal').value = '';
+    document.getElementById('stWaste').value = '0';
+    document.getElementById('stNotes').value = '';
+    openModal('stopTimerModal');
+  }
+
+  async function confirmStopTimer() {
+    const payload = {
+      op: 'stop',
+      units_done: Number(document.getElementById('stDelta').value) || 0,
+      new_total_done: document.getElementById('stTotal').value !== '' ? Number(document.getElementById('stTotal').value) : null,
+      extra_waste_min: Number(document.getElementById('stWaste').value) || 0,
+      notes: document.getElementById('stNotes').value.trim()
+    };
+    try {
+      haptic('medium'); closeModal('stopTimerModal'); toast('در حال بستن تایمر و ثبت پارت...');
+      await apiPost('timer_action', { payload });
+      await loadData();
+    } catch (e) { toast('خطا: ' + e.message); }
+  }
+
+  async function cancelActiveTimer() {
+    if (!confirm('تایمر فعلی بدون ثبت هیچ ساعتی لغو شود؟')) return;
+    closeModal('stopTimerModal');
+    await apiPost('timer_action', { payload: { op: 'cancel' } });
+    await loadData();
+  }
+
+  async function setLocation(loc) {
+    haptic();
+    document.querySelectorAll('.seg-btn[data-loc]').forEach(b => b.classList.toggle('active', b.dataset.loc === loc));
+    try {
+      await apiPost('set_location', { location_mode: loc });
+      if (STATE) STATE.todayLocation = loc;
+      toast(`📍 مکان امروز: ${loc}`);
+    } catch (e) { toast('خطا: ' + e.message); }
+  }
+
+  async function setEnergy(val) {
+    haptic();
+    document.querySelectorAll('.eng-btn[data-e]').forEach(b => b.classList.toggle('active', Number(b.dataset.e) === val));
+    try {
+      await apiPost('set_energy', { energy: val });
+      toast(`⚡ انرژی امروز (${val}/5) ثبت شد`);
+      loadData();
+    } catch (e) { toast('خطا: ' + e.message); }
   }
 
   function renderTimeline() {
@@ -1096,14 +1130,12 @@
     }
     el.innerHTML = STATE.events.map(ev => {
       const isAi = ev.source === 'AI Planner';
-      const [datePart, startT] = ev.start.split(' ');
-      const endT = (ev.end.split(' ')[1]) || '';
       return `
         <div class="event-item ${isAi ? 'ai-src' : ''}">
-          <div class="event-time">${startT} - ${endT}</div>
+          <div class="event-time ltr">${ev.start_time} - ${ev.end_time}</div>
           <div class="event-body">
             <div class="event-title">${escapeHtml(ev.title)}</div>
-            <div class="event-meta">${datePart} • ${isAi ? 'برنامه هوشمند (AI Planner)' : 'تقویم اصلی (خواندنی)'}</div>
+            <div class="event-meta">${escapeHtml(ev.jalali || ev.date)} • ${isAi ? 'AI Planner' : 'تقویم اصلی (خواندنی)'}</div>
           </div>
         </div>`;
     }).join('');
@@ -1111,30 +1143,23 @@
 
   function getAllWorkItems() {
     const list = [];
-    (STATE.goals || []).forEach(g => {
-      (g.work_items || []).forEach(w => list.push({ ...w, goal_title: g.title }));
-    });
+    (STATE.goals || []).forEach(g => (g.work_items || []).forEach(w => list.push({ ...w, goal_title: g.title })));
     return list;
   }
 
   function renderHotWorkItems() {
     const el = document.getElementById('hotWorkItems');
-    const items = getAllWorkItems()
-      .filter(i => i.status !== 'تکمیل')
-      .sort((a, b) => (b.capacity_share_pct || 0) - (a.capacity_share_pct || 0));
-
-    if (!items.length) {
-      el.innerHTML = '<div class="empty">ریزکار فعالی ثبت نشده؛ با دکمه بالا اضافه کن.</div>';
-      return;
-    }
+    const items = getAllWorkItems().filter(i => i.status !== 'تکمیل').sort((a, b) => (b.capacity_share_pct || 0) - (a.capacity_share_pct || 0));
+    if (!items.length) { el.innerHTML = '<div class="empty">همه ریزکارها تکمیل شده‌اند! 🎉</div>'; return; }
     el.innerHTML = items.slice(0, 6).map(w => renderWorkItemHtml(w, true)).join('');
   }
 
   function renderWorkItemHtml(w, showGoal) {
+    const isDone = w.status === 'تکمیل';
     const pct = w.progress_pct !== null && w.progress_pct !== undefined ? w.progress_pct : 0;
     const velTxt = w.real_velocity_unit_per_hr ? `${w.real_velocity_unit_per_hr} ${w.unit}/ساعت` : 'منتظر ۱ پارت';
-    const remTxt = w.est_remaining_calendar_hrs ? `~${w.est_remaining_calendar_hrs} ساعت` : 'نامشخص';
-    const dailyTxt = w.required_daily_hrs ? `${w.required_daily_hrs} ساعت/روز` : '--';
+    const remTxt = isDone ? 'تکمیل شد' : (w.est_remaining_calendar_hrs ? `~${w.est_remaining_calendar_hrs} ساعت` : 'نامشخص');
+    const dailyTxt = (!isDone && w.required_daily_hrs) ? `${w.required_daily_hrs} ساعت/روز` : '--';
     const p = pressureTag(w.deadline_pressure);
     const daysTxt = (w.days_left !== null && w.days_left !== undefined) ? (w.days_left < 0 ? 'گذشته!' : w.days_left + ' روز مانده') : '';
 
@@ -1147,16 +1172,57 @@
         ${w.total_units > 0 ? `<div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>` : ''}
         <div class="wi-metrics">
           <span>پیشرفت: <b>${w.done_units}/${w.total_units || '?'} ${escapeHtml(w.unit)}</b></span>
-          <span>سرعت: <b>${velTxt}</b></span>
+          <span>سرعت واقعی: <b>${velTxt}</b></span>
           <span>باقی‌مانده: <b>${remTxt}</b></span>
-          <span>بار روزانه: <b>${dailyTxt}</b></span>
-          ${daysTxt ? `<span>ددلاین: <b>${escapeHtml(w.deadline)} (${daysTxt})</b></span>` : ''}
+          ${!isDone ? `<span>بار روزانه: <b>${dailyTxt}</b></span>` : ''}
+          ${daysTxt ? `<span>ددلاین: <b class="ltr">${escapeHtml(w.deadline)}</b> (${daysTxt})</span>` : ''}
+          ${w.recurring_days ? `<span>🔄 تکرار: <b>${escapeHtml(w.recurring_days)}</b></span>` : ''}
         </div>
         <div class="wi-actions">
-          <button class="mini-btn" onclick="openSessionModal('${w.item_id}')">⏱️ ثبت پارت روی این مورد</button>
-          ${w.capacity_share_pct ? `<span style="font-size:11px; color:var(--muted);">سهم ظرفیت: ${w.capacity_share_pct}٪</span>` : ''}
+          ${!isDone ? `<button class="mini-btn" onclick="startTimerForItem('${w.item_id}','${w.goal_id}','${escapeJs(w.title)}','${escapeJs(w.unit)}')">▶️ شروع تایمر</button>` : ''}
+          ${!isDone ? `<button class="mini-btn" onclick="openSessionModal('${w.item_id}')">⏱️ ثبت دستی</button>` : ''}
+          <button class="mini-btn edit" onclick="openEditWorkItem('${w.item_id}')">✏️ ویرایش</button>
+          ${(!isDone && w.capacity_share_pct) ? `<span style="font-size:11px; color:var(--muted); margin-right:auto;">سهم ظرفیت: ${w.capacity_share_pct}٪</span>` : ''}
         </div>
       </div>`;
+  }
+
+  function renderExams() {
+    const grid = document.getElementById('examsGrid');
+    const exams = (STATE.exams || []).slice(0, 8);
+    if (!exams.length) { grid.innerHTML = '<div class="empty">امتحانی ثبت نشده.</div>'; }
+    else {
+      grid.innerHTML = exams.map(ex => {
+        const isUni = ex.type.includes('دانشگاه');
+        const dBadge = ex.days_left <= 7 ? 'crit' : (ex.days_left <= 20 ? 'med' : 'ok');
+        return `
+          <div class="exam-card ${isUni ? 'uni' : ''} ${ex.same_day_clash ? 'clash' : ''}">
+            <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+              <span style="font-size:12.5px; font-weight:800;">${escapeHtml(ex.title)}</span>
+              <span class="tag ${dBadge}">${ex.days_left} روز</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:5px;">
+              <span class="ltr">${escapeHtml(ex.date)} ${escapeHtml(ex.time)}</span> • ${escapeHtml(ex.type)}
+            </div>
+            ${ex.same_day_clash ? `<div style="font-size:11px; color:#fb7185; font-weight:700; margin-top:4px;">⚠️ هشدار: دو امتحان در یک روز!</div>` : ''}
+            ${ex.notes ? `<div style="font-size:11px; color:var(--muted); margin-top:3px;">${escapeHtml(ex.notes)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    const mkWrap = document.getElementById('mockScoresWrap');
+    const mocks = STATE.mockExams || [];
+    if (!mocks.length) { mkWrap.innerHTML = ''; return; }
+    mkWrap.innerHTML = `<div style="font-size:12px; font-weight:800; margin-bottom:7px; color:var(--muted);">📊 کارنامه‌های ثبت‌شده آزمون آزمایشی:</div>` +
+      mocks.slice().reverse().map(m => `
+        <div class="wi-row" style="margin-bottom:6px;">
+          <div class="wi-head"><span>${escapeHtml(m.name)} (<span class="ltr">${escapeHtml(m.date)}</span>)</span><span class="tag ok">تراز: ${escapeHtml(m.traz || '--')}</span></div>
+          <div class="wi-metrics">
+            <span>جامدات: <b>${m.jamdat}%</b></span><span>ارتعاشات: <b>${m.vibrations}%</b></span>
+            <span>ساخت: <b>${m.mfg}%</b></span><span>ریاضی: <b>${m.math}%</b></span><span>زبان: <b>${m.lang}%</b></span>
+          </div>
+          ${m.weaknesses ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">نقاط ضعف: ${escapeHtml(m.weaknesses)}</div>` : ''}
+        </div>`).join('');
   }
 
   function renderRoadmap() {
@@ -1165,29 +1231,36 @@
       `<button class="pill ${ACTIVE_CAT === c ? 'active' : ''}" onclick="ACTIVE_CAT='${c}'; renderRoadmap();">${escapeHtml(c)}</button>`
     ).join('');
 
+    const completedItems = getAllWorkItems().filter(i => i.status === 'تکمیل');
+    const acc = document.getElementById('completedAccordion');
+    if (completedItems.length) {
+      acc.style.display = 'block';
+      document.getElementById('compCount').textContent = completedItems.length;
+      document.getElementById('completedList').innerHTML = completedItems.map(w => renderWorkItemHtml(w, true)).join('');
+    } else { acc.style.display = 'none'; }
+
     const filtered = (STATE.goals || []).filter(g => ACTIVE_CAT === 'همه' || g.category === ACTIVE_CAT);
     document.getElementById('goalsContainer').innerHTML = filtered.map(g => {
       const pct = g.est_hours > 0 ? Math.min(100, Math.round((g.done_hours / g.est_hours) * 100)) : 0;
       const p = pressureTag(g.deadline_pressure);
+      const activeSub = (g.work_items || []).filter(w => w.status !== 'تکمیل');
       return `
         <div class="goal-card">
           <div class="goal-top">
             <div>
               <div class="goal-title">${escapeHtml(g.title)}</div>
-              <div class="card-sub">${escapeHtml(g.phase)} • ددلاین: ${escapeHtml(g.deadline || 'باز')}${g.days_left !== null && g.days_left !== undefined ? ` (${g.days_left} روز)` : ''}</div>
+              <div class="card-sub">${escapeHtml(g.phase)} • ددلاین: <span class="ltr">${escapeHtml(g.deadline || 'باز')}</span>${g.days_left !== null ? ` (${g.days_left} روز)` : ''}</div>
             </div>
             <span class="tag ${p.cls}">${escapeHtml(p.short)}</span>
           </div>
           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
-            <span>زمان مفید: <b style="color:var(--text);">${g.done_hours}</b> از ${g.est_hours} ساعت ${g.required_daily_hrs ? `• نیاز روزانه: ${g.required_daily_hrs}h` : ''}</span>
+            <span>مفید: <b style="color:var(--text);">${g.done_hours}</b> از ${g.est_hours} ساعت ${g.required_daily_hrs ? `• نیاز روزانه: ${g.required_daily_hrs}h` : ''}</span>
             <b>${pct}٪</b>
           </div>
           <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <p style="font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.7;">${escapeHtml(g.notes || '')}</p>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.7;">${escapeHtml(g.notes || '')}</p>
           <div class="work-items">
-            ${(g.work_items && g.work_items.length)
-              ? g.work_items.map(w => renderWorkItemHtml(w, false)).join('')
-              : '<div style="font-size:11.5px; color:var(--muted);">هنوز ریزکار مجزایی برای این سرفصل تعریف نشده.</div>'}
+            ${activeSub.length ? activeSub.map(w => renderWorkItemHtml(w, false)).join('') : '<div style="font-size:11.5px; color:var(--muted);">ریزکار فعالی باقی نمانده یا تعریف نشده.</div>'}
           </div>
         </div>`;
     }).join('');
@@ -1195,35 +1268,109 @@
 
   function renderInsights() {
     const chartEl = document.getElementById('effChart');
-    const logs = (STATE.logs || []).filter(l => l.eff > 0);
+    const logs = (STATE.logs || []).filter(l => l.actual > 0 || l.eff > 0);
     if (!logs.length) {
-      chartEl.innerHTML = '<div class="empty" style="width:100%;">با ثبت اولین پارت‌ها، نمودار بازدهی اینجا رسم می‌شود.</div>';
+      chartEl.innerHTML = '<div class="empty" style="width:100%;">هنوز لاگی ثبت نشده است.</div>';
     } else {
+      const maxVal = Math.max(100, ...logs.map(l => Math.max(l.realization || 0, l.eff || 0)));
       chartEl.innerHTML = logs.map(l => `
         <div class="bar-col">
-          <div class="bar-val">${l.eff}٪</div>
-          <div class="bar-rect" style="height:${Math.max(8, l.eff)}%"></div>
-          <div class="bar-lbl">${String(l.date).slice(5)}</div>
+          <div class="bar-val">${l.realization || 0}% / ${l.eff || 0}%</div>
+          <div class="bar-pair">
+            <div class="bar-rect plan" title="تحقق برنامه" style="height:${Math.max(6, Math.round(((l.realization || 0) / maxVal) * 100))}%"></div>
+            <div class="bar-rect" title="تمرکز پارت" style="height:${Math.max(6, Math.round(((l.eff || 0) / maxVal) * 100))}%"></div>
+          </div>
+          <div class="bar-lbl ltr">${escapeHtml(String(l.jalali || l.date).slice(5))}</div>
         </div>`).join('');
     }
 
+    // Weekday adaptive routines
+    const rEl = document.getElementById('routinesList');
+    rEl.innerHTML = (STATE.routines || []).map(r => `
+      <div class="wi-row" style="text-align:center;">
+        <div style="font-weight:800; font-size:13px;">${escapeHtml(r.day_name)}</div>
+        <div style="font-size:16px; font-weight:800; color:var(--primary); margin:4px 0;" class="ltr">${escapeHtml(r.start_hhmm)}</div>
+        <div style="font-size:11px; color:var(--muted);">${r.samples > 0 ? `${r.samples} نمونه واقعی` : 'پیش‌فرض اولیه'}</div>
+      </div>`).join('');
+
+    // Editable Sessions List
     const sEl = document.getElementById('sessionsList');
     const sessions = (STATE.sessions || []).slice().reverse();
-    if (!sessions.length) {
-      sEl.innerHTML = '<div class="empty">هنوز پارتی در Work_Sessions ثبت نشده است.</div>';
-    } else {
-      sEl.innerHTML = sessions.map(s => `
-        <div class="wi-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div style="font-size:13px; font-weight:700;">${escapeHtml(s.item_id)} • ${s.units_done} ${escapeHtml(s.unit)}</div>
-            <div style="font-size:11.5px; color:var(--muted);">${s.date} • ${escapeHtml(s.mode)} • ${s.foc_hrs} از ${s.cal_hrs} ساعت مفید</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            ${s.velocity ? `<span class="tag ok">سرعت: ${s.velocity}/h</span>` : ''}
-            ${s.focus_pct ? `<span class="tag">${s.focus_pct}٪ تمرکز</span>` : ''}
-          </div>
-        </div>`).join('');
+    if (!sessions.length) { sEl.innerHTML = '<div class="empty">هنوز پارتی ثبت نشده است.</div>'; return; }
+    sEl.innerHTML = sessions.map(s => `
+      <div class="wi-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:13px; font-weight:700;"><code>${escapeHtml(s.session_id)}</code> • ${escapeHtml(s.item_id)} • ${s.units_done} ${escapeHtml(s.unit)}</div>
+          <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(s.jalali || s.date)} • ${escapeHtml(s.mode)} • ${s.foc_hrs} از ${s.cal_hrs} ساعت مفید</div>
+          ${s.notes ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">${escapeHtml(s.notes)}</div>` : ''}
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          ${s.velocity ? `<span class="tag ok"><span class="ltr">${s.velocity}/h</span></span>` : ''}
+          ${s.focus_pct ? `<span class="tag">${s.focus_pct}٪ تمرکز</span>` : ''}
+          <button class="mini-btn edit" onclick="openEditSession('${s.session_id}')">✏️</button>
+          <button class="mini-btn del" onclick="deleteSessionUi('${s.session_id}')">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderArchive() {
+    if (!ARCHIVE) return;
+    document.getElementById('archiveSummary').textContent =
+      `کل آرشیو ثبت‌شده: ${ARCHIVE.totalSessions} پارت واقعی • مجموع ${ARCHIVE.totalFocusedHrs} ساعت مطالعه مفید خالص در ${ARCHIVE.days.length} روز فعال.`;
+
+    const grid = document.getElementById('heatmapGrid');
+    if (!ARCHIVE.days.length) { grid.innerHTML = '<div class="empty">هنوز روزی در آرشیو نیست.</div>'; }
+    else {
+      grid.innerHTML = ARCHIVE.days.map((d, idx) => {
+        const lvl = d.actual >= 5 ? 'l3' : (d.actual >= 3 ? 'l2' : (d.actual > 0 ? 'l1' : ''));
+        return `
+          <div class="hm-cell ${lvl} ${idx === 0 ? 'selected' : ''}" onclick="selectArchiveDay('${d.date}', this)">
+            <div style="font-size:11px; font-weight:700;" class="ltr">${escapeHtml(String(d.jalali).slice(5))}</div>
+            <div style="font-size:15px; font-weight:800; color:var(--text); margin:3px 0;" class="ltr">${d.actual}h</div>
+            <div style="font-size:10px; color:var(--muted);">${escapeHtml(d.mode || '--')}</div>
+          </div>`;
+      }).join('');
+      selectArchiveDay(ARCHIVE.days[0].date);
     }
+
+    const gWrap = document.getElementById('archiveGoalBars');
+    const maxH = Math.max(1, ...(ARCHIVE.goalTotals || []).map(g => g.hours));
+    gWrap.innerHTML = (ARCHIVE.goalTotals || []).map(g => `
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+          <span><b>${escapeHtml(g.title)}</b></span><span class="ltr"><b>${g.hours}h</b></span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.round((g.hours / maxH) * 100)}%"></div></div>
+      </div>`).join('') || '<div class="empty">داده‌ای نیست.</div>';
+  }
+
+  function selectArchiveDay(isoDate, el) {
+    if (el) {
+      document.querySelectorAll('.hm-cell').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    const d = (ARCHIVE.days || []).find(x => x.date === isoDate);
+    if (!d) return;
+    document.getElementById('archiveDayTitle').textContent = `📌 گزارش روز ${d.jalali} (${d.mode})`;
+    const det = document.getElementById('archiveDayDetails');
+    det.innerHTML = `
+      <div class="wi-metrics" style="margin-bottom:11px;">
+        <span>مفید: <b>${d.actual}h</b> از برنامه <b>${d.planned}h</b> (<b>${d.realization}%</b>)</span>
+        <span>تمرکز پارت‌ها: <b>${d.focus}%</b></span>
+        ${d.energy ? `<span>انرژی: <b class="ltr">${d.energy}/5</b></span>` : ''}
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${(d.sessions || []).map(s => `
+          <div class="wi-row">
+            <div class="wi-head"><span>${escapeHtml(s.goal_title)} — ${escapeHtml(s.item_title)}</span><span class="tag ok">${s.foc_hrs}h / ${s.cal_hrs}h</span></div>
+            <div class="wi-metrics">
+              <span>پیشرفت: <b>${s.units_done} ${escapeHtml(s.unit)}</b></span>
+              <span>مکان: <b>${escapeHtml(s.mode)}</b></span>
+              ${s.velocity ? `<span>سرعت: <b class="ltr">${s.velocity}/h</b></span>` : ''}
+            </div>
+            ${s.notes ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">${escapeHtml(s.notes)}</div>` : ''}
+          </div>`).join('') || '<div class="empty">پارتی ثبت نشده.</div>'}
+      </div>`;
   }
 
   function renderProposals() {
@@ -1231,16 +1378,12 @@
     const badge = document.getElementById('sidePropBadge');
     badge.style.display = props.length ? 'inline-block' : 'none';
     badge.textContent = props.length;
-
     const el = document.getElementById('proposalsList');
-    if (!props.length) {
-      el.innerHTML = '<div class="empty">در حال حاضر پیشنهادی منتظر تایید نیست.</div>';
-      return;
-    }
+    if (!props.length) { el.innerHTML = '<div class="empty">پیشنهاد فعالی منتظر تایید نیست.</div>'; return; }
     el.innerHTML = props.map(p => `
       <div class="prop-card">
-        <div style="font-weight:800; font-size:14px;">${escapeHtml(p.title)}</div>
-        <div style="font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.7;">${escapeHtml(p.details)}</div>
+        <div style="font-weight:800; font-size:13.5px;">${escapeHtml(p.title)}</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:5px; line-height:1.7;">${escapeHtml(p.details)}</div>
         <div class="prop-actions">
           <button class="btn-primary" onclick="resolveProp('${p.id}', true)">✅ تایید و اجرا</button>
           <button class="btn-ghost" onclick="resolveProp('${p.id}', false)">❌ رد کن</button>
@@ -1250,12 +1393,13 @@
 
   function populateSelects() {
     const items = getAllWorkItems();
-    const opts = items.map(w => `<option value="${w.item_id}" data-goal="${w.goal_id}" data-unit="${escapeHtml(w.unit)}">${escapeHtml(w.goal_title)} — ${escapeHtml(w.title)} (${escapeHtml(w.unit)})</option>`).join('');
-    document.getElementById('sessItem').innerHTML = opts || '<option value="">ابتدا یک ریزکار بساز</option>';
-    document.getElementById('simItem').innerHTML = opts || '<option value="">موردی نیست</option>';
-    document.getElementById('wiGoal').innerHTML = (STATE.goals || []).map(g =>
-      `<option value="${g.id}">${escapeHtml(g.title)}</option>`
+    const activeItems = items.filter(i => i.status !== 'تکمیل');
+    const opts = (activeItems.length ? activeItems : items).map(w =>
+      `<option value="${w.item_id}" data-goal="${w.goal_id}" data-unit="${escapeHtml(w.unit)}">${escapeHtml(w.title)} — ${escapeHtml(w.goal_title)}</option>`
     ).join('');
+    document.getElementById('sessItem').innerHTML = opts || '<option value="">ابتدا ریزکار بساز</option>';
+    document.getElementById('simItem').innerHTML = opts || '<option value="">موردی نیست</option>';
+    document.getElementById('wiGoal').innerHTML = (STATE.goals || []).map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
     updateSimulator();
   }
 
@@ -1265,32 +1409,35 @@
     document.getElementById('simHrsLbl').textContent = hrs + ' ساعت';
     const loc = document.getElementById('simLoc').value;
     const st = STATE.stats || {};
-    const rate = loc === 'uni'
-      ? (st.uniEfficiency || st.avgEfficiency || 75)
-      : (st.dormEfficiency || st.avgEfficiency || 60);
-    const isFallback = (loc === 'uni' ? st.uniEfficiency : st.dormEfficiency) === null;
-
+    const rate = loc === 'home' ? (st.homeEfficiency || st.avgEfficiency || 85)
+      : (loc === 'dorm' ? (st.dormEfficiency || st.avgEfficiency || 75) : (st.uniEfficiency || st.avgEfficiency || 85));
     const focHrs = +(hrs * (rate / 100)).toFixed(1);
     document.getElementById('simFocusOut').textContent = focHrs + 'h';
-    document.getElementById('simRateOut').textContent = rate + '٪';
+    document.getElementById('simRateOut').textContent = rate + '%';
 
-    const itemId = document.getElementById('simItem').value;
-    const item = getAllWorkItems().find(i => i.item_id === itemId);
+    const item = getAllWorkItems().find(i => i.item_id === document.getElementById('simItem').value);
     if (item && item.real_velocity_unit_per_hr) {
-      const predUnits = +(focHrs * item.real_velocity_unit_per_hr).toFixed(1);
-      document.getElementById('simUnitsOut').textContent = predUnits;
+      const pred = +(focHrs * item.real_velocity_unit_per_hr).toFixed(1);
+      document.getElementById('simUnitsOut').textContent = pred;
       document.getElementById('simUnitName').textContent = item.unit + ' تخمینی';
       document.getElementById('simHint').textContent =
-        `بر اساس سرعت واقعی تو (${item.real_velocity_unit_per_hr} ${item.unit}/ساعت مفید)${isFallback ? ' و ضریب تخمینی اولیه این مکان' : ' و ضریب تمرکز واقعی این مکان'}، با ${hrs} ساعت تایم آزاد حدود ${predUnits} ${item.unit} جلو می‌افتی.`;
+        `بر اساس سرعت خالص ثبت‌شده (${item.real_velocity_unit_per_hr} ${item.unit}/ساعت مفید) و ضریب تمرکز ${rate}٪، با ${hrs} ساعت تایم آزاد حدود ${pred} ${item.unit} جلو می‌افتی.`;
     } else {
       document.getElementById('simUnitsOut').textContent = '--';
       document.getElementById('simUnitName').textContent = item ? item.unit : 'واحد';
-      document.getElementById('simHint').textContent =
-        'برای پیش‌بینی دقیق تعداد واحد این ریزکار، کافی است حداقل یک پارت واقعی روی آن ثبت کنی تا سرعتت کالیبره شود.';
+      document.getElementById('simHint').textContent = 'حداقل یک پارت واقعی روی این ریزکار ثبت کن تا سرعت خالصش کالیبره شود.';
     }
   }
 
   function openSessionModal(preItemId) {
+    document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت واقعی دستی';
+    document.getElementById('editSessId').value = '';
+    document.getElementById('sessItemGroup').style.display = 'block';
+    document.getElementById('sessNewTotalGroup').style.display = 'block';
+    document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه';
+    document.getElementById('sessUnits').value = '';
+    document.getElementById('sessNewTotal').value = '';
+    document.getElementById('sessNotes').value = '';
     if (preItemId) document.getElementById('sessItem').value = preItemId;
     const sel = document.getElementById('sessItem');
     const opt = sel.options[sel.selectedIndex];
@@ -1298,65 +1445,114 @@
     openModal('sessionModal');
   }
 
+  function openEditSession(sid) {
+    const s = (STATE.sessions || []).find(x => x.session_id === sid);
+    if (!s) return;
+    document.getElementById('sessModalTitle').textContent = `✏️ ویرایش پارت ${sid}`;
+    document.getElementById('editSessId').value = sid;
+    document.getElementById('sessItemGroup').style.display = 'none';
+    document.getElementById('sessNewTotalGroup').style.display = 'none';
+    document.getElementById('sessLoc').value = s.mode || 'خانه';
+    document.getElementById('sessUnitLbl').textContent = s.unit || 'واحد';
+    document.getElementById('sessUnits').value = s.units_done;
+    document.getElementById('sessCal').value = s.cal_hrs;
+    document.getElementById('sessFoc').value = s.foc_hrs;
+    document.getElementById('sessNotes').value = s.notes || '';
+    openModal('sessionModal');
+  }
+
+  async function deleteSessionUi(sid) {
+    if (!confirm(`پارت ${sid} حذف و کل آمار بازمحاسبه شود؟`)) return;
+    try {
+      haptic('medium'); toast('در حال حذف و بازمحاسبه...');
+      await apiPost('delete_session', { session_id: sid });
+      await loadData();
+    } catch (e) { toast('خطا: ' + e.message); }
+  }
+
   document.getElementById('sessItem').addEventListener('change', function() {
     const opt = this.options[this.selectedIndex];
     document.getElementById('sessUnitLbl').textContent = (opt && opt.dataset.unit) || 'واحد';
   });
 
-  // Auto-grow & Persian IME-safe Enter handling for quick command bar
-  const quickCmdEl = document.getElementById('quickCmdInput');
-  quickCmdEl.addEventListener('input', function() {
-    this.style.height = 'auto';
-    this.style.height = Math.min(120, Math.max(46, this.scrollHeight)) + 'px';
-  });
-  quickCmdEl.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
-      e.preventDefault();
-      sendQuickChat();
-    }
-  });
-
-  function openWorkItemModal() { openModal('workItemModal'); }
-
   async function submitSession() {
-    const sel = document.getElementById('sessItem');
-    const opt = sel.options[sel.selectedIndex];
-    if (!opt || !opt.value) return toast('یک ریزکار انتخاب کن');
-    const payload = {
-      item_id: opt.value,
-      goal_id: opt.dataset.goal,
-      unit: opt.dataset.unit,
-      location_mode: document.getElementById('sessLoc').value,
-      calendar_hours: Number(document.getElementById('sessCal').value),
-      focused_hours: Number(document.getElementById('sessFoc').value),
-      units_done: Number(document.getElementById('sessUnits').value),
-      notes: document.getElementById('sessNotes').value.trim()
-    };
+    const editId = document.getElementById('editSessId').value;
     try {
-      haptic('medium');
-      closeModal('sessionModal');
-      toast('در حال ثبت و محاسبه سرعت...');
-      await apiPost('log_work_session', { payload });
+      haptic('medium'); closeModal('sessionModal');
+      if (editId) {
+        toast('در حال ویرایش و بازمحاسبه...');
+        await apiPost('edit_session', {
+          payload: {
+            session_id: editId,
+            location_mode: document.getElementById('sessLoc').value,
+            calendar_hours: Number(document.getElementById('sessCal').value),
+            focused_hours: Number(document.getElementById('sessFoc').value),
+            units_done: Number(document.getElementById('sessUnits').value),
+            notes: document.getElementById('sessNotes').value.trim()
+          }
+        });
+      } else {
+        const sel = document.getElementById('sessItem');
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return toast('یک ریزکار انتخاب کن');
+        toast('در حال ثبت و محاسبه سرعت...');
+        const ntVal = document.getElementById('sessNewTotal').value;
+        await apiPost('log_work_session', {
+          payload: {
+            item_id: opt.value, goal_id: opt.dataset.goal, unit: opt.dataset.unit,
+            location_mode: document.getElementById('sessLoc').value,
+            calendar_hours: Number(document.getElementById('sessCal').value),
+            focused_hours: Number(document.getElementById('sessFoc').value),
+            units_done: Number(document.getElementById('sessUnits').value) || 0,
+            new_total_done: ntVal !== '' ? Number(ntVal) : null,
+            notes: document.getElementById('sessNotes').value.trim()
+          }
+        });
+      }
       await loadData();
     } catch (e) { toast('خطا: ' + e.message); }
   }
 
+  function openWorkItemModal() {
+    document.getElementById('wiModalTitle').textContent = '🧩 افزودن ریزکار جدید';
+    document.getElementById('wiEditId').value = '';
+    ['wiTitle', 'wiUnit', 'wiTotal', 'wiEstHrs', 'wiDeadline', 'wiRecDays'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('wiRecStep').value = '0';
+    openModal('workItemModal');
+  }
+
+  function openEditWorkItem(itemId) {
+    const w = getAllWorkItems().find(x => x.item_id === itemId);
+    if (!w) return;
+    document.getElementById('wiModalTitle').textContent = `✏️ ویرایش ریزکار ${itemId}`;
+    document.getElementById('wiEditId').value = itemId;
+    document.getElementById('wiGoal').value = w.goal_id;
+    document.getElementById('wiTitle').value = w.title;
+    document.getElementById('wiUnit').value = w.unit;
+    document.getElementById('wiTotal').value = w.total_units;
+    document.getElementById('wiEstHrs').value = w.est_hours;
+    document.getElementById('wiDeadline').value = w.deadline || '';
+    document.getElementById('wiRecDays').value = w.recurring_days || '';
+    document.getElementById('wiRecStep').value = w.recurring_step || 0;
+    openModal('workItemModal');
+  }
+
   async function submitWorkItem() {
     const payload = {
+      item_id: document.getElementById('wiEditId').value || undefined,
       goal_id: document.getElementById('wiGoal').value,
       title: document.getElementById('wiTitle').value.trim(),
       unit: document.getElementById('wiUnit').value.trim() || 'واحد',
       total_units: Number(document.getElementById('wiTotal').value) || 0,
       est_hours: Number(document.getElementById('wiEstHrs').value) || 0,
-      deadline: document.getElementById('wiDeadline').value.trim()
+      deadline: document.getElementById('wiDeadline').value.trim(),
+      recurring_days: document.getElementById('wiRecDays').value.trim(),
+      recurring_step: Number(document.getElementById('wiRecStep').value) || 0
     };
     if (!payload.title) return toast('عنوان ریزکار را بنویس');
     try {
-      haptic('medium');
-      closeModal('workItemModal');
-      toast('در حال ذخیره ریزکار...');
+      haptic('medium'); closeModal('workItemModal'); toast('در حال ذخیره...');
       await apiPost('upsert_work_item', { payload });
-      document.getElementById('wiTitle').value = '';
       await loadData();
     } catch (e) { toast('خطا: ' + e.message); }
   }
@@ -1374,21 +1570,46 @@
     };
     if (!payload.title) return toast('عنوان هدف را بنویس');
     try {
-      haptic('medium');
-      closeModal('goalModal');
-      toast('در حال ثبت هدف جدید...');
+      haptic('medium'); closeModal('goalModal'); toast('در حال ثبت هدف...');
       await apiPost('upsert_goal', { payload });
-      document.getElementById('gTitle').value = '';
-      document.getElementById('gNotes').value = '';
       await loadData();
     } catch (e) { toast('خطا: ' + e.message); }
   }
 
+  async function submitMockExam() {
+    const payload = {
+      exam_name: document.getElementById('mkName').value.trim() || 'آزمون آزمایشی',
+      exam_date: document.getElementById('mkDate').value.trim(),
+      jamdat: Number(document.getElementById('mkJam').value) || 0,
+      vibrations: Number(document.getElementById('mkVib').value) || 0,
+      mfg: Number(document.getElementById('mkMfg').value) || 0,
+      math: Number(document.getElementById('mkMath').value) || 0,
+      lang: Number(document.getElementById('mkLang').value) || 0,
+      traz: document.getElementById('mkTraz').value.trim(),
+      weaknesses: document.getElementById('mkWeak').value.trim()
+    };
+    try {
+      haptic('medium'); closeModal('mockModal'); toast('در حال ثبت کارنامه آزمون...');
+      await apiPost('log_mock_exam', { payload });
+      await loadData();
+    } catch (e) { toast('خطا: ' + e.message); }
+  }
+
+  const quickCmdEl = document.getElementById('quickCmdInput');
+  quickCmdEl.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(120, Math.max(46, this.scrollHeight)) + 'px';
+  });
+  quickCmdEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault(); sendQuickChat();
+    }
+  });
+
   async function sendQuickChat() {
     const text = quickCmdEl.value.trim();
     if (!text) return;
-    quickCmdEl.value = '';
-    quickCmdEl.style.height = '46px';
+    quickCmdEl.value = ''; quickCmdEl.style.height = '46px';
     const box = document.getElementById('quickReplyBox');
     const out = document.getElementById('quickReplyText');
     box.style.display = 'block';
@@ -1402,8 +1623,7 @@
 
   async function runPresetChat(text) {
     const out = document.getElementById('coachResponse');
-    out.style.display = 'block';
-    out.innerHTML = '⏳ در حال تحلیل داده‌هایت...';
+    out.style.display = 'block'; out.innerHTML = '⏳ در حال تحلیل داده‌هایت...';
     try {
       const res = await apiPost('quick_chat', { text });
       out.innerHTML = (res.reply || 'انجام شد.').replace(/\n/g, '<br>');
@@ -1413,8 +1633,7 @@
 
   async function resolveProp(id, approve) {
     try {
-      haptic('medium');
-      toast(approve ? 'در حال اجرا...' : 'در حال رد...');
+      haptic('medium'); toast(approve ? 'در حال اجرا...' : 'در حال رد...');
       await apiPost('resolve_proposal', { proposal_id: id, approve });
       await loadData();
     } catch (e) { toast('خطا: ' + e.message); }
@@ -1422,6 +1641,9 @@
 
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function escapeJs(str) {
+    return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   }
 
   const cfg = getCfg();
