@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>دستیار هوشمند مطالعه و مسابقه v4.0</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>نبض | کوچ هوشمند مطالعه و رقابت</title>
+  <!-- async تا اگر telegram.org بدون فیلترشکن کند/فیلتر بود صفحه هرگز قفل نشود -->
+  <script async src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f19;
+      --bg: #080d17;
       --bg-soft: #111827;
-      --card: rgba(21, 29, 46, 0.93);
-      --card-solid: #151d2e;
+      --card: rgba(20, 28, 45, 0.92);
+      --card-solid: #141c2d;
       --border: rgba(255, 255, 255, 0.08);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #10b981;
-      --primary-glow: rgba(16, 185, 129, 0.22);
+      --primary-glow: rgba(16, 185, 129, 0.24);
       --cyan: #06b6d4;
       --amber: #f59e0b;
       --rose: #f43f5e;
       --violet: #8b5cf6;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       --radius: 18px;
     }
     body.light {
       --bg: #f1f5f9;
       --bg-soft: #e2e8f0;
-      --card: rgba(255, 255, 255, 0.96);
+      --card: rgba(255, 255, 255, 0.97);
       --card-solid: #ffffff;
       --border: rgba(15, 23, 42, 0.09);
       --text: #0f172a;
@@ -43,13 +44,13 @@
       font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 86% 6%, rgba(16, 185, 129, 0.13), transparent 36%),
-        radial-gradient(circle at 12% 92%, rgba(6, 182, 212, 0.11), transparent 38%);
+        radial-gradient(circle at 86% 6%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 92%, rgba(6, 182, 212, 0.12), transparent 40%);
     }
     .ltr { direction: ltr; unicode-bidi: embed; display: inline-block; }
     .app-shell { display: flex; min-height: 100vh; }
 
-    /* Support Impersonation Banner */
+    /* Support Banner */
     .imp-banner {
       display: none; background: linear-gradient(90deg, #dc2626, #f59e0b); color: #fff;
       padding: 10px 16px; font-size: 13px; font-weight: 800; align-items: center; justify-content: space-between;
@@ -66,7 +67,7 @@
     .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .brand-icon {
       width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--primary), var(--cyan));
-      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px;
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 14px;
     }
     .brand h1 { font-size: 14.5px; font-weight: 800; }
     .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
@@ -89,10 +90,21 @@
       border: 1px solid var(--border); padding: 11px 14px; border-radius: var(--radius); box-shadow: var(--shadow);
     }
     .topbar-user { display: flex; align-items: center; gap: 10px; }
-    .avatar-sm { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); flex-shrink: 0; background: var(--bg-soft); overflow: hidden; display: grid; place-items: center; }
-    .avatar-md { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); flex-shrink: 0; background: var(--bg-soft); overflow: hidden; display: grid; place-items: center; }
-    .avatar-lg { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); flex-shrink: 0; background: var(--bg-soft); overflow: hidden; display: grid; place-items: center; }
+    .avatar-sm, .avatar-md, .avatar-lg {
+      border-radius: 50%; border: 2px solid var(--primary); flex-shrink: 0; background: var(--bg-soft);
+      overflow: hidden; display: grid; place-items: center; position: relative;
+    }
+    .avatar-sm { width: 38px; height: 38px; }
+    .avatar-md { width: 54px; height: 54px; }
+    .avatar-lg { width: 92px; height: 92px; border-width: 3px; cursor: pointer; }
     .avatar-sm img, .avatar-md img, .avatar-lg img, .avatar-sm svg, .avatar-md svg, .avatar-lg svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .avatar-edit-wrap { position: relative; display: inline-block; cursor: pointer; }
+    .avatar-cam-badge {
+      position: absolute; bottom: 0; left: 0; width: 30px; height: 30px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: 2px solid var(--card-solid);
+      display: grid; place-items: center; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
 
     .topbar-title h2 { font-size: 15.5px; font-weight: 800; }
     .topbar-title p { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -106,12 +118,14 @@
       background: linear-gradient(135deg, var(--primary), #059669); color: #fff; border: none;
       padding: 9px 14px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      box-shadow: 0 8px 20px var(--primary-glow); white-space: nowrap; flex-shrink: 0;
+      box-shadow: 0 8px 20px var(--primary-glow); white-space: nowrap; flex-shrink: 0; transition: transform 0.12s ease;
     }
+    .btn-primary:active, .btn-amber:active, .btn-danger:active { transform: scale(0.95); }
     .btn-amber {
       background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none;
       padding: 9px 14px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
     }
     .btn-danger {
       background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35);
@@ -122,61 +136,155 @@
       padding: 8px 13px; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
 
-    /* Dedicated 3-Clock Stopwatch Studio */
+    /* ============================================================
+       FANCY ANIMATED 3-CLOCK STOPWATCH STUDIO
+       ============================================================ */
     .stopwatch-studio {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 20px 16px;
+      background: linear-gradient(160deg, rgba(20, 29, 48, 0.96), rgba(11, 16, 28, 0.98));
+      border: 1px solid var(--border); border-radius: 26px; padding: 22px 16px;
       box-shadow: var(--shadow); text-align: center; position: relative; overflow: hidden;
     }
-    .stopwatch-studio.mode-study { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 0 36px rgba(16, 185, 129, 0.16); }
-    .stopwatch-studio.mode-waste { border-color: rgba(245, 158, 11, 0.6); box-shadow: 0 0 36px rgba(245, 158, 11, 0.18); }
+    body.light .stopwatch-studio { background: linear-gradient(160deg, #ffffff, #f1f5f9); }
+    .stopwatch-studio::before {
+      content: ''; position: absolute; inset: -40%; pointer-events: none; opacity: 0.22; transition: all 0.5s ease;
+      background: radial-gradient(circle at 50% 30%, var(--cyan), transparent 55%);
+    }
+    .stopwatch-studio.mode-study { border-color: rgba(16, 185, 129, 0.6); box-shadow: 0 0 42px rgba(16, 185, 129, 0.2); }
+    .stopwatch-studio.mode-study::before { background: radial-gradient(circle at 50% 30%, var(--primary), transparent 58%); opacity: 0.32; }
+    .stopwatch-studio.mode-waste { border-color: rgba(245, 158, 11, 0.65); box-shadow: 0 0 42px rgba(245, 158, 11, 0.22); }
+    .stopwatch-studio.mode-waste::before { background: radial-gradient(circle at 50% 30%, var(--amber), transparent 58%); opacity: 0.35; }
 
     .status-pill-big {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 99px;
-      font-size: 12.5px; font-weight: 800; background: var(--bg-soft); color: var(--muted); margin-bottom: 14px;
+      font-size: 12.5px; font-weight: 800; background: var(--bg-soft); color: var(--muted); position: relative; z-index: 2;
     }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
     .mode-study .status-pill-big { background: rgba(16, 185, 129, 0.18); color: var(--primary); }
-    .mode-waste .status-pill-big { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .mode-study .pulse-dot { background: var(--primary); animation: pulseGlow 1.4s infinite; }
+    .mode-waste .status-pill-big { background: rgba(245, 158, 11, 0.22); color: var(--amber); }
+    .mode-waste .pulse-dot { background: var(--amber); animation: pulseGlow 1.1s infinite; }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
 
-    .clocks-trio { display: grid; grid-template-columns: 1fr; gap: 11px; margin: 14px 0 18px; }
+    /* Orbital SVG Focus Ring */
+    .orbital-wrap { position: relative; width: 228px; height: 228px; margin: 16px auto 14px; display: grid; place-items: center; z-index: 2; }
+    .orbital-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 10; }
+    .ring-prog { fill: none; stroke: var(--cyan); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 628; stroke-dashoffset: 628; transition: stroke-dashoffset 0.6s ease, stroke 0.35s ease; }
+    .mode-study .ring-prog { stroke: var(--primary); filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.65)); }
+    .mode-waste .ring-prog { stroke: var(--amber); filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.7)); }
+    .ring-orbit-spin { fill: none; stroke: rgba(255,255,255,0.22); stroke-width: 2; stroke-dasharray: 18 14; transform-origin: center; }
+    .mode-study .ring-orbit-spin { animation: spinSlow 14s linear infinite; stroke: rgba(16, 185, 129, 0.45); }
+    .mode-waste .ring-orbit-spin { animation: spinSlow 6s linear infinite reverse; stroke: rgba(245, 158, 11, 0.5); }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .orbital-center { position: relative; z-index: 3; text-align: center; }
+    .orbital-main-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .orbital-main-digits { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; margin: 3px 0; color: var(--text); }
+    .mode-study .orbital-main-digits { color: var(--primary); }
+    .mode-waste .orbital-main-digits { color: var(--amber); }
+    .orbital-sub-eff { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,0.06); display: inline-block; color: var(--cyan); }
+
+    /* Focus vs Waste Split Bar */
+    .split-gauge { max-width: 440px; margin: 0 auto 14px; position: relative; z-index: 2; }
+    .split-track { height: 10px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; display: flex; }
+    .split-study { height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); transition: width 0.5s ease; }
+    .split-waste { height: 100%; background: linear-gradient(90deg, #f59e0b, #f43f5e); transition: width 0.5s ease; }
+
+    /* 3 Glass Clock Cards */
+    .clocks-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px; position: relative; z-index: 2; }
     .clock-box {
-      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 18px; padding: 15px 12px;
-      transition: all 0.25s ease;
+      background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 11px 6px; transition: all 0.25s ease;
     }
+    body.light .clock-box { background: rgba(241, 245, 249, 0.9); }
+    .clock-box.active-study { border-color: var(--primary); background: rgba(16, 185, 129, 0.14); transform: translateY(-2px); }
+    .clock-box.active-waste { border-color: var(--amber); background: rgba(245, 158, 11, 0.15); transform: translateY(-2px); }
     .clock-box.active-total { border-color: rgba(6, 182, 212, 0.45); }
-    .clock-box.active-study { border-color: var(--primary); background: rgba(16, 185, 129, 0.12); transform: scale(1.02); }
-    .clock-box.active-waste { border-color: var(--amber); background: rgba(245, 158, 11, 0.14); transform: scale(1.02); }
-    .clock-lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    .clock-digits { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    .clock-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .clock-digits { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .clock-box.c-total .clock-digits { color: var(--cyan); }
     .clock-box.c-study .clock-digits { color: var(--primary); }
     .clock-box.c-waste .clock-digits { color: var(--amber); }
 
-    .studio-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
-    .studio-btns button { padding: 12px 22px; font-size: 14px; border-radius: 14px; }
+    .sw-chips-log { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 8px 0 12px; position: relative; z-index: 2; }
+    .sw-chip { font-size: 10.5px; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,0.06); color: var(--muted); }
 
-    /* Mini Timer Strip on Other Tabs */
+    .studio-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 12px; position: relative; z-index: 2; }
+    .studio-btns button { padding: 12px 20px; font-size: 13.5px; border-radius: 14px; }
+
+    /* Floating Mini Timer Strip */
     .mini-timer-strip {
       display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.42);
       border-radius: 14px; padding: 9px 14px; margin-bottom: 12px; cursor: pointer;
     }
-    .mini-timer-strip.waste { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); }
+    .mini-timer-strip.waste { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.48); }
 
-    /* General Components */
+    /* ============================================================
+       IN-APP DIRECT CHAT PANEL (MESSENGER STYLE + MIC)
+       ============================================================ */
+    .chat-shell {
+      display: flex; flex-direction: column; height: calc(100vh - 185px); min-height: 460px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .chat-header {
+      padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--bg-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .bubble {
+      max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 13px; line-height: 1.8;
+      word-wrap: break-word; position: relative;
+    }
+    .bubble.user {
+      align-self: flex-start; background: linear-gradient(135deg, var(--primary), #059669); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .bubble.assistant {
+      align-self: flex-end; background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble-ts { font-size: 10px; opacity: 0.7; margin-top: 4px; text-align: left; }
+    .chat-shortcuts { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.1); }
+    .chat-composer {
+      display: flex; align-items: flex-end; gap: 7px; padding: 10px 11px; border-top: 1px solid var(--border); background: var(--card-solid);
+    }
+    .chat-composer textarea {
+      flex: 1; min-width: 0; background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; font-size: 14.5px; line-height: 1.5; padding: 9px 12px; border-radius: 14px;
+      outline: none; resize: none; min-height: 42px; max-height: 110px;
+    }
+    .mic-btn {
+      width: 42px; height: 42px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); font-size: 18px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .mic-btn.recording { background: rgba(244, 63, 94, 0.25); border-color: var(--rose); color: var(--rose); animation: pulseGlow 1s infinite; }
+
+    /* Profile Avatar Studio Grid */
+    .avatar-studio-grid { display: flex; justify-content: center; gap: 18px; margin: 12px 0 16px; }
+    .avatar-pick-card {
+      width: 78px; height: 78px; border-radius: 50%; border: 3px solid var(--border); overflow: hidden;
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease; background: var(--bg-soft);
+    }
+    .avatar-pick-card:hover, .avatar-pick-card.active { border-color: var(--primary); transform: scale(1.07); }
+    .avatar-pick-card svg, .avatar-pick-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tg-photos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+    .tg-photo-thumb {
+      aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 2px solid var(--border);
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .tg-photo-thumb:hover { border-color: var(--cyan); transform: scale(1.06); }
+    .tg-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Standard UI Components */
     .quick-strip { display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 13px; margin-bottom: 13px; }
     .seg-group { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .seg-btn { font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); cursor: pointer; }
     .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .eng-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
     .eng-btn.active { background: var(--violet); color: #fff; border-color: var(--violet); }
-
-    .command-bar { display: flex; align-items: stretch; gap: 8px; margin-bottom: 13px; width: 100%; }
-    .command-bar textarea {
-      flex: 1; min-width: 0; background: var(--card-solid); border: 1px solid var(--border); color: var(--text);
-      font-family: inherit; font-size: 15.5px; line-height: 1.5; padding: 10px 13px; border-radius: 14px; outline: none; resize: none; min-height: 46px; max-height: 120px;
-    }
-    .command-bar textarea::placeholder { font-size: 12.5px; color: var(--muted); }
-    .command-bar .btn-primary { min-height: 46px; padding: 0 18px; }
 
     .load-banner { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 15px; margin-bottom: 13px; }
     .load-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; font-size: 12.5px; }
@@ -205,7 +313,7 @@
     .event-item.ai-src .event-time { color: var(--primary); background: var(--primary-glow); }
 
     .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill { padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-family: inherit; }
+    .pill { padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-family: inherit; white-space: nowrap; }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .tag { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: rgba(139, 92, 246, 0.16); color: #a78bfa; white-space: nowrap; }
@@ -235,23 +343,14 @@
     .exam-card.uni { border-right-color: var(--rose); }
     .exam-card.clash { border-color: rgba(244, 63, 94, 0.55); background: rgba(244, 63, 94, 0.08); }
 
-    /* Competitions & Member Picker */
-    .member-row {
-      display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px;
-      background: var(--bg-soft); border: 1px solid var(--border); cursor: pointer;
-    }
+    .member-row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); cursor: pointer; }
     .member-row.selected { border-color: var(--primary); background: var(--primary-glow); }
     .lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 11px; background: var(--bg-soft); border: 1px solid var(--border); }
     .lb-row.me { border-color: var(--cyan); background: rgba(6, 182, 212, 0.12); }
 
-    /* Avatar Cropper */
-    .crop-box {
-      width: 220px; height: 220px; margin: 10px auto; border-radius: 50%; overflow: hidden;
-      border: 3px solid var(--primary); position: relative; background: #000; touch-action: none; cursor: grab;
-    }
+    .crop-box { width: 220px; height: 220px; margin: 10px auto; border-radius: 50%; overflow: hidden; border: 3px solid var(--primary); position: relative; background: #000; touch-action: none; cursor: grab; }
     .crop-box canvas { width: 220px; height: 220px; display: block; }
 
-    /* Charts & Heatmap */
     .chart-wrap { display: flex; align-items: flex-end; gap: 9px; height: 170px; padding: 12px 5px 4px; border-bottom: 1px solid var(--border); overflow-x: auto; }
     .bar-col { flex: 1; min-width: 42px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
     .bar-val { font-size: 10px; font-weight: 700; color: var(--muted); }
@@ -260,8 +359,8 @@
     .bar-rect.plan { background: linear-gradient(180deg, var(--violet), #6366f1); }
     .bar-lbl { font-size: 10px; color: var(--muted); }
 
-    .heatmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 7px; }
-    .hm-cell { border-radius: 11px; padding: 9px 6px; text-align: center; cursor: pointer; border: 1px solid var(--border); background: var(--bg-soft); }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+    .hm-cell { border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; border: 1px solid var(--border); background: var(--bg-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 82px; }
     .hm-cell.l1 { background: rgba(16, 185, 129, 0.16); }
     .hm-cell.l2 { background: rgba(16, 185, 129, 0.34); }
     .hm-cell.l3 { background: rgba(16, 185, 129, 0.54); border-color: var(--primary); }
@@ -271,24 +370,21 @@
     .sim-num { font-size: 18px; font-weight: 800; color: var(--primary); }
     .sim-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
-    /* Sub-tabs inside More */
     .subtab-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
     .subtab-pane { display: none; }
     .subtab-pane.active { display: block; }
 
-    /* Bottom Dock (5 Tabs Mobile) */
     .bottom-dock {
-      position: fixed; bottom: 8px; left: 8px; right: 8px; background: rgba(18, 24, 38, 0.96);
+      position: fixed; bottom: 8px; left: 8px; right: 8px; background: rgba(16, 22, 36, 0.97);
       backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 18px;
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px; box-shadow: 0 12px 35px rgba(0,0,0,0.45); z-index: 50;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px; box-shadow: 0 12px 35px rgba(0,0,0,0.48); z-index: 50;
     }
     body.light .bottom-dock { background: rgba(255,255,255,0.97); }
     .dock-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 7px 2px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .dock-btn span.ico { font-size: 17px; }
     .dock-btn.active { background: var(--primary-glow); color: var(--primary); }
 
-    /* Modals & Forms */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 150; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 150; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--card-solid); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 520px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); max-height: 90vh; overflow-y: auto; }
     .form-group { margin-bottom: 10px; }
@@ -302,9 +398,9 @@
     .check-row input { width: 17px; height: 17px; accent-color: var(--primary); }
 
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-90px);
       background: var(--card-solid); border: 1px solid var(--primary); color: var(--text);
-      padding: 10px 17px; border-radius: 13px; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); z-index: 250; transition: transform 0.25s ease;
+      padding: 10px 17px; border-radius: 13px; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); z-index: 250; transition: transform 0.25s ease; max-width: 92vw; text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .empty { text-align: center; padding: 20px 10px; color: var(--muted); font-size: 12.5px; }
@@ -319,62 +415,156 @@
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
       .bento-grid { grid-template-columns: 1.15fr 1fr; }
       .goals-grid { grid-template-columns: repeat(2, 1fr); }
-      .clocks-trio { grid-template-columns: repeat(3, 1fr); }
+      .clock-digits { font-size: 24px; }
     }
+  
+    /* Global Processing Spinner Overlay */
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(8, 13, 23, 0.62); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 300;
+    }
+    .loader-overlay.show { display: flex; }
+    .loader-card {
+      background: var(--card-solid); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 20px; padding: 20px 26px; display: flex; flex-direction: column;
+      align-items: center; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); min-width: 190px;
+    }
+    .spinner-ring {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 4px solid rgba(148, 163, 184, 0.2); border-top-color: var(--primary);
+      border-right-color: var(--cyan); animation: spinFast 0.8s linear infinite;
+    }
+    .mini-spin {
+      width: 15px; height: 15px; border-radius: 50%; display: inline-block; vertical-align: middle;
+      border: 2.5px solid rgba(148, 163, 184, 0.25); border-top-color: var(--primary);
+      animation: spinFast 0.75s linear infinite; margin-left: 6px;
+    }
+    @keyframes spinFast { to { transform: rotate(360deg); } }
+
+    /* Uniform 3-Row Session Cards */
+    .sess-card {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .sess-row1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .sess-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .sess-dur-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9px;
+      background: var(--primary-glow); color: var(--primary); white-space: nowrap;
+    }
+    .sess-row2 {
+      display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted);
+      padding: 6px 9px; border-radius: 9px; background: rgba(255,255,255,0.03);
+    }
+    .sess-row2 b { color: var(--text); }
+    .sess-row3 {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--muted);
+    }
+    .hm-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .hm-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; vertical-align: middle; margin-left: 3px; }
+
   </style>
 </head>
 <body>
 
 <div id="toast" class="toast">ذخیره شد ✓</div>
+<div id="globalLoader" class="loader-overlay">
+  <div class="loader-card">
+    <div class="spinner-ring"></div>
+    <div id="loaderMsg" style="font-size:13px; font-weight:700; color:var(--text);">در حال پردازش...</div>
+  </div>
+</div>
 
-<!-- Support Impersonation Banner (Admin Only) -->
+<!-- Admin Support Impersonation Banner -->
 <div id="impBanner" class="imp-banner">
   <span id="impText">🛡️ حالت پشتیبانی فعال است</span>
   <button class="btn-ghost" style="background:#fff; color:#dc2626; border:none;" onclick="exitSupportMode()">خروج از حالت پشتیبانی</button>
 </div>
 
-<!-- MODALS -->
-<!-- 1. Stop Timer Modal -->
+<!-- ==================== MODALS ==================== -->
+
+<!-- 1. Stop Timer Review & Commit Modal (Only writes to permanent log on user confirm!) -->
 <div id="stopTimerModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>⏹ پایان پارت و ثبت در آمار</h3><button class="icon-btn" onclick="closeModal('stopTimerModal')">✕</button></div>
-    <p id="stopTimerSummary" style="font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.8;"></p>
+    <div class="card-head"><h3>⏹ تایید و ثبت نهایی پارت</h3><button class="icon-btn" onclick="resumeFromStopCancel()">✕</button></div>
+    <p id="stopTimerSummary" style="font-size:12.5px; color:var(--text); background:var(--bg-soft); padding:10px 12px; border-radius:12px; margin-bottom:12px; line-height:1.9;"></p>
     <div class="form-row">
       <div class="form-group"><label>پیشرفت این پارت (<span id="stUnit1">واحد</span>)</label><input id="stDelta" type="number" step="0.1" placeholder="مثلاً 1.5" /></div>
       <div class="form-group"><label>یا پیشرفت کل جدید (اختیاری)</label><input id="stTotal" type="number" step="0.1" placeholder="مثلاً 17" /></div>
     </div>
-    <div class="form-group"><label>پرتی اضافه حین کار (دقیقه، اگر دکمه پرتی را نزدی)</label><input id="stWaste" type="number" step="5" value="0" /></div>
+    <div class="form-group"><label>پرتی اضافه (دقیقه، اگر دکمه پرتی را نزدی)</label><input id="stWaste" type="number" step="5" value="0" /></div>
     <div class="form-group"><label>یادداشت کوتاه</label><input id="stNotes" type="text" dir="rtl" lang="fa" placeholder="توضیح دلخواه..." /></div>
+    <label class="check-row" style="margin-bottom:12px;">
+      <input id="stAskAi" type="checkbox" />
+      <span>🤖 ارسال خلاصه برای کوچ هوشمند جهت تحلیل و بازخورد (اختیاری)</span>
+    </label>
     <div style="display:flex; gap:8px;">
-      <button class="btn-primary" style="flex:1;" onclick="confirmStopTimer()">✅ ذخیره نهایی</button>
-      <button class="btn-danger" onclick="cancelActiveTimer()">لغو بدون ثبت</button>
+      <button class="btn-primary" style="flex:1;" onclick="confirmCommitTimer()">✅ تایید و ثبت در لاگ</button>
+      <button class="btn-danger" onclick="discardTimerDraft()">لغو بدون ثبت</button>
     </div>
   </div>
 </div>
 
-<!-- 2. Manual Log / Edit Session Modal -->
+<!-- 2. Profile Avatar Studio Modal (Visual Default Silhouettes + Multi Telegram Photos + Gallery + Crop!) -->
+<div id="avatarStudioModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-head"><h3>🖼️ انتخاب تصویر پروفایل</h3><button class="icon-btn" onclick="closeModal('avatarStudioModal')">✕</button></div>
+
+    <div style="text-align:center; font-size:12px; color:var(--muted);">آواتار پیش‌فرض را انتخاب کن یا عکس دلخواهت را بارگذاری کن:</div>
+    <div class="avatar-studio-grid">
+      <div id="avPickMale" class="avatar-pick-card" onclick="pickDefaultAvatar('male_default')"></div>
+      <div id="avPickFemale" class="avatar-pick-card" onclick="pickDefaultAvatar('female_default')"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button class="btn-primary" style="flex:1;" onclick="document.getElementById('galleryInput').click()">🖼️ انتخاب از گالری گوشی</button>
+      <button class="btn-ghost" style="flex:1;" onclick="loadTelegramPhotosGallery()">✈️ عکس‌های تلگرام من</button>
+      <input id="galleryInput" type="file" accept="image/*" style="display:none;" onchange="handleGalleryUpload(this)" />
+    </div>
+
+    <div id="tgPhotosSection" style="display:none; border-top:1px dashed var(--border); padding-top:12px;">
+      <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">یکی از عکس‌های پروفایل تلگرامت را انتخاب کن (بعدش می‌توانی زوم و برش بزنی):</div>
+      <div id="tgPhotosGrid" class="tg-photos-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Interactive Pan & Zoom Avatar Cropper (for BOTH Gallery & Telegram Photos!) -->
+<div id="cropModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-head"><h3>✂️ تنظیم، جابه‌جایی و زوم تصویر</h3><button class="icon-btn" onclick="closeModal('cropModal')">✕</button></div>
+    <p style="font-size:11.5px; color:var(--muted); text-align:center;">عکس را با انگشت یا ماوس بکش تا دقیق وسط دایره بیفتد:</p>
+    <div id="cropBox" class="crop-box"><canvas id="cropCanvas" width="220" height="220"></canvas></div>
+    <div class="form-group" style="margin-top:10px;">
+      <label>بزرگ‌نمایی (Zoom): <span id="cropZoomLbl">1.00x</span></label>
+      <input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1" oninput="drawCropCanvas()" style="width:100%; accent-color:var(--primary);" />
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="applyCroppedAvatar()">✅ تایید برش و انتخاب عکس</button>
+  </div>
+</div>
+
+<!-- 4. Manual Log / Edit Session Modal -->
 <div id="sessionModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head"><h3 id="sessModalTitle">⏱️ ثبت پارت دستی</h3><button class="icon-btn" onclick="closeModal('sessionModal')">✕</button></div>
     <input id="editSessId" type="hidden" value="" />
     <div class="form-group" id="sessItemGroup"><label>درس و زیرکار</label><select id="sessItem"></select></div>
     <div class="form-row">
-      <div class="form-group"><label>مکان مطالعه</label>
-        <select id="sessLoc"><option value="خانه">🏠 خانه</option><option value="خوابگاه">🛏️ خوابگاه</option><option value="دانشگاه">🏛️ دانشگاه</option></select>
-      </div>
+      <div class="form-group"><label>مکان</label><select id="sessLoc"><option value="خانه">🏠 خانه</option><option value="خوابگاه">🛏️ خوابگاه</option><option value="دانشگاه">🏛️ دانشگاه</option></select></div>
       <div class="form-group"><label>پیشرفت این پارت (<span id="sessUnitLbl">واحد</span>)</label><input id="sessUnits" type="number" step="0.1" /></div>
     </div>
     <div class="form-group" id="sessNewTotalGroup"><label>یا عدد کل جدید (سیستم خودش تفاضل می‌گیرد)</label><input id="sessNewTotal" type="number" step="0.1" /></div>
     <div class="form-row">
-      <div class="form-group"><label>زمان کل تقویمی (ساعت)</label><input id="sessCal" type="number" step="0.1" value="2" /></div>
-      <div class="form-group"><label>زمان مفید واقعی (ساعت)</label><input id="sessFoc" type="number" step="0.1" value="1.5" /></div>
+      <div class="form-group"><label>زمان کل (ساعت)</label><input id="sessCal" type="number" step="0.1" value="2" /></div>
+      <div class="form-group"><label>زمان مفید (ساعت)</label><input id="sessFoc" type="number" step="0.1" value="1.5" /></div>
     </div>
     <div class="form-group"><label>یادداشت</label><textarea id="sessNotes" rows="2" dir="rtl" lang="fa"></textarea></div>
     <button class="btn-primary" style="width:100%;" onclick="submitSession()">ذخیره و بازمحاسبه</button>
   </div>
 </div>
 
-<!-- 3. WorkItem Modal -->
+<!-- 5. WorkItem / Goal / Exam / Mock / Event / Competition Modals -->
 <div id="workItemModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head"><h3 id="wiModalTitle">🧩 ریزکار جدید</h3><button class="icon-btn" onclick="closeModal('workItemModal')">✕</button></div>
@@ -397,7 +587,6 @@
   </div>
 </div>
 
-<!-- 4. Goal Modal -->
 <div id="goalModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head"><h3>🎯 هدف کلان جدید</h3><button class="icon-btn" onclick="closeModal('goalModal')">✕</button></div>
@@ -416,10 +605,9 @@
   </div>
 </div>
 
-<!-- 5. Add Exam / Mock Exam / Internal Event Modals -->
 <div id="examModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>🎓 افزودن امتحان یا آزمون جدید</h3><button class="icon-btn" onclick="closeModal('examModal')">✕</button></div>
+    <div class="card-head"><h3>🎓 افزودن امتحان جدید</h3><button class="icon-btn" onclick="closeModal('examModal')">✕</button></div>
     <div class="form-group"><label>عنوان امتحان</label><input id="exTitle" type="text" dir="rtl" lang="fa" /></div>
     <div class="form-row">
       <div class="form-group"><label>نوع</label><select id="exType"><option>امتحان دانشگاه</option><option>آزمون کنکور</option><option>کوییز / تحویل</option></select></div>
@@ -436,7 +624,7 @@
 
 <div id="mockModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>📝 ثبت کارنامه آزمون آزمایشی</h3><button class="icon-btn" onclick="closeModal('mockModal')">✕</button></div>
+    <div class="card-head"><h3>📝 ثبت کارنامه آزمون</h3><button class="icon-btn" onclick="closeModal('mockModal')">✕</button></div>
     <div class="form-row">
       <div class="form-group"><label>عنوان آزمون</label><input id="mkName" type="text" dir="rtl" placeholder="آزمون سوم" /></div>
       <div class="form-group"><label>تاریخ شمسی</label><input id="mkDate" type="text" dir="ltr" placeholder="1405/09/27" /></div>
@@ -460,18 +648,17 @@
 
 <div id="eventModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>📅 افزودن رویداد به تقویم داخلی</h3><button class="icon-btn" onclick="closeModal('eventModal')">✕</button></div>
+    <div class="card-head"><h3>📅 افزودن رویداد شخصی</h3><button class="icon-btn" onclick="closeModal('eventModal')">✕</button></div>
     <div class="form-group"><label>عنوان رویداد / کلاس</label><input id="evTitle" type="text" dir="rtl" lang="fa" /></div>
-    <div class="form-group"><label>تاریخ میلادی (امروز پیش‌فرض است)</label><input id="evDate" type="date" dir="ltr" /></div>
+    <div class="form-group"><label>تاریخ میلادی</label><input id="evDate" type="date" dir="ltr" /></div>
     <div class="form-row">
-      <div class="form-group"><label>ساعت شروع</label><input id="evStart" type="time" dir="ltr" value="09:00" /></div>
-      <div class="form-group"><label>ساعت پایان</label><input id="evEnd" type="time" dir="ltr" value="11:00" /></div>
+      <div class="form-group"><label>شروع</label><input id="evStart" type="time" dir="ltr" value="09:00" /></div>
+      <div class="form-group"><label>پایان</label><input id="evEnd" type="time" dir="ltr" value="11:00" /></div>
     </div>
     <button class="btn-primary" style="width:100%;" onclick="submitInternalEvent()">ثبت در تقویم</button>
   </div>
 </div>
 
-<!-- 6. Create Competition Modal (Settings Tab + Members Search Tab!) -->
 <div id="compModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head"><h3>🏆 ایجاد مسابقه جدید</h3><button class="icon-btn" onclick="closeModal('compModal')">✕</button></div>
@@ -479,8 +666,6 @@
       <button class="pill active" id="cTabBtn1" onclick="switchCompModalTab(1)">۱. مشخصات و زمان‌بندی</button>
       <button class="pill" id="cTabBtn2" onclick="switchCompModalTab(2)">۲. انتخاب اعضا (<span id="selMemCount">0</span>)</button>
     </div>
-
-    <!-- Step 1: Settings -->
     <div id="compStep1">
       <div class="form-group"><label>نام مسابقه</label><input id="cpTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً ماراتن امتحانات دی‌ماه" /></div>
       <div class="form-row">
@@ -488,22 +673,18 @@
         <div class="form-group"><label>تاریخ پایان (شمسی)</label><input id="cpEnd" type="text" dir="ltr" placeholder="1405/11/03" /></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>ساعت اعلام برنده (۰ تا ۲۳)</label><select id="cpHour"></select></div>
-        <div class="form-group"><label>دقیقه اعلام (نیم‌ساعت)</label><select id="cpMin"><option value="00">00</option><option value="30">30</option></select></div>
+        <div class="form-group"><label>ساعت اعلام (۰ تا ۲۳)</label><select id="cpHour"></select></div>
+        <div class="form-group"><label>دقیقه (نیم‌ساعت)</label><select id="cpMin"><option value="00">00</option><option value="30">30</option></select></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>بازه ۲۴ ساعته بررسی</label>
-          <select id="cpWindow">
-            <option value="prev_day_2359">۰۰:۰۰ تا ۲۳:۵۹ شب قبل</option>
-            <option value="rolling_24h">دقیقاً ۲۴ ساعت تا لحظه اعلام</option>
-          </select>
+        <div class="form-group"><label>بازه ۲۴ ساعته</label>
+          <select id="cpWindow"><option value="prev_day_2359">۰۰:۰۰ تا ۲۳:۵۹ شب قبل</option><option value="rolling_24h">دقیقاً ۲۴ ساعت تا لحظه اعلام</option></select>
         </div>
-        <div class="form-group"><label>بیشینه ساعت منطقی روزانه</label><input id="cpCap" type="number" min="1" max="24" value="14" /></div>
+        <div class="form-group"><label>بیشینه ساعت روزانه</label><input id="cpCap" type="number" min="1" max="24" value="14" /></div>
       </div>
-
       <div style="background:var(--bg-soft); padding:10px 12px; border-radius:12px; margin-bottom:10px;">
-        <div style="font-size:12px; font-weight:800; margin-bottom:6px;">نوع اعلام نتایج (چندانتخابی):</div>
-        <label class="check-row"><input id="cpDaily" type="checkbox" checked /> روزانه (هر روز سر ساعت اعلام)</label>
+        <div style="font-size:12px; font-weight:800; margin-bottom:6px;">نوع اعلام نتایج:</div>
+        <label class="check-row"><input id="cpDaily" type="checkbox" checked /> روزانه</label>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <label class="check-row"><input id="cpWeekly" type="checkbox" /> هفتگی</label>
           <select id="cpWeekDay" style="width:140px; padding:5px; font-size:12px; border-radius:8px; background:var(--card-solid); color:var(--text); border:1px solid var(--border);">
@@ -511,79 +692,58 @@
           </select>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <label class="check-row"><input id="cpMonthly" type="checkbox" /> ماهیانه (روز ماه شمسی)</label>
+          <label class="check-row"><input id="cpMonthly" type="checkbox" /> ماهیانه (روز شمسی)</label>
           <input id="cpMonthDay" type="number" min="1" max="30" value="1" style="width:80px; padding:5px; font-size:12px; border-radius:8px; background:var(--card-solid); color:var(--text); border:1px solid var(--border);" />
         </div>
-        <label class="check-row"><input id="cpFinal" type="checkbox" checked /> کل دوره (اختتامیه در پایان مسابقه)</label>
+        <label class="check-row"><input id="cpFinal" type="checkbox" checked /> کل دوره (اختتامیه)</label>
       </div>
       <button class="btn-primary" style="width:100%;" onclick="switchCompModalTab(2)">مرحله بعد: انتخاب اعضا ←</button>
     </div>
-
-    <!-- Step 2: Members Directory with Search -->
     <div id="compStep2" style="display:none;">
-      <div class="form-group">
-        <input id="memSearchInput" type="text" dir="rtl" lang="fa" placeholder="🔍 جستجو بین اعضای ربات (نام یا @username)..." oninput="renderMembersPicker()" />
-      </div>
-      <div id="membersPickerList" style="display:flex; flex-direction:column; gap:7px; max-height:290px; overflow-y:auto; margin-bottom:12px;">
-        <div class="empty">در حال دریافت لیست اعضا...</div>
-      </div>
+      <div class="form-group"><input id="memSearchInput" type="text" dir="rtl" lang="fa" placeholder="🔍 جستجوی نام نمایشی اعضا..." oninput="renderMembersPicker()" /></div>
+      <div id="membersPickerList" style="display:flex; flex-direction:column; gap:7px; max-height:290px; overflow-y:auto; margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px;">
         <button class="btn-ghost" onclick="switchCompModalTab(1)">بازگشت</button>
-        <button class="btn-primary" style="flex:1;" onclick="submitCompetition()">🚀 ساخت مسابقه و ارسال دعوت‌نامه</button>
+        <button class="btn-primary" style="flex:1;" onclick="submitCompetition()">🚀 ساخت و ارسال دعوت‌نامه</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 7. Avatar Interactive Cropper Modal -->
-<div id="cropModal" class="modal-backdrop">
-  <div class="modal">
-    <div class="card-head"><h3>🖼️ تنظیم و برش تصویر پروفایل</h3><button class="icon-btn" onclick="closeModal('cropModal')">✕</button></div>
-    <p style="font-size:11.5px; color:var(--muted); text-align:center;">عکس را با انگشت/ماوس بکش تا صورتت وسط دایره بیفتد و با نوار زیر زوم کن:</p>
-    <div id="cropBox" class="crop-box"><canvas id="cropCanvas" width="220" height="220"></canvas></div>
-    <div class="form-group" style="margin-top:10px;">
-      <label>بزرگ‌نمایی (Zoom): <span id="cropZoomLbl">1.0x</span></label>
-      <input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1" oninput="drawCropCanvas()" style="width:100%; accent-color:var(--primary);" />
-    </div>
-    <button class="btn-primary" style="width:100%;" onclick="applyCroppedAvatar()">✅ تایید برش و ذخیره عکس</button>
-  </div>
-</div>
-
+<!-- ==================== APP SHELL ==================== -->
 <div class="app-shell">
-  <!-- Desktop/Tablet Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <div class="brand-icon">v4</div>
-        <div><h1>کوچ هوشمند</h1><span>نسخه ۴.۰ • چندکاربره</span></div>
+        <div class="brand-icon">⚡</div>
+        <div><h1>نبض</h1><span>کوچ هوشمند مطالعه و رقابت</span></div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
         <button class="nav-btn" data-tab="timer" onclick="switchTab('timer')">⏱️ تایمر ۳-زمانه</button>
-        <button class="nav-btn" data-tab="roadmap" onclick="switchTab('roadmap')">🎯 ۶ ماهه و امتحانات</button>
+        <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">💬 چت مستقیم کوچ <span id="sidePropBadge" class="badge" style="display:none;">0</span></button>
         <button class="nav-btn" data-tab="competitions" onclick="switchTab('competitions')">🏆 مسابقات <span id="sideCompBadge" class="badge" style="display:none;">0</span></button>
+        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'roadmap')">🎯 ۶ ماهه و امتحانات</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'insights')">📈 شبیه‌ساز و پارت‌ها</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'archive')">🗓️ آرشیو ۵ ماهه</button>
-        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'coach')">🤖 کوچ و پیشنهادها</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'profile')">👤 پروفایل و تنظیمات</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'support')">🛠️ پشتیبانی</button>
         <button class="nav-btn" id="sideAdminBtn" style="display:none; color:#fbbf24;" data-tab="more" onclick="switchTab('more', 'admin')">👑 پنل ادمین</button>
       </nav>
     </div>
     <div style="display:flex; flex-direction:column; gap:7px;">
-      <button class="btn-primary" style="width:100%;" onclick="switchTab('timer')">▶️ رفتن به تایمر آنلاین</button>
+      <button class="btn-primary" style="width:100%;" onclick="switchTab('timer')">▶️ استودیوی تایمر</button>
       <button class="btn-ghost" style="width:100%;" onclick="openSessionModal()">⏱️ ثبت پارت دستی</button>
     </div>
   </aside>
 
-  <!-- Main Area -->
   <main class="main">
     <header class="topbar">
       <div class="topbar-user">
         <div id="topAvatar" class="avatar-sm" onclick="switchTab('more','profile')" style="cursor:pointer;"></div>
         <div class="topbar-title">
           <h2 id="pageTitle">نمای امروز</h2>
-          <p id="syncTime">در حال احراز هویت امن تلگرام...</p>
+          <p id="syncTime">در حال اتصال...</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -593,7 +753,7 @@
       </div>
     </header>
 
-    <!-- Floating Mini Timer Strip (visible on non-timer tabs when timer is active) -->
+    <!-- Floating Mini Timer Strip -->
     <div id="miniTimerStrip" class="mini-timer-strip" onclick="switchTab('timer')">
       <div><b id="mtsTitle">--</b> <span id="mtsMode" style="font-size:11.5px;"></span></div>
       <div style="display:flex; gap:12px; font-size:12.5px; font-weight:800;" class="ltr">
@@ -602,7 +762,7 @@
       </div>
     </div>
 
-    <!-- TAB 1: TODAY -->
+    <!-- ==================== TAB 1: TODAY ==================== -->
     <section id="tab-today" class="tab-pane active">
       <div class="quick-strip">
         <div class="seg-group">
@@ -621,15 +781,6 @@
         </div>
       </div>
 
-      <div class="command-bar">
-        <textarea id="quickCmdInput" rows="1" dir="rtl" lang="fa" placeholder="با کوچ هوشمندت چت کن... (مثلاً: برنامه امروز رو بچین یا هدف جدید بساز)"></textarea>
-        <button class="btn-primary" onclick="sendQuickChat()">ارسال</button>
-      </div>
-      <div id="quickReplyBox" class="card" style="display:none; margin-bottom:13px; border-color:var(--primary);">
-        <div class="card-head" style="margin-bottom:5px;"><h3>🤖 پاسخ کوچ</h3><button class="mini-btn" onclick="document.getElementById('quickReplyBox').style.display='none'">بستن</button></div>
-        <div id="quickReplyText" style="font-size:13px; line-height:1.85;"></div>
-      </div>
-
       <div class="load-banner">
         <div class="load-head"><span><b>⚖️ بار پورتفولیو:</b> <span id="loadTxt">--</span></span><span id="loadBadge" class="tag ok">--</span></div>
         <div class="load-track"><div id="loadFill" class="load-fill" style="width:0%"></div></div>
@@ -645,140 +796,194 @@
       <div class="bento-grid">
         <div class="card">
           <div class="card-head">
-            <h3>📅 تقویم و تایم‌لاین ۳ روزه</h3>
+            <h3>📅 تایم‌لاین ۳ روز آینده</h3>
             <button id="addIntEvBtn" class="mini-btn" style="display:none;" onclick="openEventModal()">+ رویداد شخصی</button>
           </div>
           <div id="timelineList" class="timeline"></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>🔥 اولویت‌های داغ</h3><button class="mini-btn" onclick="openWorkItemModal()">+ ریزکار جدید</button></div>
+          <div class="card-head">
+            <h3>🔥 اولویت‌های داغ</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn edit" onclick="switchTab('more','roadmap')">🎯 ۶ ماهه</button>
+              <button class="mini-btn" onclick="openWorkItemModal()">+ ریزکار</button>
+            </div>
+          </div>
           <div id="hotWorkItems" style="display:flex; flex-direction:column; gap:9px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: DEDICATED ONLINE 3-CLOCK STOPWATCH -->
+    <!-- ==================== TAB 2: FANCY INSTANT 3-CLOCK STOPWATCH ==================== -->
     <section id="tab-timer" class="tab-pane">
       <div id="stopwatchStudio" class="stopwatch-studio">
-        <div id="swStatusPill" class="status-pill-big">⚪ آماده شروع پارت جدید</div>
-        <h2 id="swActiveTitle" style="font-size:17px; font-weight:800; margin-bottom:4px;">درس یا ریزکار را انتخاب کن و استارت بزن</h2>
-        <p id="swActiveSub" style="font-size:12px; color:var(--muted);">حتی اگر تلگرام را ببندی، هر ۳ تایمر دقیق با زمان سرور جلو می‌روند.</p>
+        <div id="swStatusPill" class="status-pill-big"><span class="pulse-dot"></span><span id="swStatusTxt">آماده شروع پارت جدید</span></div>
+        <h2 id="swActiveTitle" style="font-size:16.5px; font-weight:800; margin-top:8px; position:relative; z-index:2;">درس یا ریزکار را انتخاب کن و استارت بزن</h2>
+        <p id="swActiveSub" style="font-size:11.5px; color:var(--muted); margin-top:3px; position:relative; z-index:2;">شروع آنی (۰ ثانیه تاخیر) + ذخیره موقت تا تایید نهایی تو</p>
 
-        <!-- Setup Controls (shown when idle) -->
-        <div id="swSetupBox" style="max-width:460px; margin:16px auto 0; text-align:right;">
-          <div class="form-group">
-            <label>انتخاب درس / ریزکار</label>
-            <select id="swItemSelect"></select>
+        <!-- Animated Orbital Ring -->
+        <div class="orbital-wrap">
+          <svg class="orbital-svg" viewBox="0 0 220 220">
+            <circle class="ring-orbit-spin" cx="110" cy="110" r="106"></circle>
+            <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+            <circle id="orbitalProg" class="ring-prog" cx="110" cy="110" r="98"></circle>
+          </svg>
+          <div class="orbital-center">
+            <div id="orbLabel" class="orbital-main-lbl">زمان مفید</div>
+            <div id="orbDigits" class="orbital-main-digits ltr">00:00:00</div>
+            <div id="orbEffBadge" class="orbital-sub-eff">تمرکز: ۱۰۰٪</div>
           </div>
-          <div class="form-row">
-            <div class="form-group"><label>یا عنوان مطالعه آزاد</label><input id="swCustomTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً تست فیزیک" /></div>
-            <div class="form-group"><label>مکان مطالعه</label>
-              <select id="swLocSelect"><option value="خانه">🏠 خانه</option><option value="خوابگاه">🛏️ خوابگاه</option><option value="دانشگاه">🏛️ دانشگاه</option></select>
-            </div>
+        </div>
+
+        <!-- Focus vs Waste Live Split Gauge -->
+        <div class="split-gauge">
+          <div class="split-track">
+            <div id="gaugeStudy" class="split-study" style="width:100%;"></div>
+            <div id="gaugeWaste" class="split-waste" style="width:0%;"></div>
           </div>
         </div>
 
         <!-- 3 Live Clocks Side-by-Side -->
         <div class="clocks-trio">
           <div id="clkBoxTotal" class="clock-box c-total">
-            <div class="clock-lbl">⏱️ زمان کل (Total)</div>
+            <div class="clock-lbl">⏱️ زمان کل</div>
             <div id="clkTotal" class="clock-digits ltr">00:00:00</div>
           </div>
           <div id="clkBoxStudy" class="clock-box c-study">
-            <div class="clock-lbl">🟢 زمان مفید (Focused)</div>
+            <div class="clock-lbl">🟢 زمان مفید</div>
             <div id="clkStudy" class="clock-digits ltr">00:00:00</div>
           </div>
           <div id="clkBoxWaste" class="clock-box c-waste">
-            <div class="clock-lbl">🟠 زمان پرتی / استراحت (Waste)</div>
+            <div class="clock-lbl">🟠 زمان پرتی</div>
             <div id="clkWaste" class="clock-digits ltr">00:00:00</div>
           </div>
         </div>
 
-        <div id="swLiveEff" style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:8px;">ضریب تمرکز لحظه‌ای: --</div>
+        <!-- Interval Log Chips -->
+        <div id="swChipsLog" class="sw-chips-log"></div>
 
-        <!-- Waste Reason Quick Pills (shown in study mode before clicking waste) -->
-        <div id="swWasteReasonBox" style="display:none; margin:10px 0;">
+        <!-- Setup Box (shown only when idle) -->
+        <div id="swSetupBox" style="max-width:460px; margin:8px auto 0; text-align:right; position:relative; z-index:2;">
+          <div class="form-group"><label>انتخاب درس / ریزکار</label><select id="swItemSelect"></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>یا عنوان مطالعه آزاد</label><input id="swCustomTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً تست فیزیک" /></div>
+            <div class="form-group"><label>مکان</label><select id="swLocSelect"><option value="خانه">🏠 خانه</option><option value="خوابگاه">🛏️ خوابگاه</option><option value="دانشگاه">🏛️ دانشگاه</option></select></div>
+          </div>
+        </div>
+
+        <!-- Quick Waste Reason Pills -->
+        <div id="swWasteReasonBox" style="display:none; margin:8px 0; position:relative; z-index:2;">
           <div class="pills" style="justify-content:center;">
-            <button class="pill" onclick="startWasteWithReason('استراحت کوتاه')">☕ استراحت</button>
-            <button class="pill" onclick="startWasteWithReason('ناهار / غذا')">🍲 غذا</button>
-            <button class="pill" onclick="startWasteWithReason('تماس تلفنی')">📞 تماس</button>
-            <button class="pill" onclick="startWasteWithReason('نماز')">🕌 نماز</button>
-            <button class="pill" onclick="startWasteWithReason('متفرقه')">⚡ متفرقه</button>
+            <button class="pill" onclick="instantSwitchWaste('استراحت')">☕ استراحت</button>
+            <button class="pill" onclick="instantSwitchWaste('غذا')">🍲 غذا</button>
+            <button class="pill" onclick="instantSwitchWaste('تماس')">📞 تماس</button>
+            <button class="pill" onclick="instantSwitchWaste('نماز')">🕌 نماز</button>
+            <button class="pill" onclick="instantSwitchWaste('متفرقه')">⚡ متفرقه</button>
           </div>
         </div>
 
+        <!-- Main Controls (0ms Instant!) -->
         <div class="studio-btns">
-          <button id="swBtnStart" class="btn-primary" onclick="studioStartTimer()">▶️ شروع مطالعه</button>
-          <button id="swBtnWaste" class="btn-amber" style="display:none;" onclick="startWasteWithReason('پرتی / استراحت')">🟠 شروع تایمر پرتی</button>
-          <button id="swBtnResume" class="btn-primary" style="display:none;" onclick="studioResumeStudy()">🟢 ادامه مطالعه</button>
-          <button id="swBtnStop" class="btn-danger" style="display:none;" onclick="openStopTimerModal()">⏹ پایان و ثبت پارت</button>
+          <button id="swBtnStart" class="btn-primary" onclick="instantStartTimer()">▶️ شروع مطالعه</button>
+          <button id="swBtnWaste" class="btn-amber" style="display:none;" onclick="instantSwitchWaste('پرتی / استراحت')">🟠 شروع تایمر پرتی</button>
+          <button id="swBtnResume" class="btn-primary" style="display:none;" onclick="instantResumeStudy()">🟢 ادامه مطالعه</button>
+          <button id="swBtnStop" class="btn-danger" style="display:none;" onclick="openStopTimerModal()">⏹ پایان و بررسی ثبت</button>
         </div>
+        <div id="swSyncBadge" style="font-size:10.5px; color:var(--muted); margin-top:10px; position:relative; z-index:2;"></div>
       </div>
     </section>
 
-    <!-- TAB 3: ROADMAP & EXAMS -->
-    <section id="tab-roadmap" class="tab-pane">
-      <div class="card" style="margin-bottom:14px;">
-        <div class="card-head">
-          <h3>🎓 امتحانات و آزمون‌های پیش‌رو</h3>
-          <div style="display:flex; gap:6px;">
-            <button class="mini-btn" onclick="openExamModal()">+ امتحان جدید</button>
-            <button class="mini-btn edit" onclick="openModal('mockModal')">+ کارنامه آزمون</button>
+    <!-- ==================== TAB 3: DIRECT IN-APP CHAT PANEL ==================== -->
+    <section id="tab-chat" class="tab-pane">
+      <!-- Pending Proposals Banner inside Chat Tab -->
+      <div id="chatProposalsWrap" style="margin-bottom:10px;"></div>
+
+      <div class="chat-shell">
+        <div class="chat-header">
+          <div>
+            <b style="font-size:13.5px;">⚡ چت مستقیم با نبض</b>
+            <div style="font-size:10.5px; color:var(--muted);">تمام پیام‌ها رمزنگاری‌شده ذخیره و با تلگرام همگام می‌شوند</div>
           </div>
+          <button class="mini-btn" onclick="loadChatHistory(true)">🔄 تاریخچه</button>
         </div>
-        <div id="examsGrid" class="exams-grid"></div>
-        <div id="mockScoresWrap" style="margin-top:11px;"></div>
-      </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <div id="catPills" class="pills"></div>
-        <div style="display:flex; gap:7px;">
-          <button class="btn-ghost" onclick="openModal('goalModal')">🎯 هدف جدید</button>
-          <button class="btn-primary" onclick="openWorkItemModal()">🧩 ریزکار جدید</button>
+        <div id="chatMessagesBox" class="chat-messages">
+          <div class="empty">در حال بارگذاری تاریخچه گفتگو...</div>
+        </div>
+
+        <div class="chat-shortcuts">
+          <button class="pill" onclick="sendChatPreset('برنامه امروز رو با توجه به مکان فعلیم و ددلاین‌ها بچین و ثبت کن')">📅 چیدن برنامه امروز</button>
+          <button class="pill" onclick="sendChatPreset('ظرفیت اهدافم و فشار ددلاین‌ها رو ممیزی کن')">⚖️ ممیزی ظرفیت</button>
+          <button class="pill" onclick="sendChatPreset('برنامه امتحاناتم و تداخل‌ها رو تحلیل کن')">🎓 تحلیل امتحانات</button>
+          <button class="pill" onclick="sendChatPreset('وضعیت بازدهی و خستگی چند روز اخیرم چطوره؟')">🩺 چک خستگی</button>
+        </div>
+
+        <div class="chat-composer">
+          <button id="chatMicBtn" class="mic-btn" title="تبدیل گفتار فارسی به متن" onclick="toggleVoiceDictation()">🎙️</button>
+          <textarea id="chatInput" rows="1" dir="rtl" lang="fa" placeholder="پیامت را بنویس یا 🎙️ را بزن و فارسی صحبت کن..."></textarea>
+          <button class="btn-primary" style="height:42px; padding:0 16px;" onclick="sendInAppChat()">ارسال</button>
         </div>
       </div>
-      <div id="goalsContainer" class="goals-grid"></div>
-      <details id="completedAccordion" class="acc" style="display:none;">
-        <summary><span>✅ کارهای تکمیل‌شده (<span id="compCount">0</span>)</span><span>مشاهده ▾</span></summary>
-        <div id="completedList" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
-      </details>
     </section>
 
-    <!-- TAB 4: COMPETITIONS -->
+    <!-- ==================== TAB 4: COMPETITIONS (100% PRIVACY SAFE) ==================== -->
     <section id="tab-competitions" class="tab-pane">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:13px;">
         <div>
           <h3 style="font-size:15px; font-weight:800;">🏆 مسابقات مطالعه گروهی</h3>
-          <p style="font-size:11.5px; color:var(--muted);">فقط مجموع ساعت مفید به اشتراک گذاشته می‌شود؛ درس‌ها و یادداشت‌ها محرمانه‌اند.</p>
+          <p style="font-size:11.5px; color:var(--muted);">فقط نام نمایشی و آواتار انتخابی نمایش داده می‌شود (بدون هیچ اطلاعات ارتباطی).</p>
         </div>
-        <button class="btn-primary" onclick="openCreateCompModal()">➕ ایجاد مسابقه جدید</button>
+        <button class="btn-primary" onclick="openCreateCompModal()">➕ ایجاد مسابقه</button>
       </div>
 
-      <!-- Pending Invites -->
       <div id="compInvitesBox" class="card" style="display:none; margin-bottom:14px; border-color:var(--amber);">
         <div class="card-head"><h3>📩 دعوت‌نامه‌های منتظر تایید</h3></div>
         <div id="compInvitesList" style="display:flex; flex-direction:column; gap:9px;"></div>
       </div>
 
-      <!-- Active Competitions -->
-      <div id="activeCompsList" style="display:flex; flex-direction:column; gap:14px;">
-        <div class="empty">هنوز عضو مسابقه‌ای نیستی؛ با دکمه بالا اولین مسابقه را با رفقایت بساز!</div>
-      </div>
+      <div id="activeCompsList" style="display:flex; flex-direction:column; gap:14px;"></div>
     </section>
 
-    <!-- TAB 5: MORE (Insights, Archive, Coach, Profile/Avatar, Support, Admin) -->
+    <!-- ==================== TAB 5: MORE (6M Roadmap, Insights, Archive, Profile, Support, Admin) ==================== -->
     <section id="tab-more" class="tab-pane">
       <div class="subtab-bar">
-        <button class="pill active" data-sub="insights" onclick="switchSubTab('insights')">📈 شبیه‌ساز و پارت‌ها</button>
+        <button class="pill active" data-sub="roadmap" onclick="switchSubTab('roadmap')">🎯 ۶ ماهه و امتحانات</button>
+        <button class="pill" data-sub="insights" onclick="switchSubTab('insights')">📈 شبیه‌ساز و پارت‌ها</button>
         <button class="pill" data-sub="archive" onclick="switchSubTab('archive')">🗓️ آرشیو ۵ ماهه</button>
-        <button class="pill" data-sub="coach" onclick="switchSubTab('coach')">🤖 کوچ</button>
         <button class="pill" data-sub="profile" onclick="switchSubTab('profile')">👤 پروفایل و تنظیمات</button>
         <button class="pill" data-sub="support" onclick="switchSubTab('support')">🛠️ پشتیبانی</button>
         <button class="pill" id="subAdminBtn" style="display:none; border-color:var(--amber); color:var(--amber);" data-sub="admin" onclick="switchSubTab('admin')">👑 پنل ادمین</button>
       </div>
 
-      <!-- Sub 1: Insights & Sessions -->
-      <div id="sub-insights" class="subtab-pane active">
+      <!-- Sub 1: Roadmap & Exams -->
+      <div id="sub-roadmap" class="subtab-pane active">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-head">
+            <h3>🎓 امتحانات و آزمون‌های پیش‌رو</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn" onclick="openExamModal()">+ امتحان جدید</button>
+              <button class="mini-btn edit" onclick="openModal('mockModal')">+ کارنامه آزمون</button>
+            </div>
+          </div>
+          <div id="examsGrid" class="exams-grid"></div>
+          <div id="mockScoresWrap" style="margin-top:11px;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div id="catPills" class="pills"></div>
+          <div style="display:flex; gap:7px;">
+            <button class="btn-ghost" onclick="openModal('goalModal')">🎯 هدف جدید</button>
+            <button class="btn-primary" onclick="openWorkItemModal()">🧩 ریزکار جدید</button>
+          </div>
+        </div>
+        <div id="goalsContainer" class="goals-grid"></div>
+        <details id="completedAccordion" class="acc" style="display:none;">
+          <summary><span>✅ کارهای تکمیل‌شده (<span id="compCount">0</span>)</span><span>مشاهده ▾</span></summary>
+          <div id="completedList" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
+        </details>
+      </div>
+
+      <!-- Sub 2: Insights & Sessions -->
+      <div id="sub-insights" class="subtab-pane">
         <div class="bento-grid">
           <div class="card">
             <div class="card-head"><h3>🧮 شبیه‌ساز پیش‌بینی</h3></div>
@@ -809,11 +1014,17 @@
         </div>
       </div>
 
-      <!-- Sub 2: Archive Heatmap -->
+      <!-- Sub 3: Archive -->
       <div id="sub-archive" class="subtab-pane">
         <div class="card" style="margin-bottom:13px;">
           <div class="card-head"><h3>🗓️ آرشیو کامل و تقویم حرارتی</h3><button class="mini-btn" onclick="loadArchive(true)">🔄 بارگذاری</button></div>
-          <p id="archiveSummary" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></p>
+          <p id="archiveSummary" style="font-size:12px; color:var(--muted); margin-bottom:7px;"></p>
+          <div class="hm-legend">
+            <span>راهنمای رنگ روزها:</span>
+            <span><i class="hm-dot" style="background:rgba(16,185,129,0.18);"></i>سبک (زیر ۳ ساعت)</span>
+            <span><i class="hm-dot" style="background:rgba(16,185,129,0.38);"></i>خوب (۳ تا ۵ ساعت)</span>
+            <span><i class="hm-dot" style="background:rgba(16,185,129,0.62);"></i>عالی (۵+ ساعت)</span>
+          </div>
           <div id="heatmapGrid" class="heatmap-grid"></div>
         </div>
         <div class="bento-grid">
@@ -822,51 +1033,24 @@
         </div>
       </div>
 
-      <!-- Sub 3: Coach & Proposals -->
-      <div id="sub-coach" class="subtab-pane">
-        <div class="bento-grid">
-          <div class="card"><div class="card-head"><h3>💡 پیشنهادهای منتظر تایید</h3></div><div id="proposalsList"></div></div>
-          <div class="card">
-            <div class="card-head"><h3>🧠 میانبرهای تحلیلی کوچ</h3></div>
-            <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px;">
-              <button class="pill" onclick="runPresetChat('ظرفیت اهدافم و ددلاین‌ها رو ممیزی کن')">⚖️ ممیزی ظرفیت</button>
-              <button class="pill" onclick="runPresetChat('برنامه امتحاناتم و تداخل‌ها رو تحلیل کن')">🎓 تحلیل امتحانات</button>
-              <button class="pill" onclick="runPresetChat('برنامه امروز رو با توجه به مکان فعلیم بچین و ثبت کن')">📅 چیدن برنامه امروز</button>
-            </div>
-            <div id="coachResponse" class="wi-row" style="display:none; font-size:12.5px; line-height:1.85;"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sub 4: Profile, Avatar Studio & Personal Schedule -->
+      <!-- Sub 4: Profile & Settings (Clean Avatar Tap-to-Change!) -->
       <div id="sub-profile" class="subtab-pane">
         <div class="bento-grid">
           <div class="card">
-            <div class="card-head"><h3>👤 پروفایل عمومی (نمایش در مسابقات)</h3></div>
-            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
-              <div id="profAvatarPreview" class="avatar-lg"></div>
-              <div style="display:flex; flex-direction:column; gap:7px; flex:1;">
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="mini-btn" onclick="selectDefaultAvatar('male_default')">👨 نیم‌تنه مردانه</button>
-                  <button class="mini-btn" onclick="selectDefaultAvatar('female_default')">👩 نیم‌تنه زنانه</button>
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="mini-btn edit" onclick="syncTgAvatarUi()">✈️ سینک با تلگرام</button>
-                  <button class="mini-btn" onclick="document.getElementById('galleryInput').click()">🖼️ انتخاب از گالری</button>
-                  <input id="galleryInput" type="file" accept="image/*" style="display:none;" onchange="handleGalleryUpload(this)" />
-                </div>
+            <div class="card-head"><h3>👤 پروفایل عمومی من</h3></div>
+            <div style="text-align:center; margin-bottom:14px;">
+              <div class="avatar-edit-wrap" onclick="openAvatarStudio()">
+                <div id="profAvatarPreview" class="avatar-lg"></div>
+                <div class="avatar-cam-badge">📷</div>
               </div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:7px;">برای تغییر تصویر پروفایل روی عکس بالا بزن</div>
             </div>
-            <div class="form-row">
-              <div class="form-group"><label>نام کاربری یکتا (انگلیسی)</label><input id="prUsername" type="text" dir="ltr" /></div>
-              <div class="form-group"><label>نام نمایشی</label><input id="prDisplay" type="text" dir="rtl" lang="fa" /></div>
-            </div>
-            <label class="check-row"><input id="prShowDir" type="checkbox" checked /> نمایش پروفایل من در لیست جستجوی مسابقات</label>
+            <div class="form-group"><label>نام نمایشی انتخابی (فقط همین در مسابقات نمایش داده می‌شود)</label><input id="prDisplay" type="text" dir="rtl" lang="fa" /></div>
+            <label class="check-row"><input id="prShowDir" type="checkbox" checked /> نمایش نام و تصویر من در لیست دعوت مسابقات</label>
           </div>
 
           <div class="card">
-            <div class="card-head"><h3>🔔 زمان‌بندی اعلان‌های روزانه شخصی</h3></div>
-            <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">ساعت دلخواه خودت را به تفکیک ساعت و نیم‌ساعت انتخاب کن:</p>
+            <div class="card-head"><h3>🔔 اعلان‌های روزانه شخصی</h3></div>
             <label class="check-row"><input id="prMornOn" type="checkbox" /> ارسال برنامه صبحگاهی هوشمند</label>
             <div class="form-row" style="margin-bottom:12px;">
               <div class="form-group"><label>ساعت صبح</label><select id="prMornH"></select></div>
@@ -882,13 +1066,13 @@
         </div>
       </div>
 
-      <!-- Sub 5: Support Center & Temporary OTP -->
+      <!-- Sub 5: Support Center -->
       <div id="sub-support" class="subtab-pane">
         <div class="bento-grid">
           <div class="card">
-            <div class="card-head"><h3>📩 ارتباط با پشتیبانی (داخل ربات)</h3></div>
-            <div class="form-group"><label>مشکل یا سوال خود را بنویس (پاسخ همینجا و در ربات می‌آید):</label>
-              <textarea id="supMsg" rows="3" dir="rtl" lang="fa" placeholder="مثلاً گزارش خطا یا درخواست راهنمایی..."></textarea>
+            <div class="card-head"><h3>📩 ارتباط با پشتیبانی</h3></div>
+            <div class="form-group"><label>پیام خود را بنویس (پاسخ همینجا و در ربات می‌آید):</label>
+              <textarea id="supMsg" rows="3" dir="rtl" lang="fa" placeholder="گزارش خطا یا سوال..."></textarea>
             </div>
             <button class="btn-primary" style="width:100%;" onclick="sendSupportTicket()">ارسال به پشتیبانی</button>
             <div id="supDirectLink" style="margin-top:10px; display:none;"></div>
@@ -896,9 +1080,10 @@
           </div>
 
           <div class="card">
-            <div class="card-head"><h3>🔑 رمز موقت عیب‌یابی برای پشتیبانی</h3></div>
-            <p style="font-size:12px; color:var(--muted); line-height:1.8; margin-bottom:12px;">
-              اطلاعات شخصی تو رمزنگاری شده است. اگر به مشکلی خوردی و خواستی ادمین وارد اپت شود و اصلاحش کند، اینجا یک رمز ۶ رقمی بساز. این رمز تا <b>ساعت ۲۳:۵۹ امشب</b> (و اگر بین ۲۳ تا ۲۴ باشی تا ۲۳:۵۹ فرداشب) معتبر است و بعد خودکار می‌سوزد.
+            <div class="card-head"><h3>🔑 رمز موقت عیب‌یابی</h3></div>
+            <p style="font-size:12px; color:var(--muted); line-height:1.8; margin-bottom:10px;">
+              شناسه غیرارتباطی تو برای پشتیبانی: <b id="myAppCode" class="ltr" style="color:var(--cyan);">--</b><br>
+              اگر به مشکلی خوردی این کد ۶ رقمی را بساز و همراه با شناسه بالا برای پشتیبانی بفرست. تا ساعت ۲۳:۵۹ امشب (یا ۲۳:۵۹ فرداشب اگر بین ۲۳-۲۴ باشی) معتبر است.
             </p>
             <div id="otpActiveBox" class="wi-row" style="display:none; text-align:center; margin-bottom:10px; border-color:var(--amber);">
               <div style="font-size:11.5px; color:var(--muted);">کد پشتیبانی فعال تو:</div>
@@ -911,16 +1096,16 @@
         </div>
       </div>
 
-      <!-- Sub 6: Admin Panel (Hidden for Non-Admins) -->
+      <!-- Sub 6: Admin Panel -->
       <div id="sub-admin" class="subtab-pane">
         <div class="bento-grid">
           <div class="card">
             <div class="card-head"><h3>➕ دعوت دوست جدید</h3></div>
             <p style="font-size:12px; color:var(--muted); line-height:1.8; margin-bottom:10px;">
-              <b>راحت‌ترین روش:</b> در چت تلگرام ربات دستور <code>/invite</code> را بفرست تا مستقیم لیست <b>مخاطبین تلگرامت</b> باز شود و انتخاب کنی! یا اینجا آیدی عددی تلگرامش را بزن:
+              در چت ربات <code>/invite</code> را بفرست تا مستقیم از مخاطبین تلگرامت انتخاب کنی، یا آیدی عددی را اینجا بزن:
             </p>
             <div class="form-row">
-              <div class="form-group"><label>آیدی عددی تلگرام</label><input id="admNewId" type="text" dir="ltr" placeholder="مثلاً 123456789" /></div>
+              <div class="form-group"><label>آیدی عددی تلگرام</label><input id="admNewId" type="text" dir="ltr" /></div>
               <div class="form-group"><label>نام نمایشی</label><input id="admNewName" type="text" dir="rtl" lang="fa" /></div>
             </div>
             <button class="btn-primary" style="width:100%;" onclick="adminWhitelistUi()">افزودن به لیست مجاز</button>
@@ -929,105 +1114,203 @@
           <div class="card">
             <div class="card-head"><h3>🛡️ ورود به حساب کاربر (با کد پشتیبانی)</h3></div>
             <div class="form-row">
-              <div class="form-group"><label>نام کاربری (@username)</label><input id="admSupUser" type="text" dir="ltr" placeholder="ali_mech" /></div>
+              <div class="form-group"><label>کد کاربری یا نام نمایشی</label><input id="admSupUser" type="text" dir="ltr" placeholder="مثلاً u_4821" /></div>
               <div class="form-group"><label>کد ۶ رقمی کاربر</label><input id="admSupCode" type="text" dir="ltr" placeholder="123456" /></div>
             </div>
-            <button class="btn-amber" style="width:100%;" onclick="enterSupportMode()">🔓 باز کردن اپ کاربر جهت عیب‌یابی</button>
+            <button class="btn-amber" style="width:100%;" onclick="enterSupportMode()">🔓 باز کردن اپ کاربر</button>
           </div>
         </div>
-
         <div class="bento-grid" style="margin-top:14px;">
-          <div class="card"><div class="card-head"><h3>👥 لیست کاربران دعوت‌شده و فعال</h3><button class="mini-btn" onclick="loadAdminOverview()">🔄</button></div><div id="admUsersList" style="display:flex; flex-direction:column; gap:7px;"></div></div>
-          <div class="card"><div class="card-head"><h3>📩 تیکت‌های پشتیبانی کاربران</h3></div><div id="admTicketsList" style="display:flex; flex-direction:column; gap:9px;"></div></div>
+          <div class="card"><div class="card-head"><h3>👥 کاربران دعوت‌شده و فعال</h3><button class="mini-btn" onclick="loadAdminOverview()">🔄</button></div><div id="admUsersList" style="display:flex; flex-direction:column; gap:7px;"></div></div>
+          <div class="card"><div class="card-head"><h3>📩 تیکت‌های پشتیبانی</h3></div><div id="admTicketsList" style="display:flex; flex-direction:column; gap:9px;"></div></div>
         </div>
       </div>
     </section>
   </main>
 </div>
 
-<!-- Mobile Bottom Dock (5 Clean Tabs) -->
+<!-- Mobile Bottom Dock (5 Tabs: Today | Timer | Chat | Competitions | More) -->
 <nav class="bottom-dock">
   <button class="dock-btn active" data-tab="today" onclick="switchTab('today')"><span class="ico">📅</span>امروز</button>
   <button class="dock-btn" data-tab="timer" onclick="switchTab('timer')"><span class="ico">⏱️</span>تایمر</button>
-  <button class="dock-btn" data-tab="roadmap" onclick="switchTab('roadmap')"><span class="ico">🎯</span>۶ ماهه</button>
+  <button class="dock-btn" data-tab="chat" onclick="switchTab('chat')"><span class="ico">💬</span>چت کوچ</button>
   <button class="dock-btn" data-tab="competitions" onclick="switchTab('competitions')"><span class="ico">🏆</span>مسابقه</button>
-  <button class="dock-btn" data-tab="more" onclick="switchTab('more')"><span class="ico">⚙️</span>بیشتر</button>
+  <button class="dock-btn" data-tab="more" onclick="switchTab('more')"><span class="ico">☰</span>بیشتر</button>
 </nav>
 
 <script>
   // ============================================================
-  // فقط همین یک خط را با لینک Web App گوگل Apps Script خودت جایگزین کن!
-  // هیچ کاربری (حتی خودت روی ۴ دستگاه) دیگر رمز یا لینک وارد نخواهد کرد.
+  // فقط این لینک را با لینک Web App گوگل Apps Script خودت جایگزین کن!
   // ============================================================
   const API_URL = 'https://script.google.com/macros/s/AKfycbwKqHFs7PUstyOMS7svGS_3Zsy--wbmylmAzOpMI7usSb3Ghyg1kLuiDrFce9g-pgag/exec';
 
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) {
-    tg.ready(); tg.expand();
-    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-    if (tg.colorScheme === 'light' && !localStorage.getItem('theme_pref')) document.body.classList.add('light');
+  // ============================================================
+  // استخراج ضدتحریم/ضدفیلتر Telegram initData (حتی بدون لود شدن telegram.org!)
+  // ============================================================
+  function extractInitDataRobust() {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+      sessionStorage.setItem('tg_init_data_v4', window.Telegram.WebApp.initData);
+      return window.Telegram.WebApp.initData;
+    }
+    const sources = [window.location.hash.replace(/^#/, ''), window.location.search.replace(/^\?/, '')];
+    for (const raw of sources) {
+      if (!raw) continue;
+      const params = new URLSearchParams(raw);
+      const d = params.get('tgWebAppData');
+      if (d) {
+        sessionStorage.setItem('tg_init_data_v4', d);
+        return d;
+      }
+    }
+    return sessionStorage.getItem('tg_init_data_v4') || '';
   }
+
+  // استخراج فوری قبل از هرگونه تغییر URL
+  const CACHED_INIT_DATA = extractInitDataRobust();
+
+  function initTelegramWebAppSafe() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      if (tg.colorScheme === 'light' && !localStorage.getItem('theme_pref')) document.body.classList.add('light');
+    }
+  }
+  window.addEventListener('load', initTelegramWebAppSafe);
   if (localStorage.getItem('theme_pref') === 'light') document.body.classList.add('light');
 
-  let STATE = null, ARCHIVE = null, DIRECTORY = [], ADMIN_DATA = null;
+  let STATE = null, ARCHIVE = null, DIRECTORY = [], ADMIN_DATA = null, CHAT_MSGS = null;
   let ACTIVE_TAB = 'today', ACTIVE_CAT = 'همه', TIMER_TICK = null;
   let SELECTED_COMP_MEMBERS = new Set();
-  let SUPPORT_SESSION = null; // { user, code } when Admin is impersonating
+  let SUPPORT_SESSION = null;
   let PENDING_AVATAR_MODE = 'male_default', PENDING_AVATAR_DATA = '';
+  let LOCAL_TIMER = null; // 0ms instant local-first timer state!
+  let FROZEN_STOP_SNAPSHOT = null;
+  let RECOGNITION = null, IS_RECORDING = false;
 
-  // SVG Default Male & Female Bust Avatars
   const SVG_MALE = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="100" height="100" fill="url(#gm)"/><circle cx="50" cy="36" r="17" fill="#f8fafc"/><path d="M22 92 C22 68, 34 58, 50 58 C66 58, 78 68, 78 92 Z" fill="#f8fafc"/></svg>`;
   const SVG_FEMALE = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="100" height="100" fill="url(#gf)"/><path d="M31 44 C31 20, 69 20, 69 44 C69 54, 65 60, 62 60 L38 60 C35 60, 31 54, 31 44 Z" fill="#e2e8f0" opacity="0.55"/><circle cx="50" cy="37" r="15.5" fill="#fff"/><path d="M24 92 C25 70, 36 60, 50 60 C64 60, 75 70, 76 92 Z" fill="#fff"/></svg>`;
 
   function renderAvatarHtml(mode, data) {
-    if ((mode === 'gallery' || mode === 'telegram') && data && data.startsWith('data:image')) {
-      return `<img src="${data}" alt="avatar" />`;
-    }
+    if ((mode === 'gallery' || mode === 'telegram') && data && data.startsWith('data:image')) return `<img src="${data}" alt="avatar" />`;
     return mode === 'female_default' ? SVG_FEMALE : SVG_MALE;
   }
 
-  function haptic(type = 'light') { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); }
+  function haptic(type = 'light') { if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) window.Telegram.WebApp.HapticFeedback.impactOccurred(type); }
+    let LOADER_COUNT = 0;
+  function showLoader(msg = 'در حال ارتباط با سرور...') {
+    LOADER_COUNT++;
+    document.getElementById('loaderMsg').textContent = msg;
+    document.getElementById('globalLoader').classList.add('show');
+  }
+  function hideLoader() {
+    LOADER_COUNT = Math.max(0, LOADER_COUNT - 1);
+    if (LOADER_COUNT === 0) document.getElementById('globalLoader').classList.remove('show');
+  }
+  function formatPersianDuration(hrsVal) {
+    const mins = Math.max(0, Math.round((Number(hrsVal) || 0) * 60));
+    if (mins === 0) return '۰ دقیقه';
+    const h = Math.floor(mins / 60), m = mins % 60;
+    if (h > 0 && m > 0) return `${h} ساعت و ${m} دقیقه`;
+    if (h > 0) return `${h} ساعت`;
+    return `${m} دقیقه`;
+  }
+  function parseHHMM(val, defH, defM) {
+    const m = String(val || '').match(/(\d{1,2}):(\d{2})/);
+    if (!m) return [defH, defM];
+    const hh = String(Math.min(23, Math.max(0, Number(m[1])))).padStart(2, '0');
+    const mm = Number(m[2]) >= 30 ? '30' : '00';
+    return [hh, mm];
+  }
+  function renderUniformSessionCard(s, showActions) {
+    const cal = Number(s.cal_hrs) || 0, foc = Number(s.foc_hrs) || 0;
+    const wasteMin = Math.max(0, Math.round((cal - foc) * 60));
+    const focusPct = s.focus_pct || (cal > 0 ? Math.min(100, Math.round((foc / cal) * 100)) : 0);
+    const titleStr = s.goal_title ? `${s.goal_title} — ${s.item_title}` : (s.item_title || s.item_id || 'مطالعه آزاد');
+    const durText = `🟢 ${formatPersianDuration(foc)} مفید (از ${formatPersianDuration(cal)})`;
+    const wasteTxt = wasteMin > 0 ? ` (${wasteMin}د پرتی)` : ' (بدون پرتی)';
+    const progTxt = (Number(s.units_done) || 0) > 0 ? `+${s.units_done} ${s.unit || ''}` : 'مطالعه بدون واحد عددی';
+    const noteTxt = (s.notes && String(s.notes).trim()) ? s.notes : 'ثبت‌شده بدون یادداشت';
+    return `
+      <div class="sess-card">
+        <div class="sess-row1">
+          <div class="sess-title">${escapeHtml(titleStr)}</div>
+          <span class="sess-dur-pill">${durText}</span>
+        </div>
+        <div class="sess-row2">
+          <span>📈 پیشرفت: <b>${escapeHtml(progTxt)}</b></span>
+          <span>🎯 تمرکز: <b>${focusPct}٪</b>${wasteTxt}</span>
+          <span>📍 مکان: <b>${escapeHtml(s.mode || 'خانه')}</b></span>
+          ${s.jalali ? `<span>📅 <b class="ltr">${escapeHtml(s.jalali)}</b></span>` : ''}
+        </div>
+        <div class="sess-row3">
+          <span>📝 توضیح: ${escapeHtml(noteTxt)}</span>
+          ${showActions ? `<div style="display:flex; gap:5px; flex-shrink:0;">
+            <button class="mini-btn edit" onclick="openEditSession('${s.session_id}')">✏️ ویرایش</button>
+            <button class="mini-btn del" onclick="deleteSessionUi('${s.session_id}')">🗑️</button>
+          </div>` : ''}
+        </div>
+      </div>`;
+  }
+
   function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2800); }
   function toggleTheme() { haptic(); document.body.classList.toggle('light'); localStorage.setItem('theme_pref', document.body.classList.contains('light') ? 'light' : 'dark'); }
   function openModal(id) { haptic(); document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-  function getInitData() { return (tg && tg.initData) ? tg.initData : ''; }
-
-  function buildAuthParams(extra = {}) {
-    const p = { initData: getInitData(), ...extra };
+  function buildAuthPayload(extra = {}) {
+    const p = { source: 'miniapp', initData: extractInitDataRobust() || CACHED_INIT_DATA, ...extra };
     if (SUPPORT_SESSION) { p.support_user = SUPPORT_SESSION.user; p.support_code = SUPPORT_SESSION.code; }
     return p;
   }
 
-  async function apiGet(extra = {}) {
-    const qs = new URLSearchParams(buildAuthParams(extra)).toString();
-    const res = await fetch(`${API_URL}?${qs}`, { redirect: 'follow' });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || 'خطای احراز هویت');
+  // تمام ارتباط‌ها با POST + تلاش مجدد خودکار (ضد Failed to fetch روی نوسان نت!)
+  async function fetchWithRetry(payload, maxRetries = 3) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch (pe) { throw new Error('پاسخ نامعتبر از سرور'); }
+        if (!json.ok) throw new Error(json.error || 'خطای سرور');
+        return json;
+      } catch (err) {
+        lastErr = err;
+        const isNetErr = /fetch|network|timeout|abort|load failed/i.test(String(err.message || err));
+        if (!isNetErr || attempt === maxRetries) break;
+        await new Promise(r => setTimeout(r, attempt * 900));
+      }
+    }
+    const msg = /fetch|network/i.test(String(lastErr && lastErr.message))
+      ? 'ارتباط اینترنت با سرور برقرار نشد — اینترنت را چک کن و 🔄 بزن.'
+      : (lastErr ? lastErr.message : 'خطای ناشناخته');
+    throw new Error(msg);
+  }
+
+  async function apiGetView(view) {
+    const json = await fetchWithRetry(buildAuthPayload({ action: 'get_view', view }));
     return json.data;
   }
 
-  async function apiPost(action, extra = {}) {
-    const payload = buildAuthParams({ source: 'miniapp', action, ...extra });
-    const res = await fetch(API_URL, {
-      method: 'POST', redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || 'خطای اجرا');
+  async function apiPost(action, extra = {}, retries = 3) {
+    const json = await fetchWithRetry(buildAuthPayload({ action, ...extra }), retries);
     return json.result;
   }
 
   function switchTab(tab, sub) {
     haptic(); ACTIVE_TAB = tab;
-    const titles = { today: 'نمای امروز', timer: 'تایمر آنلاین سه‌زمانه', roadmap: 'نقشه ۶ ماهه و امتحانات', competitions: 'مسابقات مطالعه', more: 'تحلیل، پروفایل و تنظیمات' };
+    const titles = { today: 'نمای امروز', timer: 'استودیوی تایمر ۳-زمانه', chat: 'چت مستقیم با کوچ', competitions: 'مسابقات مطالعه', more: 'نقشه، آرشیو و تنظیمات' };
     document.getElementById('pageTitle').textContent = titles[tab] || '';
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('.dock-btn[data-tab], .nav-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     updateMiniTimerVisibility();
+    if (tab === 'chat' && !CHAT_MSGS) loadChatHistory(false);
     if (tab === 'more' && sub) switchSubTab(sub);
   }
 
@@ -1049,16 +1332,498 @@
   }
   fillHourSelects();
 
-  async function loadData() {
-    document.getElementById('syncTime').textContent = 'در حال همگام‌سازی...';
+  // ============================================================
+  // 0ms LOCAL-FIRST TIMER STORAGE & SILENT BACKGROUND SYNC
+  // ============================================================
+  function getLocalTimerKey() {
+    const cid = (STATE && STATE.profile && STATE.profile.chat_id) ? STATE.profile.chat_id : 'default';
+    return 'local_timer_v41_' + cid;
+  }
+
+  function loadLocalOrServerTimer() {
+    let localT = null;
+    try { localT = JSON.parse(localStorage.getItem(getLocalTimerKey()) || 'null'); } catch (e) {}
+    const srvT = (STATE && STATE.activeTimer && STATE.activeTimer.active) ? STATE.activeTimer : null;
+    // جدیدترین وضعیت بین حافظه گوشی و سرور انتخاب می‌شود (پشتیبانی چنددستگاه!)
+    if (localT && localT.active && srvT) {
+      LOCAL_TIMER = (localT.updated_ms || 0) >= (srvT.started_at_ms || 0) ? localT : { ...srvT, updated_ms: Date.now() };
+    } else if (localT && localT.active) {
+      LOCAL_TIMER = localT;
+    } else if (srvT) {
+      LOCAL_TIMER = { ...srvT, updated_ms: Date.now() };
+      localStorage.setItem(getLocalTimerKey(), JSON.stringify(LOCAL_TIMER));
+    } else {
+      LOCAL_TIMER = null;
+    }
+  }
+
+  function persistTimerAndBgSync(timerObj) {
+    LOCAL_TIMER = timerObj;
+    if (timerObj && timerObj.active) {
+      timerObj.updated_ms = Date.now();
+      localStorage.setItem(getLocalTimerKey(), JSON.stringify(timerObj));
+    } else {
+      localStorage.removeItem(getLocalTimerKey());
+    }
+    renderStopwatch();
+
+    // همگام‌سازی غیرمسدودکننده در پس‌زمینه (فقط روی حافظه موقت سرور؛ ۰ تاخیر برای کاربر!)
+    const badge = document.getElementById('swSyncBadge');
+    badge.textContent = '☁️ در حال ذخیره موقت در پس‌زمینه...';
+    apiPost('sync_timer_state', { payload: timerObj || { active: false } }, 2)
+      .then(() => { badge.textContent = timerObj && timerObj.active ? '☁️ وضعیت تایمر روی سرور موقت همگام شد ✓' : ''; })
+      .catch(() => { badge.textContent = '📱 ذخیره محلی فعال است (با وصل شدن نت همگام می‌شود)'; });
+  }
+
+  function fmtSec(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(v => String(v).padStart(2, '0')).join(':');
+  }
+
+  function updateMiniTimerVisibility() {
+    const strip = document.getElementById('miniTimerStrip');
+    const active = LOCAL_TIMER && LOCAL_TIMER.active;
+    strip.style.display = (active && ACTIVE_TAB !== 'timer') ? 'flex' : 'none';
+  }
+
+  function renderStopwatch() {
+    if (TIMER_TICK) { clearInterval(TIMER_TICK); TIMER_TICK = null; }
+    const t = LOCAL_TIMER;
+    const studio = document.getElementById('stopwatchStudio');
+    const strip = document.getElementById('miniTimerStrip');
+
+    studio.classList.remove('mode-study', 'mode-waste');
+    ['clkBoxTotal', 'clkBoxStudy', 'clkBoxWaste'].forEach(id => document.getElementById(id).classList.remove('active-total', 'active-study', 'active-waste'));
+
+    if (!t || !t.active) {
+      document.getElementById('swStatusTxt').textContent = 'آماده شروع پارت جدید';
+      document.getElementById('swActiveTitle').textContent = 'درس یا ریزکار را انتخاب کن و استارت بزن';
+      document.getElementById('swActiveSub').textContent = 'شروع آنی (۰ ثانیه تاخیر) + ذخیره موقت تا تایید نهایی تو';
+      document.getElementById('swSetupBox').style.display = 'block';
+      document.getElementById('swBtnStart').style.display = 'inline-flex';
+      document.getElementById('swBtnWaste').style.display = 'none';
+      document.getElementById('swBtnResume').style.display = 'none';
+      document.getElementById('swBtnStop').style.display = 'none';
+      document.getElementById('swWasteReasonBox').style.display = 'none';
+      document.getElementById('swChipsLog').innerHTML = '';
+      ['clkTotal', 'clkStudy', 'clkWaste', 'orbDigits'].forEach(id => document.getElementById(id).textContent = '00:00:00');
+      document.getElementById('orbLabel').textContent = 'زمان مفید';
+      document.getElementById('orbEffBadge').textContent = 'آماده تمرکز';
+      document.getElementById('orbitalProg').style.strokeDashoffset = '628';
+      document.getElementById('gaugeStudy').style.width = '100%';
+      document.getElementById('gaugeWaste').style.width = '0%';
+      if (STATE) document.getElementById('swLocSelect').value = STATE.todayLocation || 'خانه';
+      updateMiniTimerVisibility();
+      return;
+    }
+
+    const isWaste = t.mode === 'waste';
+    studio.classList.add(isWaste ? 'mode-waste' : 'mode-study');
+    strip.classList.toggle('waste', isWaste);
+    document.getElementById('clkBoxTotal').classList.add('active-total');
+    if (isWaste) document.getElementById('clkBoxWaste').classList.add('active-waste');
+    else document.getElementById('clkBoxStudy').classList.add('active-study');
+
+    document.getElementById('swStatusTxt').textContent = isWaste ? 'حالت پرتی / استراحت فعال است' : 'در حال مطالعه مفید...';
+    document.getElementById('swActiveTitle').textContent = t.title || 'پارت مطالعه';
+    const stDate = new Date(t.started_at_ms);
+    const stHHMM = String(stDate.getHours()).padStart(2, '0') + ':' + String(stDate.getMinutes()).padStart(2, '0');
+    document.getElementById('swActiveSub').textContent = `شروع: ${stHHMM} • مکان: ${t.location_mode}`;
+    document.getElementById('mtsTitle').textContent = t.title || 'تایمر فعال';
+    document.getElementById('mtsMode').textContent = isWaste ? '(🟠 پرتی)' : '(🟢 مطالعه)';
+    document.getElementById('orbLabel').textContent = isWaste ? '🟠 زمان پرتی' : '🟢 زمان مفید';
+
+    document.getElementById('swSetupBox').style.display = 'none';
+    document.getElementById('swBtnStart').style.display = 'none';
+    document.getElementById('swBtnWaste').style.display = isWaste ? 'none' : 'inline-flex';
+    document.getElementById('swWasteReasonBox').style.display = isWaste ? 'none' : 'block';
+    document.getElementById('swBtnResume').style.display = isWaste ? 'inline-flex' : 'none';
+    document.getElementById('swBtnStop').style.display = 'inline-flex';
+
+    // نمایش برچسب علت‌های پرتی ثبت‌شده در این پارت
+    const chips = (t.waste_log || []).map(r => `<span class="sw-chip">🟠 ${escapeHtml(r)}</span>`).join('');
+    document.getElementById('swChipsLog').innerHTML = chips;
+    updateMiniTimerVisibility();
+
+    const tick = () => {
+      const nowMs = Date.now();
+      const curWasteMs = (isWaste && t.waste_started_ms) ? Math.max(0, nowMs - t.waste_started_ms) : 0;
+      const totWasteMs = (t.total_waste_ms || 0) + curWasteMs;
+      const totMs = Math.max(0, nowMs - t.started_at_ms);
+      const focMs = Math.max(0, totMs - totWasteMs);
+      const eff = totMs > 0 ? Math.min(100, Math.round((focMs / totMs) * 100)) : 100;
+      const wastePct = 100 - eff;
+
+      document.getElementById('clkTotal').textContent = fmtSec(totMs / 1000);
+      document.getElementById('clkStudy').textContent = fmtSec(focMs / 1000);
+      document.getElementById('clkWaste').textContent = fmtSec(totWasteMs / 1000);
+      document.getElementById('orbDigits').textContent = isWaste ? fmtSec(totWasteMs / 1000) : fmtSec(focMs / 1000);
+      document.getElementById('orbEffBadge').textContent = `تمرکز لحظه‌ای: ${eff}٪`;
+
+      // حلقه SVG (دور کامل هر ۶۰ دقیقه + درصد پیشرفت نرم)
+      const cycleFrac = (((isWaste ? totWasteMs : focMs) / 1000) % 3600) / 3600;
+      const dashOffset = 628 * (1 - Math.max(0.03, cycleFrac));
+      document.getElementById('orbitalProg').style.strokeDashoffset = String(dashOffset.toFixed(1));
+      document.getElementById('gaugeStudy').style.width = eff + '%';
+      document.getElementById('gaugeWaste').style.width = wastePct + '%';
+
+      document.getElementById('mtsFoc').textContent = '🟢 ' + fmtSec(focMs / 1000);
+      document.getElementById('mtsWaste').textContent = '🟠 ' + fmtSec(totWasteMs / 1000);
+    };
+    tick();
+    TIMER_TICK = setInterval(tick, 1000);
+  }
+
+  // 0ms Instant Actions!
+  function instantStartTimer() {
+    haptic('medium');
+    const sel = document.getElementById('swItemSelect');
+    const opt = sel.options[sel.selectedIndex];
+    const customTitle = document.getElementById('swCustomTitle').value.trim();
+    const loc = document.getElementById('swLocSelect').value;
+    persistTimerAndBgSync({
+      active: true, mode: 'study',
+      item_id: (opt && opt.value) ? opt.value : '',
+      goal_id: (opt && opt.dataset.goal) ? opt.dataset.goal : '',
+      title: customTitle || (opt && opt.value ? opt.dataset.title : 'مطالعه آزاد'),
+      unit: (opt && opt.dataset.unit) ? opt.dataset.unit : 'ساعت',
+      location_mode: loc, started_at_ms: Date.now(), waste_started_ms: 0, total_waste_ms: 0, waste_log: []
+    });
+    toast('▶️ تایمر بلافاصله شروع شد!');
+  }
+
+  function startTimerForItem(itemId, goalId, title, unit) {
+    haptic('medium');
+    persistTimerAndBgSync({
+      active: true, mode: 'study', item_id: itemId, goal_id: goalId, title, unit,
+      location_mode: (STATE && STATE.todayLocation) || 'خانه',
+      started_at_ms: Date.now(), waste_started_ms: 0, total_waste_ms: 0, waste_log: []
+    });
+    switchTab('timer');
+    toast('▶️ تایمر شروع شد!');
+  }
+
+  function instantSwitchWaste(reason) {
+    if (!LOCAL_TIMER || !LOCAL_TIMER.active || LOCAL_TIMER.mode === 'waste') return;
+    haptic('medium');
+    const next = { ...LOCAL_TIMER, mode: 'waste', waste_started_ms: Date.now(), waste_log: [...(LOCAL_TIMER.waste_log || []), reason] };
+    persistTimerAndBgSync(next);
+    toast('🟠 تایمر پرتی فعال شد');
+  }
+
+  function instantResumeStudy() {
+    if (!LOCAL_TIMER || !LOCAL_TIMER.active || LOCAL_TIMER.mode !== 'waste') return;
+    haptic('medium');
+    const addedWaste = LOCAL_TIMER.waste_started_ms ? Math.max(0, Date.now() - LOCAL_TIMER.waste_started_ms) : 0;
+    const next = { ...LOCAL_TIMER, mode: 'study', waste_started_ms: 0, total_waste_ms: (LOCAL_TIMER.total_waste_ms || 0) + addedWaste };
+    persistTimerAndBgSync(next);
+    toast('🟢 برگشتی به مطالعه!');
+  }
+
+  function openStopTimerModal() {
+    if (!LOCAL_TIMER || !LOCAL_TIMER.active) return;
+    const nowMs = Date.now();
+    const curWaste = (LOCAL_TIMER.mode === 'waste' && LOCAL_TIMER.waste_started_ms) ? Math.max(0, nowMs - LOCAL_TIMER.waste_started_ms) : 0;
+    const totWasteMs = (LOCAL_TIMER.total_waste_ms || 0) + curWaste;
+    const totMs = Math.max(60000, nowMs - LOCAL_TIMER.started_at_ms);
+    const focMs = Math.max(0, totMs - totWasteMs);
+    const eff = Math.min(100, Math.round((focMs / totMs) * 100));
+
+    FROZEN_STOP_SNAPSHOT = {
+      ...LOCAL_TIMER,
+      cal_hrs: +(totMs / 3600000).toFixed(2),
+      foc_hrs: +(focMs / 3600000).toFixed(2),
+      waste_min: Math.round(totWasteMs / 60000),
+      eff
+    };
+
+    document.getElementById('stUnit1').textContent = LOCAL_TIMER.unit || 'واحد';
+    document.getElementById('stopTimerSummary').innerHTML =
+      `📌 <b>${escapeHtml(LOCAL_TIMER.title)}</b> (${escapeHtml(LOCAL_TIMER.location_mode)})<br>` +
+      `⏱️ کل: <b class="ltr">${fmtSec(totMs / 1000)}</b> (${FROZEN_STOP_SNAPSHOT.cal_hrs}h) • ` +
+      `🟢 مفید: <b class="ltr" style="color:var(--primary);">${fmtSec(focMs / 1000)}</b> (${FROZEN_STOP_SNAPSHOT.foc_hrs}h)<br>` +
+      `🟠 پرتی: <b>${FROZEN_STOP_SNAPSHOT.waste_min} دقیقه</b> • 🎯 تمرکز: <b>${eff}٪</b>`;
+    ['stDelta', 'stTotal', 'stNotes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('stWaste').value = '0';
+    document.getElementById('stAskAi').checked = false;
+    openModal('stopTimerModal');
+  }
+
+  function resumeFromStopCancel() {
+    FROZEN_STOP_SNAPSHOT = null;
+    closeModal('stopTimerModal');
+  }
+
+  async function confirmCommitTimer() {
+    if (!FROZEN_STOP_SNAPSHOT) return;
+    const extraWMin = Number(document.getElementById('stWaste').value) || 0;
+    const finalCal = FROZEN_STOP_SNAPSHOT.cal_hrs;
+    const finalFoc = Math.max(0.02, +(FROZEN_STOP_SNAPSHOT.foc_hrs - extraWMin / 60).toFixed(2));
+    const totalWMin = FROZEN_STOP_SNAPSHOT.waste_min + extraWMin;
+    const reasonStr = (FROZEN_STOP_SNAPSHOT.waste_log && FROZEN_STOP_SNAPSHOT.waste_log.length) ? ' [' + FROZEN_STOP_SNAPSHOT.waste_log.join('، ') + ']' : '';
+    const userNote = document.getElementById('stNotes').value.trim();
+
+    const payload = {
+      goal_id: FROZEN_STOP_SNAPSHOT.goal_id, item_id: FROZEN_STOP_SNAPSHOT.item_id,
+      title: FROZEN_STOP_SNAPSHOT.title, unit: FROZEN_STOP_SNAPSHOT.unit,
+      location_mode: FROZEN_STOP_SNAPSHOT.location_mode,
+      calendar_hours: finalCal, focused_hours: finalFoc,
+      units_done: Number(document.getElementById('stDelta').value) || 0,
+      new_total_done: document.getElementById('stTotal').value !== '' ? Number(document.getElementById('stTotal').value) : null,
+      notes: userNote || `تایمر ۳-زمانه | پرتی: ${totalWMin} دقیقه${reasonStr}`,
+      ask_ai: document.getElementById('stAskAi').checked
+    };
+
+    showLoader(payload.ask_ai ? 'در حال ثبت پارت و تحلیل توسط نبض...' : 'در حال ثبت نهایی در لاگ...');
     try {
-      STATE = await apiGet();
+      haptic('medium'); closeModal('stopTimerModal');
+      const res = await apiPost('commit_timer_session', { payload });
+      LOCAL_TIMER = null; FROZEN_STOP_SNAPSHOT = null;
+      localStorage.removeItem(getLocalTimerKey());
+      renderStopwatch();
+      toast(res.message || 'ثبت شد ✓');
+      if (res.ai_note) {
+        CHAT_MSGS = null;
+        switchTab('chat');
+      }
+      await loadData(true);
+    } catch (e) { toast(e.message); }
+    finally { hideLoader(); }
+  }
+
+  function discardTimerDraft() {
+    if (!confirm('این پارت موقت بدون هیچ ثبتی لغو و پاک شود؟')) return;
+    FROZEN_STOP_SNAPSHOT = null;
+    closeModal('stopTimerModal');
+    persistTimerAndBgSync(null);
+    toast('تایمر بدون ثبت لغو شد');
+  }
+
+  // ============================================================
+  // DIRECT IN-APP CHAT + PERSISTENT HISTORY + PERSIAN SPEECH-TO-TEXT
+  // ============================================================
+  async function loadChatHistory(force) {
+    if (CHAT_MSGS && !force) return renderChatMessages();
+    const box = document.getElementById('chatMessagesBox');
+    box.innerHTML = '<div class="empty">در حال دریافت تاریخچه گفتگو...</div>';
+    try {
+      CHAT_MSGS = await apiGetView('chat_history');
+      renderChatMessages();
+    } catch (e) { box.innerHTML = `<div class="empty">خطا در دریافت چت: ${escapeHtml(e.message)}</div>`; }
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById('chatMessagesBox');
+    if (!CHAT_MSGS || !CHAT_MSGS.length) {
+      box.innerHTML = '<div class="empty">👋 سلام! همینجا مستقیم با کوچ هوشمندت چت کن تا برنامه‌ات را بچیند، هدف بسازد یا پارت ثبت کند.</div>';
+      return;
+    }
+    box.innerHTML = CHAT_MSGS.map(m => {
+      const isUser = m.role === 'user';
+      const content = isUser ? escapeHtml(m.text).replace(/\n/g, '<br>') : formatCoachHtml(m.text);
+      return `<div class="bubble ${isUser ? 'user' : 'assistant'}"><div>${content}</div><div class="bubble-ts ltr">${escapeHtml(String(m.ts || '').slice(5))}</div></div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function formatCoachHtml(raw) {
+    // حفظ تگ‌های امن <b>, <i>, <code> خروجی جمنای و خنثی کردن بقیه
+    const safe = escapeHtml(raw || '');
+    return safe
+      .replace(/&lt;(\/?)(b|i|code)&gt;/gi, '<$1$2>')
+      .replace(/&lt;span class=&quot;mini-spin&quot;&gt;&lt;\/span&gt;/g, '<span class="mini-spin"></span>')
+      .replace(/\n/g, '<br>');
+  }
+
+  const chatInputEl = document.getElementById('chatInput');
+  chatInputEl.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(110, Math.max(42, this.scrollHeight)) + 'px'; });
+  chatInputEl.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendInAppChat(); } });
+
+  function sendChatPreset(txt) {
+    chatInputEl.value = txt;
+    sendInAppChat();
+  }
+
+  async function sendInAppChat() {
+    const text = chatInputEl.value.trim();
+    if (!text) return;
+    chatInputEl.value = ''; chatInputEl.style.height = '42px';
+    if (!CHAT_MSGS) CHAT_MSGS = [];
+    const nowTime = new Date().toTimeString().slice(0, 5);
+    CHAT_MSGS.push({ ts: nowTime, role: 'user', text });
+    CHAT_MSGS.push({ ts: '...', role: 'assistant', text: '<span class="mini-spin"></span> نبض در حال فکر کردن و بررسی برنامه توست...' });
+    renderChatMessages();
+
+    try {
+      const res = await apiPost('inapp_chat', { text });
+      CHAT_MSGS[CHAT_MSGS.length - 1] = { ts: res.ts || nowTime, role: 'assistant', text: res.reply || 'انجام شد.' };
+      renderChatMessages();
+      loadData(true); // رفرش آرام آمار پس‌زمینه
+    } catch (e) {
+      CHAT_MSGS[CHAT_MSGS.length - 1] = { ts: nowTime, role: 'assistant', text: '⚠️ خطا: ' + e.message };
+      renderChatMessages();
+    }
+  }
+
+  function toggleVoiceDictation() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('chatMicBtn');
+    if (!SR) {
+      chatInputEl.focus();
+      return toast('🎙️ روی آیکون میکروفونِ کیبورد گوشی بزن تا فارسی به متن تبدیل شود!');
+    }
+    if (IS_RECORDING && RECOGNITION) {
+      RECOGNITION.stop();
+      return;
+    }
+    try {
+      RECOGNITION = new SR();
+      RECOGNITION.lang = 'fa-IR';
+      RECOGNITION.interimResults = true;
+      RECOGNITION.continuous = false;
+      const baseText = chatInputEl.value ? (chatInputEl.value + ' ') : '';
+      RECOGNITION.onstart = () => { IS_RECORDING = true; btn.classList.add('recording'); toast('🎙️ گوش می‌دهم... فارسی صحبت کن'); };
+      RECOGNITION.onresult = (ev) => {
+        let tr = '';
+        for (let i = 0; i < ev.results.length; i++) tr += ev.results[i][0].transcript;
+        chatInputEl.value = baseText + tr;
+        chatInputEl.dispatchEvent(new Event('input'));
+      };
+      RECOGNITION.onerror = () => {
+        IS_RECORDING = false; btn.classList.remove('recording');
+        chatInputEl.focus();
+        toast('🎙️ دسترسی میکروفون وب مسدود بود — از میکروفون کیبورد گوشی استفاده کن!');
+      };
+      RECOGNITION.onend = () => { IS_RECORDING = false; btn.classList.remove('recording'); };
+      RECOGNITION.start();
+    } catch (e) {
+      chatInputEl.focus();
+      toast('🎙️ از میکروفون کیبورد گوشی برای گفتار به متن استفاده کن!');
+    }
+  }
+
+  // ============================================================
+  // PROFILE AVATAR STUDIO (DEFAULTS + MULTI TELEGRAM PHOTOS + CROP/ZOOM)
+  // ============================================================
+  function openAvatarStudio() {
+    document.getElementById('avPickMale').innerHTML = SVG_MALE;
+    document.getElementById('avPickFemale').innerHTML = SVG_FEMALE;
+    document.getElementById('avPickMale').classList.toggle('active', PENDING_AVATAR_MODE === 'male_default');
+    document.getElementById('avPickFemale').classList.toggle('active', PENDING_AVATAR_MODE === 'female_default');
+    document.getElementById('tgPhotosSection').style.display = 'none';
+    openModal('avatarStudioModal');
+  }
+
+  function pickDefaultAvatar(mode) {
+    PENDING_AVATAR_MODE = mode; PENDING_AVATAR_DATA = '';
+    document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml(mode, '');
+    document.getElementById('topAvatar').innerHTML = renderAvatarHtml(mode, '');
+    closeModal('avatarStudioModal');
+    toast('تصویر انتخاب شد — دکمه «ذخیره پروفایل» را بزن ✓');
+  }
+
+  async function loadTelegramPhotosGallery() {
+    const sec = document.getElementById('tgPhotosSection');
+    const grid = document.getElementById('tgPhotosGrid');
+    sec.style.display = 'block';
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">⏳ در حال دریافت عکس‌های پروفایل تلگرامت...</div>';
+    try {
+      const res = await apiPost('list_tg_avatars');
+      if (!res.photos || !res.photos.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">${escapeHtml(res.note || 'عکسی یافت نشد')}</div>`;
+        return;
+      }
+      grid.innerHTML = res.photos.map(p =>
+        `<div class="tg-photo-thumb" onclick="selectTelegramPhotoForCrop('${escapeJs(p.file_id_hd)}','${escapeJs(p.thumb_uri)}')"><img src="${p.thumb_uri}" alt="tg" /></div>`
+      ).join('');
+    } catch (e) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">${escapeHtml(e.message)}</div>`; }
+  }
+
+  async function selectTelegramPhotoForCrop(fileIdHd, fallbackThumb) {
+    toast('در حال آماده‌سازی عکس برای برش...');
+    try {
+      const hd = await apiPost('fetch_tg_avatar_hd', { file_id: fileIdHd });
+      closeModal('avatarStudioModal');
+      openCropperWithDataUri(hd.data_uri || fallbackThumb, 'telegram');
+    } catch (e) {
+      closeModal('avatarStudioModal');
+      openCropperWithDataUri(fallbackThumb, 'telegram');
+    }
+  }
+
+  let CROP_IMG = null, CROP_X = 0, CROP_Y = 0, CROP_DRAG = false, CROP_SX = 0, CROP_SY = 0, CROP_TARGET_MODE = 'gallery';
+  function handleGalleryUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { closeModal('avatarStudioModal'); openCropperWithDataUri(ev.target.result, 'gallery'); };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+
+  function openCropperWithDataUri(dataUri, targetMode) {
+    CROP_TARGET_MODE = targetMode || 'gallery';
+    const img = new Image();
+    img.onload = () => {
+      CROP_IMG = img; CROP_X = 0; CROP_Y = 0;
+      document.getElementById('cropZoom').value = '1';
+      openModal('cropModal');
+      drawCropCanvas();
+    };
+    img.src = dataUri;
+  }
+
+  function drawCropCanvas() {
+    if (!CROP_IMG) return;
+    const canvas = document.getElementById('cropCanvas'), ctx = canvas.getContext('2d');
+    const zoom = Number(document.getElementById('cropZoom').value) || 1;
+    document.getElementById('cropZoomLbl').textContent = zoom.toFixed(2) + 'x';
+    const baseScale = Math.max(220 / CROP_IMG.width, 220 / CROP_IMG.height);
+    const scale = baseScale * zoom, w = CROP_IMG.width * scale, h = CROP_IMG.height * scale;
+    const maxDx = Math.max(0, (w - 220) / 2), maxDy = Math.max(0, (h - 220) / 2);
+    CROP_X = Math.max(-maxDx, Math.min(maxDx, CROP_X));
+    CROP_Y = Math.max(-maxDy, Math.min(maxDy, CROP_Y));
+    ctx.clearRect(0, 0, 220, 220);
+    ctx.drawImage(CROP_IMG, (220 - w) / 2 + CROP_X, (220 - h) / 2 + CROP_Y, w, h);
+  }
+
+  const cropBoxEl = document.getElementById('cropBox');
+  cropBoxEl.addEventListener('pointerdown', e => { CROP_DRAG = true; CROP_SX = e.clientX; CROP_SY = e.clientY; cropBoxEl.setPointerCapture(e.pointerId); });
+  cropBoxEl.addEventListener('pointermove', e => { if (!CROP_DRAG) return; CROP_X += (e.clientX - CROP_SX); CROP_Y += (e.clientY - CROP_SY); CROP_SX = e.clientX; CROP_SY = e.clientY; drawCropCanvas(); });
+  cropBoxEl.addEventListener('pointerup', () => { CROP_DRAG = false; });
+
+  function applyCroppedAvatar() {
+    const srcCanvas = document.getElementById('cropCanvas');
+    const out = document.createElement('canvas');
+    out.width = 144; out.height = 144;
+    out.getContext('2d').drawImage(srcCanvas, 0, 0, 144, 144);
+    PENDING_AVATAR_MODE = CROP_TARGET_MODE;
+    PENDING_AVATAR_DATA = out.toDataURL('image/jpeg', 0.74);
+    document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml(PENDING_AVATAR_MODE, PENDING_AVATAR_DATA);
+    document.getElementById('topAvatar').innerHTML = renderAvatarHtml(PENDING_AVATAR_MODE, PENDING_AVATAR_DATA);
+    closeModal('cropModal');
+    toast('برش اعمال شد — دکمه «ذخیره پروفایل» را بزن ✓');
+  }
+
+  // ============================================================
+  // DATA LOADING & RENDERERS
+  // ============================================================
+  async function loadData(silent = false) {
+    if (!silent) {
+      document.getElementById('syncTime').textContent = 'در حال همگام‌سازی...';
+      showLoader('در حال بارگذاری داشبورد نبض...');
+    }
+    try {
+      STATE = await apiGetView('dashboard');
       ARCHIVE = null;
+      loadLocalOrServerTimer();
       renderAll();
-      toast('به‌روز شد ✓');
+      if (!silent) toast('به‌روز شد ✓');
     } catch (err) {
       document.getElementById('syncTime').textContent = 'خطا: ' + err.message;
-      toast(err.message);
+      if (!silent) toast(err.message);
+    } finally {
+      if (!silent) hideLoader();
     }
   }
 
@@ -1066,29 +1831,23 @@
     if (!STATE) return;
     document.getElementById('syncTime').textContent = 'آخرین سینک: ' + STATE.now;
 
-    // Impersonation banner
     const impBar = document.getElementById('impBanner');
     if (STATE.impersonating) {
       impBar.classList.add('show');
-      document.getElementById('impText').textContent = `🛡️ حالت پشتیبانی فعال برای ${STATE.impersonating.display_name} (@${STATE.impersonating.username})`;
+      document.getElementById('impText').textContent = `🛡️ حالت پشتیبانی فعال برای ${STATE.impersonating.display_name} (${STATE.impersonating.app_code})`;
     } else impBar.classList.remove('show');
 
-    // Admin visibility
     document.getElementById('sideAdminBtn').style.display = STATE.isAdminUser ? 'flex' : 'none';
     document.getElementById('subAdminBtn').style.display = STATE.isAdminUser ? 'inline-block' : 'none';
     document.getElementById('addIntEvBtn').style.display = STATE.isGoogleCalUser ? 'none' : 'inline-block';
 
-    // Top Avatar
     const pr = STATE.profile || {};
     document.getElementById('topAvatar').innerHTML = renderAvatarHtml(pr.avatar_mode, pr.avatar_data);
-
-    // Location & Energy
     document.querySelectorAll('.seg-btn[data-loc]').forEach(b => b.classList.toggle('active', b.dataset.loc === STATE.todayLocation));
     const tEng = STATE.stats && STATE.stats.todayEnergy;
     document.querySelectorAll('.eng-btn[data-e]').forEach(b => b.classList.toggle('active', Number(b.dataset.e) === Number(tEng)));
 
-    const st = STATE.stats || {};
-    const loadPct = st.portfolioLoadPct || 0;
+    const st = STATE.stats || {}, loadPct = st.portfolioLoadPct || 0;
     document.getElementById('loadTxt').textContent = `${st.portfolioReqDaily || 0} ساعت/روز (${loadPct}٪ ظرفیت)`;
     const fill = document.getElementById('loadFill');
     fill.style.width = Math.min(100, loadPct) + '%';
@@ -1114,164 +1873,10 @@
     renderRoadmap();
     renderCompetitions();
     renderInsights();
-    renderProposals();
+    renderChatProposals();
     renderProfileAndSupport();
   }
 
-  // ============================================================
-  // 3-CLOCK ONLINE STOPWATCH ENGINE
-  // ============================================================
-  function fmtSec(sec) {
-    sec = Math.max(0, Math.floor(sec));
-    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return `${h}:${m}:${s}`;
-  }
-
-  function updateMiniTimerVisibility() {
-    const strip = document.getElementById('miniTimerStrip');
-    const active = STATE && STATE.activeTimer && STATE.activeTimer.active;
-    strip.style.display = (active && ACTIVE_TAB !== 'timer') ? 'flex' : 'none';
-  }
-
-  function renderStopwatch() {
-    if (TIMER_TICK) { clearInterval(TIMER_TICK); TIMER_TICK = null; }
-    const t = STATE && STATE.activeTimer;
-    const studio = document.getElementById('stopwatchStudio');
-    const strip = document.getElementById('miniTimerStrip');
-
-    studio.classList.remove('mode-study', 'mode-waste');
-    document.getElementById('clkBoxTotal').classList.remove('active-total');
-    document.getElementById('clkBoxStudy').classList.remove('active-study');
-    document.getElementById('clkBoxWaste').classList.remove('active-waste');
-
-    if (!t || !t.active) {
-      document.getElementById('swStatusPill').textContent = '⚪ آماده شروع پارت جدید';
-      document.getElementById('swActiveTitle').textContent = 'درس یا ریزکار را انتخاب کن و استارت بزن';
-      document.getElementById('swActiveSub').textContent = 'هر سه شمارنده (کل، مفید، پرتی) هم‌زمان و دقیق با سرور کار می‌کنند.';
-      document.getElementById('swSetupBox').style.display = 'block';
-      document.getElementById('swBtnStart').style.display = 'inline-flex';
-      document.getElementById('swBtnWaste').style.display = 'none';
-      document.getElementById('swBtnResume').style.display = 'none';
-      document.getElementById('swBtnStop').style.display = 'none';
-      document.getElementById('swWasteReasonBox').style.display = 'none';
-      document.getElementById('clkTotal').textContent = '00:00:00';
-      document.getElementById('clkStudy').textContent = '00:00:00';
-      document.getElementById('clkWaste').textContent = '00:00:00';
-      document.getElementById('swLiveEff').textContent = 'ضریب تمرکز لحظه‌ای: --';
-      document.getElementById('swLocSelect').value = STATE.todayLocation || 'خانه';
-      updateMiniTimerVisibility();
-      return;
-    }
-
-    const isWaste = t.mode === 'waste';
-    studio.classList.add(isWaste ? 'mode-waste' : 'mode-study');
-    strip.classList.toggle('waste', isWaste);
-    document.getElementById('clkBoxTotal').classList.add('active-total');
-    if (isWaste) document.getElementById('clkBoxWaste').classList.add('active-waste');
-    else document.getElementById('clkBoxStudy').classList.add('active-study');
-
-    document.getElementById('swStatusPill').textContent = isWaste ? '🟠 تایمر پرتی / استراحت در حال شمارش' : '🟢 تایمر مطالعه مفید در حال شمارش';
-    document.getElementById('swActiveTitle').textContent = t.title || 'پارت مطالعه';
-    document.getElementById('swActiveSub').textContent = `شروع: ${t.started_hhmm} • مکان: ${t.location_mode}`;
-    document.getElementById('mtsTitle').textContent = t.title || 'تایمر فعال';
-    document.getElementById('mtsMode').textContent = isWaste ? '(🟠 پرتی)' : '(🟢 مطالعه)';
-
-    document.getElementById('swSetupBox').style.display = 'none';
-    document.getElementById('swBtnStart').style.display = 'none';
-    document.getElementById('swBtnWaste').style.display = isWaste ? 'none' : 'inline-flex';
-    document.getElementById('swWasteReasonBox').style.display = isWaste ? 'none' : 'block';
-    document.getElementById('swBtnResume').style.display = isWaste ? 'inline-flex' : 'none';
-    document.getElementById('swBtnStop').style.display = 'inline-flex';
-    updateMiniTimerVisibility();
-
-    const tick = () => {
-      const nowMs = Date.now();
-      const curWasteMs = (isWaste && t.waste_started_ms) ? Math.max(0, nowMs - t.waste_started_ms) : 0;
-      const totWasteMs = (t.total_waste_ms || 0) + curWasteMs;
-      const totMs = Math.max(0, nowMs - t.started_at_ms);
-      const focMs = Math.max(0, totMs - totWasteMs);
-      const eff = totMs > 0 ? Math.min(100, Math.round((focMs / totMs) * 100)) : 100;
-
-      document.getElementById('clkTotal').textContent = fmtSec(totMs / 1000);
-      document.getElementById('clkStudy').textContent = fmtSec(focMs / 1000);
-      document.getElementById('clkWaste').textContent = fmtSec(totWasteMs / 1000);
-      document.getElementById('swLiveEff').textContent = `ضریب تمرکز لحظه‌ای: ${eff}٪`;
-      document.getElementById('mtsFoc').textContent = '🟢 ' + fmtSec(focMs / 1000);
-      document.getElementById('mtsWaste').textContent = '🟠 ' + fmtSec(totWasteMs / 1000);
-    };
-    tick();
-    TIMER_TICK = setInterval(tick, 1000);
-  }
-
-  async function studioStartTimer() {
-    const sel = document.getElementById('swItemSelect');
-    const opt = sel.options[sel.selectedIndex];
-    const customTitle = document.getElementById('swCustomTitle').value.trim();
-    const loc = document.getElementById('swLocSelect').value;
-    const payload = {
-      op: 'start', location_mode: loc,
-      item_id: (opt && opt.value) ? opt.value : '',
-      goal_id: (opt && opt.dataset.goal) ? opt.dataset.goal : '',
-      title: customTitle || (opt && opt.value ? opt.dataset.title : 'مطالعه آزاد'),
-      unit: (opt && opt.dataset.unit) ? opt.dataset.unit : 'ساعت'
-    };
-    try { haptic('medium'); toast('تایمر روشن شد ▶️'); await apiPost('timer_action', { payload }); await loadData(); }
-    catch (e) { toast(e.message); }
-  }
-
-  async function startTimerForItem(itemId, goalId, title, unit) {
-    try {
-      haptic('medium'); toast('تایمر روشن شد ▶️');
-      await apiPost('timer_action', { payload: { op: 'start', item_id: itemId, goal_id: goalId, title, unit, location_mode: STATE.todayLocation } });
-      switchTab('timer'); await loadData();
-    } catch (e) { toast(e.message); }
-  }
-
-  async function startWasteWithReason(reason) {
-    try { haptic('medium'); toast('🟠 تایمر پرتی فعال شد'); await apiPost('timer_action', { payload: { op: 'waste', reason } }); await loadData(); }
-    catch (e) { toast(e.message); }
-  }
-
-  async function studioResumeStudy() {
-    try { haptic('medium'); toast('🟢 برگشتی به مطالعه!'); await apiPost('timer_action', { payload: { op: 'resume' } }); await loadData(); }
-    catch (e) { toast(e.message); }
-  }
-
-  function openStopTimerModal() {
-    const t = STATE && STATE.activeTimer;
-    if (!t || !t.active) return;
-    document.getElementById('stUnit1').textContent = t.unit || 'واحد';
-    document.getElementById('stopTimerSummary').textContent =
-      `«${t.title}» | کل: ${document.getElementById('clkTotal').textContent} | مفید: ${document.getElementById('clkStudy').textContent} | پرتی: ${document.getElementById('clkWaste').textContent}`;
-    ['stDelta', 'stTotal', 'stNotes'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('stWaste').value = '0';
-    openModal('stopTimerModal');
-  }
-
-  async function confirmStopTimer() {
-    const payload = {
-      op: 'stop',
-      units_done: Number(document.getElementById('stDelta').value) || 0,
-      new_total_done: document.getElementById('stTotal').value !== '' ? Number(document.getElementById('stTotal').value) : null,
-      extra_waste_min: Number(document.getElementById('stWaste').value) || 0,
-      notes: document.getElementById('stNotes').value.trim()
-    };
-    try { haptic('medium'); closeModal('stopTimerModal'); toast('در حال ثبت...'); await apiPost('timer_action', { payload }); await loadData(); }
-    catch (e) { toast(e.message); }
-  }
-
-  async function cancelActiveTimer() {
-    if (!confirm('تایمر بدون ثبت هیچ ساعتی لغو شود؟')) return;
-    closeModal('stopTimerModal');
-    await apiPost('timer_action', { payload: { op: 'cancel' } });
-    await loadData();
-  }
-
-  // ============================================================
-  // COMPETITIONS & MEMBERS SEARCH PICKER
-  // ============================================================
   function renderCompetitions() {
     const comps = STATE.competitions || { active: [], invites: [] };
     const badge = document.getElementById('sideCompBadge');
@@ -1293,42 +1898,31 @@
     } else invBox.style.display = 'none';
 
     const listEl = document.getElementById('activeCompsList');
-    if (!comps.active.length) {
-      listEl.innerHTML = '<div class="card empty">هنوز عضو مسابقه‌ای نیستی؛ با دکمه «ایجاد مسابقه جدید» رفقایت را دعوت کن 🏆</div>';
-      return;
-    }
+    if (!comps.active.length) { listEl.innerHTML = '<div class="card empty">هنوز عضو مسابقه‌ای نیستی؛ با دکمه بالا اولین مسابقه را بساز 🏆</div>'; return; }
 
     const medals = ['🥇', '🥈', '🥉'];
     listEl.innerHTML = comps.active.map(c => {
       const freqTags = [];
       if (c.freq_daily) freqTags.push('روزانه');
       if (c.freq_weekly) freqTags.push('هفتگی (' + c.weekly_day + ')');
-      if (c.freq_monthly) freqTags.push('ماهانه (روز ' + c.monthly_day + ')');
+      if (c.freq_monthly) freqTags.push('ماهانه');
       if (c.freq_final) freqTags.push('کل دوره');
-      const myR = c.my_rank;
-      const top3 = (c.leaderboard || []).slice(0, 3);
-
+      const myR = c.my_rank, top3 = (c.leaderboard || []).slice(0, 3);
       return `
         <div class="card">
           <div class="card-head">
-            <div>
-              <h3>🏆 ${escapeHtml(c.title)}</h3>
-              <div class="card-sub"><span class="ltr">${escapeHtml(c.start_date)} → ${escapeHtml(c.end_date || 'باز')}</span> • اعلام: <span class="ltr">${c.announce_hhmm}</span> • ${c.member_count} عضو</div>
-            </div>
+            <div><h3>🏆 ${escapeHtml(c.title)}</h3><div class="card-sub"><span class="ltr">${escapeHtml(c.start_date)} → ${escapeHtml(c.end_date || 'باز')}</span> • اعلام: <span class="ltr">${c.announce_hhmm}</span></div></div>
             <span class="tag ok">${freqTags.join(' • ')}</span>
           </div>
-          ${myR ? `<div class="lb-row me" style="margin-bottom:10px;">
-            <span style="font-weight:800; font-size:14px;">📍 رتبه فعلی تو: ${myR.rank} از ${c.member_count}</span>
-            <span style="margin-right:auto; font-weight:800; color:var(--cyan);" class="ltr">${myR.hours}h</span>
-          </div>` : ''}
+          ${myR ? `<div class="lb-row me" style="margin-bottom:10px;"><span style="font-weight:800; font-size:13.5px;">📍 رتبه فعلی تو: ${myR.rank} از ${c.member_count}</span><span style="margin-right:auto; font-weight:800; color:var(--cyan);" class="ltr">${myR.hours}h</span></div>` : ''}
           <div style="display:flex; flex-direction:column; gap:6px;">
             ${top3.map(m => `
               <div class="lb-row ${m.chat_id === STATE.profile.chat_id ? 'me' : ''}">
                 <span style="font-size:16px; width:24px; text-align:center;">${m.rank <= 3 ? medals[m.rank - 1] : m.rank}</span>
-                <div class="avatar-sm" style="width:30px; height:30px;">${renderAvatarHtml(m.avatar_mode, m.avatar_data)}</div>
+                <div class="avatar-sm" style="width:32px; height:32px;">${renderAvatarHtml(m.avatar_mode, m.avatar_data)}</div>
                 <div style="flex:1; min-width:0;">
-                  <div style="font-size:12.5px; font-weight:700;">${escapeHtml(m.display_name)}</div>
-                  <div style="font-size:10.5px; color:var(--muted);" class="ltr">@${escapeHtml(m.username)} • 🏆 ${m.daily_wins} برد</div>
+                  <div style="font-size:13px; font-weight:700;">${escapeHtml(m.display_name)}</div>
+                  <div style="font-size:10.5px; color:var(--muted);">🏆 ${m.daily_wins} برد روزانه</div>
                 </div>
                 <b style="color:var(--primary);" class="ltr">${m.hours}h</b>
               </div>`).join('')}
@@ -1341,7 +1935,7 @@
                   <div class="lb-row ${m.chat_id === STATE.profile.chat_id ? 'me' : ''}">
                     <span style="width:24px; text-align:center; font-weight:700;">${m.rank}</span>
                     <div class="avatar-sm" style="width:28px; height:28px;">${renderAvatarHtml(m.avatar_mode, m.avatar_data)}</div>
-                    <span style="flex:1; font-size:12px;">${escapeHtml(m.display_name)} <span style="color:var(--muted);" class="ltr">@${escapeHtml(m.username)}</span></span>
+                    <span style="flex:1; font-size:12.5px; font-weight:600;">${escapeHtml(m.display_name)}</span>
                     <b class="ltr">${m.hours}h</b>
                   </div>`).join('')}
               </div>
@@ -1355,12 +1949,10 @@
     document.getElementById('selMemCount').textContent = '0';
     document.getElementById('cpTitle').value = '';
     document.getElementById('memSearchInput').value = '';
-    switchCompModalTab(1);
-    openModal('compModal');
-    try {
-      DIRECTORY = await apiGet({ view: 'directory' });
-      renderMembersPicker();
-    } catch (e) { document.getElementById('membersPickerList').innerHTML = '<div class="empty">خطا در بارگذاری اعضا</div>'; }
+    switchCompModalTab(1); openModal('compModal');
+    document.getElementById('membersPickerList').innerHTML = '<div class="empty">در حال دریافت لیست اعضا...</div>';
+    try { DIRECTORY = await apiGetView('directory'); renderMembersPicker(); }
+    catch (e) { document.getElementById('membersPickerList').innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`; }
   }
 
   function switchCompModalTab(n) {
@@ -1370,28 +1962,25 @@
     document.getElementById('cTabBtn2').classList.toggle('active', n === 2);
   }
 
+  // فقط عکس پروفایل و نام نمایشی — بدون نمایش آیدی ارتباطی!
   function renderMembersPicker() {
     const q = (document.getElementById('memSearchInput').value || '').trim().toLowerCase();
-    const list = DIRECTORY.filter(u => !u.is_self && (!q || u.display_name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)));
+    const list = DIRECTORY.filter(u => !u.is_self && (!q || u.display_name.toLowerCase().includes(q)));
     const el = document.getElementById('membersPickerList');
-    if (!list.length) { el.innerHTML = '<div class="empty">عضو دیگری برای دعوت یافت نشد.</div>'; return; }
+    if (!list.length) { el.innerHTML = '<div class="empty">عضو دیگری یافت نشد.</div>'; return; }
     el.innerHTML = list.map(u => {
       const sel = SELECTED_COMP_MEMBERS.has(u.chat_id);
       return `
         <div class="member-row ${sel ? 'selected' : ''}" onclick="toggleCompMember('${u.chat_id}')">
           <div class="avatar-sm">${renderAvatarHtml(u.avatar_mode, u.avatar_data)}</div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:13px; font-weight:700;">${escapeHtml(u.display_name)}</div>
-            <div style="font-size:11px; color:var(--muted);" class="ltr">@${escapeHtml(u.username)}</div>
-          </div>
+          <div style="flex:1; min-width:0; font-size:13.5px; font-weight:700;">${escapeHtml(u.display_name)}</div>
           <span style="font-size:16px;">${sel ? '✅' : '⬜'}</span>
         </div>`;
     }).join('');
   }
 
   function toggleCompMember(cid) {
-    if (SELECTED_COMP_MEMBERS.has(cid)) SELECTED_COMP_MEMBERS.delete(cid);
-    else SELECTED_COMP_MEMBERS.add(cid);
+    if (SELECTED_COMP_MEMBERS.has(cid)) SELECTED_COMP_MEMBERS.delete(cid); else SELECTED_COMP_MEMBERS.add(cid);
     document.getElementById('selMemCount').textContent = SELECTED_COMP_MEMBERS.size;
     renderMembersPicker();
   }
@@ -1400,26 +1989,18 @@
     const title = document.getElementById('cpTitle').value.trim();
     if (!title) { switchCompModalTab(1); return toast('عنوان مسابقه را وارد کن'); }
     const payload = {
-      title,
-      start_date: document.getElementById('cpStart').value.trim(),
-      end_date: document.getElementById('cpEnd').value.trim(),
+      title, start_date: document.getElementById('cpStart').value.trim(), end_date: document.getElementById('cpEnd').value.trim(),
       announce_hhmm: document.getElementById('cpHour').value + ':' + document.getElementById('cpMin').value,
-      window_mode: document.getElementById('cpWindow').value,
-      max_daily_hrs: Number(document.getElementById('cpCap').value) || 14,
-      freq_daily: document.getElementById('cpDaily').checked,
-      freq_weekly: document.getElementById('cpWeekly').checked,
-      weekly_day: document.getElementById('cpWeekDay').value,
-      freq_monthly: document.getElementById('cpMonthly').checked,
-      monthly_day: Number(document.getElementById('cpMonthDay').value) || 1,
-      freq_final: document.getElementById('cpFinal').checked,
+      window_mode: document.getElementById('cpWindow').value, max_daily_hrs: Number(document.getElementById('cpCap').value) || 14,
+      freq_daily: document.getElementById('cpDaily').checked, freq_weekly: document.getElementById('cpWeekly').checked,
+      weekly_day: document.getElementById('cpWeekDay').value, freq_monthly: document.getElementById('cpMonthly').checked,
+      monthly_day: Number(document.getElementById('cpMonthDay').value) || 1, freq_final: document.getElementById('cpFinal').checked,
       invited_chat_ids: Array.from(SELECTED_COMP_MEMBERS)
     };
-    try {
-      haptic('medium'); closeModal('compModal'); toast('در حال ساخت مسابقه و ارسال دعوت‌نامه...');
-      const r = await apiPost('create_competition', { payload });
-      toast(r.message || 'ساخته شد ✓');
-      await loadData();
-    } catch (e) { toast(e.message); }
+    closeModal('compModal'); showLoader('در حال ساخت مسابقه و ارسال دعوت‌نامه...');
+    try { haptic('medium'); const r = await apiPost('create_competition', { payload }); toast(r.message); await loadData(true); }
+    catch (e) { toast(e.message); }
+    finally { hideLoader(); }
   }
 
   async function respondCompUi(compId, accept) {
@@ -1427,130 +2008,42 @@
     catch (e) { toast(e.message); }
   }
 
-  // ============================================================
-  // PROFILE, INTERACTIVE AVATAR CROPPER & PERSONAL NOTIFICATIONS
-  // ============================================================
   function renderProfileAndSupport() {
     const p = STATE.profile || {};
     PENDING_AVATAR_MODE = p.avatar_mode || 'male_default';
     PENDING_AVATAR_DATA = p.avatar_data || '';
     document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml(PENDING_AVATAR_MODE, PENDING_AVATAR_DATA);
-    document.getElementById('prUsername').value = p.username || '';
     document.getElementById('prDisplay').value = p.display_name || '';
     document.getElementById('prShowDir').checked = p.show_in_directory !== false;
+    document.getElementById('myAppCode').textContent = p.app_code || '--';
 
     document.getElementById('prMornOn').checked = Boolean(p.morning_on);
-    const [mh, mm] = String(p.morning_hhmm || '07:00').split(':');
-    document.getElementById('prMornH').value = mh || '07';
-    document.getElementById('prMornM').value = (mm === '30') ? '30' : '00';
-
+    const [mh, mm] = parseHHMM(p.morning_hhmm, '07', '00');
+    document.getElementById('prMornH').value = mh;
+    document.getElementById('prMornM').value = mm;
     document.getElementById('prEveOn').checked = Boolean(p.evening_on);
-    const [eh, em] = String(p.evening_hhmm || '21:00').split(':');
-    document.getElementById('prEveH').value = eh || '21';
-    document.getElementById('prEveM').value = (em === '30') ? '30' : '00';
+    const [eh, em] = parseHHMM(p.evening_hhmm, '21', '00');
+    document.getElementById('prEveH').value = eh;
+    document.getElementById('prEveM').value = em;
 
-    // Support OTP & Tickets
-    const otp = STATE.supportOtp;
-    const otpBox = document.getElementById('otpActiveBox');
-    if (otp && otp.code) {
-      otpBox.style.display = 'block';
-      document.getElementById('otpCodeVal').textContent = otp.code;
-      document.getElementById('otpExpVal').textContent = 'انقضای خودکار: ' + otp.expires_at_str;
-    } else otpBox.style.display = 'none';
+    const otp = STATE.supportOtp, otpBox = document.getElementById('otpActiveBox');
+    if (otp && otp.code) { otpBox.style.display = 'block'; document.getElementById('otpCodeVal').textContent = otp.code; document.getElementById('otpExpVal').textContent = 'انقضا: ' + otp.expires_at_str; }
+    else otpBox.style.display = 'none';
 
     const dl = document.getElementById('supDirectLink');
-    if (STATE.adminSupportUsername) {
-      dl.style.display = 'block';
-      dl.innerHTML = `<a href="https://t.me/${escapeHtml(STATE.adminSupportUsername)}" target="_blank" style="color:var(--cyan); font-size:12px;">💬 ارتباط مستقیم با آیدی پشتیبانی (@${escapeHtml(STATE.adminSupportUsername)})</a>`;
-    } else dl.style.display = 'none';
+    if (STATE.adminSupportUsername) { dl.style.display = 'block'; dl.innerHTML = `<a href="https://t.me/${escapeHtml(STATE.adminSupportUsername)}" target="_blank" style="color:var(--cyan); font-size:12px;">💬 ارتباط مستقیم پشتیبانی</a>`; }
+    else dl.style.display = 'none';
 
-    const tList = STATE.supportTickets || [];
-    document.getElementById('supTicketsList').innerHTML = tList.map(t => `
+    document.getElementById('supTicketsList').innerHTML = (STATE.supportTickets || []).map(t => `
       <div class="wi-row">
         <div class="wi-head"><span>تیکت <code>${t.ticket_id}</code></span><span class="tag ${t.status === 'Answered' ? 'ok' : 'med'}">${t.status === 'Answered' ? 'پاسخ داده‌شده' : 'در انتظار'}</span></div>
         <div style="font-size:12px; margin-top:5px;">${escapeHtml(t.message)}</div>
-        ${t.admin_reply ? `<div style="font-size:12px; color:var(--primary); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">🛠️ پاسخ پشتیبانی: ${escapeHtml(t.admin_reply)}</div>` : ''}
+        ${t.admin_reply ? `<div style="font-size:12px; color:var(--primary); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">🛠️ پاسخ: ${escapeHtml(t.admin_reply)}</div>` : ''}
       </div>`).join('') || '<div class="empty">هنوز پیام پشتیبانی ارسال نکرده‌ای.</div>';
-  }
-
-  function selectDefaultAvatar(mode) {
-    PENDING_AVATAR_MODE = mode; PENDING_AVATAR_DATA = '';
-    document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml(mode, '');
-    toast('آواتار انتخاب شد — برای ثبت، دکمه ذخیره را بزن');
-  }
-
-  async function syncTgAvatarUi() {
-    try {
-      toast('در حال دریافت عکس تلگرام...');
-      const r = await apiPost('sync_tg_avatar');
-      PENDING_AVATAR_MODE = r.avatar_mode; PENDING_AVATAR_DATA = r.avatar_data;
-      document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml(r.avatar_mode, r.avatar_data);
-      document.getElementById('topAvatar').innerHTML = renderAvatarHtml(r.avatar_mode, r.avatar_data);
-      toast('عکس پروفایل تلگرام سینک شد ✓');
-    } catch (e) { toast(e.message); }
-  }
-
-  // Interactive Canvas Cropper (Pan + Zoom so user centers face precisely)
-  let CROP_IMG = null, CROP_X = 0, CROP_Y = 0, CROP_DRAG = false, CROP_SX = 0, CROP_SY = 0;
-  function handleGalleryUpload(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        CROP_IMG = img; CROP_X = 0; CROP_Y = 0;
-        document.getElementById('cropZoom').value = '1';
-        openModal('cropModal');
-        drawCropCanvas();
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-    input.value = '';
-  }
-
-  function drawCropCanvas() {
-    if (!CROP_IMG) return;
-    const canvas = document.getElementById('cropCanvas');
-    const ctx = canvas.getContext('2d');
-    const zoom = Number(document.getElementById('cropZoom').value) || 1;
-    document.getElementById('cropZoomLbl').textContent = zoom.toFixed(2) + 'x';
-    const baseScale = Math.max(220 / CROP_IMG.width, 220 / CROP_IMG.height);
-    const scale = baseScale * zoom;
-    const w = CROP_IMG.width * scale, h = CROP_IMG.height * scale;
-    const maxDx = Math.max(0, (w - 220) / 2), maxDy = Math.max(0, (h - 220) / 2);
-    CROP_X = Math.max(-maxDx, Math.min(maxDx, CROP_X));
-    CROP_Y = Math.max(-maxDy, Math.min(maxDy, CROP_Y));
-    ctx.clearRect(0, 0, 220, 220);
-    ctx.drawImage(CROP_IMG, (220 - w) / 2 + CROP_X, (220 - h) / 2 + CROP_Y, w, h);
-  }
-
-  const cropBoxEl = document.getElementById('cropBox');
-  cropBoxEl.addEventListener('pointerdown', e => { CROP_DRAG = true; CROP_SX = e.clientX; CROP_SY = e.clientY; cropBoxEl.setPointerCapture(e.pointerId); });
-  cropBoxEl.addEventListener('pointermove', e => {
-    if (!CROP_DRAG) return;
-    CROP_X += (e.clientX - CROP_SX); CROP_Y += (e.clientY - CROP_SY);
-    CROP_SX = e.clientX; CROP_SY = e.clientY;
-    drawCropCanvas();
-  });
-  cropBoxEl.addEventListener('pointerup', () => { CROP_DRAG = false; });
-
-  function applyCroppedAvatar() {
-    const srcCanvas = document.getElementById('cropCanvas');
-    const out = document.createElement('canvas');
-    out.width = 128; out.height = 128;
-    out.getContext('2d').drawImage(srcCanvas, 0, 0, 128, 128);
-    PENDING_AVATAR_MODE = 'gallery';
-    PENDING_AVATAR_DATA = out.toDataURL('image/jpeg', 0.72);
-    document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml('gallery', PENDING_AVATAR_DATA);
-    closeModal('cropModal');
-    toast('برش اعمال شد — دکمه ذخیره پروفایل را بزن ✓');
   }
 
   async function saveProfileSettings() {
     const payload = {
-      username: document.getElementById('prUsername').value.trim(),
       display_name: document.getElementById('prDisplay').value.trim(),
       avatar_mode: PENDING_AVATAR_MODE, avatar_data: PENDING_AVATAR_DATA,
       show_in_directory: document.getElementById('prShowDir').checked,
@@ -1559,88 +2052,64 @@
       evening_on: document.getElementById('prEveOn').checked,
       evening_hhmm: document.getElementById('prEveH').value + ':' + document.getElementById('prEveM').value
     };
-    try { haptic('medium'); const r = await apiPost('update_profile', { payload }); toast(r.message); await loadData(); }
+    showLoader('در حال ذخیره پروفایل و تنظیمات...');
+    try { haptic('medium'); const r = await apiPost('update_profile', { payload }); toast(r.message); await loadData(true); }
     catch (e) { toast(e.message); }
+    finally { hideLoader(); }
   }
 
-  // ============================================================
-  // SUPPORT & ADMIN PANEL
-  // ============================================================
-  async function sendSupportTicket() {
-    const msg = document.getElementById('supMsg').value.trim();
-    if (!msg) return toast('پیامت را بنویس');
-    try { const r = await apiPost('create_support_ticket', { message: msg }); document.getElementById('supMsg').value = ''; toast(r.message); await loadData(); }
-    catch (e) { toast(e.message); }
+  function renderChatProposals() {
+    const props = STATE.proposals || [];
+    const badge = document.getElementById('sidePropBadge');
+    badge.style.display = props.length ? 'inline-block' : 'none';
+    badge.textContent = props.length;
+    document.getElementById('chatProposalsWrap').innerHTML = props.map(p => `
+      <div class="wi-row" style="margin-bottom:7px; border-color:rgba(245,158,11,0.45);">
+        <div style="font-weight:800; font-size:12.5px;">💡 ${escapeHtml(p.title)}</div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">${escapeHtml(p.details)}</div>
+        <div class="wi-actions">
+          <button class="mini-btn" onclick="resolveProp('${p.id}', true)">✅ تایید و اجرا</button>
+          <button class="mini-btn del" onclick="resolveProp('${p.id}', false)">❌ رد</button>
+        </div>
+      </div>`).join('');
   }
 
-  async function generateOtpUi() {
-    try { await apiPost('generate_support_otp'); toast('🔑 رمز پشتیبانی ۶ رقمی ساخته شد'); await loadData(); }
-    catch (e) { toast(e.message); }
-  }
-
-  async function revokeOtpUi() {
-    try { await apiPost('revoke_support_otp'); toast('🔒 رمز پشتیبانی لغو شد'); await loadData(); }
-    catch (e) { toast(e.message); }
-  }
+  async function sendSupportTicket() { const m = document.getElementById('supMsg').value.trim(); if (!m) return toast('پیام را بنویس'); try { const r = await apiPost('create_support_ticket', { message: m }); document.getElementById('supMsg').value = ''; toast(r.message); loadData(); } catch (e) { toast(e.message); } }
+  async function generateOtpUi() { try { await apiPost('generate_support_otp'); toast('🔑 رمز ۶ رقمی ساخته شد'); loadData(); } catch (e) { toast(e.message); } }
+  async function revokeOtpUi() { try { await apiPost('revoke_support_otp'); toast('🔒 لغو شد'); loadData(); } catch (e) { toast(e.message); } }
 
   async function loadAdminOverview() {
     try {
-      ADMIN_DATA = await apiGet({ view: 'admin_overview' });
+      ADMIN_DATA = await apiGetView('admin_overview');
       document.getElementById('admUsersList').innerHTML = (ADMIN_DATA.users || []).map(u => `
         <div class="wi-row" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <div><b>${escapeHtml(u.display_name)}</b> <span class="ltr" style="font-size:11px; color:var(--muted);">@${escapeHtml(u.username)} (${u.chat_id})</span></div>
+          <div><b>${escapeHtml(u.display_name)}</b> <span class="ltr" style="font-size:11px; color:var(--muted);">${escapeHtml(u.app_code)}</span></div>
           <span class="tag ${u.status === 'active' ? 'ok' : 'med'}">${u.status === 'active' ? 'فعال' : 'دعوت‌شده'}</span>
         </div>`).join('');
       document.getElementById('admTicketsList').innerHTML = (ADMIN_DATA.tickets || []).map(t => `
         <div class="wi-row">
-          <div class="wi-head"><span><code>${t.ticket_id}</code> از @${escapeHtml(t.username)}</span><span class="tag ${t.status === 'Answered' ? 'ok' : 'crit'}">${t.status}</span></div>
+          <div class="wi-head"><span><code>${t.ticket_id}</code> (${escapeHtml(t.app_code)})</span><span class="tag ${t.status === 'Answered' ? 'ok' : 'crit'}">${t.status}</span></div>
           <div style="font-size:12px; margin:5px 0;">${escapeHtml(t.message)}</div>
           ${t.admin_reply ? `<div style="font-size:11.5px; color:var(--primary);">پاسخ: ${escapeHtml(t.admin_reply)}</div>` : `
             <div style="display:flex; gap:6px; margin-top:6px;">
               <input id="rep_${t.ticket_id}" type="text" dir="rtl" placeholder="پاسخ..." style="flex:1; padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--card-solid); color:var(--text); font-size:12px;" />
               <button class="mini-btn" onclick="adminReplyUi('${t.ticket_id}')">ارسال</button>
             </div>`}
-        </div>`).join('') || '<div class="empty">تیکتی ثبت نشده.</div>';
+        </div>`).join('') || '<div class="empty">تیکتی نیست.</div>';
     } catch (e) { toast(e.message); }
   }
 
-  async function adminWhitelistUi() {
-    const cid = document.getElementById('admNewId').value.trim();
-    const dname = document.getElementById('admNewName').value.trim();
-    if (!cid) return toast('آیدی عددی را وارد کن');
-    try { const r = await apiPost('admin_whitelist_user', { target_chat_id: cid, display_name: dname }); toast(r.message); loadAdminOverview(); }
-    catch (e) { toast(e.message); }
-  }
-
+  async function adminWhitelistUi() { const cid = document.getElementById('admNewId').value.trim(), dn = document.getElementById('admNewName').value.trim(); if (!cid) return toast('آیدی عددی لازم است'); try { const r = await apiPost('admin_whitelist_user', { target_chat_id: cid, display_name: dn }); toast(r.message); loadAdminOverview(); } catch (e) { toast(e.message); } }
   async function enterSupportMode() {
-    const u = document.getElementById('admSupUser').value.trim();
-    const c = document.getElementById('admSupCode').value.trim();
-    if (!u || !c) return toast('نام کاربری و کد ۶ رقمی هر دو لازم است');
-    try {
-      await apiPost('admin_verify_support', { target_username: u, code6: c });
-      SUPPORT_SESSION = { user: u, code: c };
-      toast('🛡️ وارد حالت پشتیبانی شدی');
-      switchTab('today');
-      await loadData();
-    } catch (e) { toast(e.message); }
-  }
-
-  async function exitSupportMode() {
-    SUPPORT_SESSION = null;
-    toast('بازگشت به حساب خودت');
-    await loadData();
-  }
-
-  async function adminReplyUi(tid) {
-    const txt = document.getElementById('rep_' + tid).value.trim();
-    if (!txt) return;
-    try { const r = await apiPost('admin_reply_ticket', { ticket_id: tid, reply_text: txt }); toast(r.message); loadAdminOverview(); }
+    const u = document.getElementById('admSupUser').value.trim(), c = document.getElementById('admSupCode').value.trim();
+    if (!u || !c) return toast('کد کاربری و رمز ۶ رقمی لازم است');
+    try { await apiPost('admin_verify_support', { target_username: u, code6: c }); SUPPORT_SESSION = { user: u, code: c }; CHAT_MSGS = null; toast('🛡️ وارد حالت پشتیبانی شدی'); switchTab('today'); await loadData(); }
     catch (e) { toast(e.message); }
   }
+  async function exitSupportMode() { SUPPORT_SESSION = null; CHAT_MSGS = null; toast('بازگشت به حساب خودت'); await loadData(); }
+  async function adminReplyUi(tid) { const txt = document.getElementById('rep_' + tid).value.trim(); if (!txt) return; try { const r = await apiPost('admin_reply_ticket', { ticket_id: tid, reply_text: txt }); toast(r.message); loadAdminOverview(); } catch (e) { toast(e.message); } }
 
-  // ============================================================
-  // PLANNER RENDERERS (TIMELINE, ROADMAP, INSIGHTS, ARCHIVE)
-  // ============================================================
+  // Standard Planner Renderers
   function pressureTag(pStr) {
     const s = String(pStr || '');
     if (s.includes('🚨')) return { cls: 'crit', short: s.split('(')[0].trim() };
@@ -1649,79 +2118,51 @@
     if (s.includes('🟢')) return { cls: 'ok', short: '🟢 عادی' };
     return { cls: '', short: s || 'شناور' };
   }
-
-  function getAllWorkItems() {
-    const list = [];
-    (STATE.goals || []).forEach(g => (g.work_items || []).forEach(w => list.push({ ...w, goal_title: g.title })));
-    return list;
-  }
-
+  function getAllWorkItems() { const l = []; (STATE.goals || []).forEach(g => (g.work_items || []).forEach(w => l.push({ ...w, goal_title: g.title }))); return l; }
   function renderTimeline() {
     const el = document.getElementById('timelineList');
-    if (!STATE.events || !STATE.events.length) { el.innerHTML = '<div class="empty">رویدادی در ۳ روز آینده ثبت نشده است.</div>'; return; }
+    if (!STATE.events || !STATE.events.length) { el.innerHTML = '<div class="empty">رویدادی در ۳ روز آینده نیست.</div>'; return; }
     el.innerHTML = STATE.events.map(ev => `
       <div class="event-item ${ev.source === 'AI Planner' ? 'ai-src' : ''}">
         <div class="event-time ltr">${ev.start_time} - ${ev.end_time}</div>
-        <div style="flex:1; min-width:0;">
-          <div style="font-size:13px; font-weight:700;">${escapeHtml(ev.title)}</div>
-          <div style="font-size:11px; color:var(--muted);">${escapeHtml(ev.jalali || ev.date)} • ${ev.source === 'AI Planner' ? 'AI Planner' : 'شخصی'}</div>
-        </div>
+        <div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:700;">${escapeHtml(ev.title)}</div><div style="font-size:11px; color:var(--muted);">${escapeHtml(ev.jalali || ev.date)} • ${ev.source === 'AI Planner' ? 'AI Planner' : 'شخصی'}</div></div>
         ${ev.event_id ? `<button class="mini-btn del" onclick="deleteInternalEventUi('${ev.event_id}')">🗑️</button>` : ''}
       </div>`).join('');
   }
-
   function renderHotWorkItems() {
     const el = document.getElementById('hotWorkItems');
     const items = getAllWorkItems().filter(i => i.status !== 'تکمیل').sort((a, b) => (b.capacity_share_pct || 0) - (a.capacity_share_pct || 0));
-    el.innerHTML = items.length ? items.slice(0, 6).map(w => renderWorkItemHtml(w, true)).join('') : '<div class="empty">ریزکار فعالی نیست؛ با دکمه بالا اضافه کن.</div>';
+    el.innerHTML = items.length ? items.slice(0, 6).map(w => renderWorkItemHtml(w, true)).join('') : '<div class="empty">ریزکار فعالی نیست.</div>';
   }
-
   function renderWorkItemHtml(w, showGoal) {
-    const isDone = w.status === 'تکمیل', pct = w.progress_pct || 0;
+    const isDone = w.status === 'تکمیل', pct = w.progress_pct || 0, p = pressureTag(w.deadline_pressure);
     const velTxt = w.real_velocity_unit_per_hr ? `${w.real_velocity_unit_per_hr} ${w.unit}/h` : 'منتظر ۱ پارت';
     const remTxt = isDone ? 'تکمیل شد' : (w.est_remaining_calendar_hrs ? `~${w.est_remaining_calendar_hrs}h` : 'نامشخص');
-    const p = pressureTag(w.deadline_pressure);
     const daysTxt = (w.days_left !== null && w.days_left !== undefined) ? (w.days_left < 0 ? 'گذشته!' : w.days_left + ' روز') : '';
     return `
       <div class="wi-row">
-        <div class="wi-head">
-          <span>${showGoal ? `<span style="color:var(--primary);">${escapeHtml(w.goal_title)}:</span> ` : ''}${escapeHtml(w.title)}</span>
-          <span class="tag ${p.cls}">${escapeHtml(p.short)}</span>
-        </div>
+        <div class="wi-head"><span>${showGoal ? `<span style="color:var(--primary);">${escapeHtml(w.goal_title)}:</span> ` : ''}${escapeHtml(w.title)}</span><span class="tag ${p.cls}">${escapeHtml(p.short)}</span></div>
         ${w.total_units > 0 ? `<div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>` : ''}
-        <div class="wi-metrics">
-          <span>پیشرفت: <b>${w.done_units}/${w.total_units || '?'} ${escapeHtml(w.unit)}</b></span>
-          <span>سرعت: <b>${velTxt}</b></span><span>مانده: <b>${remTxt}</b></span>
-          ${daysTxt ? `<span>ددلاین: <b class="ltr">${escapeHtml(w.deadline)}</b> (${daysTxt})</span>` : ''}
-        </div>
+        <div class="wi-metrics"><span>پیشرفت: <b>${w.done_units}/${w.total_units || '?'} ${escapeHtml(w.unit)}</b></span><span>سرعت: <b>${velTxt}</b></span><span>مانده: <b>${remTxt}</b></span>${daysTxt ? `<span>ددلاین: <b class="ltr">${escapeHtml(w.deadline)}</b> (${daysTxt})</span>` : ''}</div>
         <div class="wi-actions">
           ${!isDone ? `<button class="mini-btn" onclick="startTimerForItem('${w.item_id}','${w.goal_id}','${escapeJs(w.title)}','${escapeJs(w.unit)}')">▶️ تایمر</button>` : ''}
-          ${!isDone ? `<button class="mini-btn" onclick="openSessionModal('${w.item_id}')">⏱️ ثبت دستی</button>` : ''}
+          ${!isDone ? `<button class="mini-btn" onclick="openSessionModal('${w.item_id}')">⏱️ دستی</button>` : ''}
           <button class="mini-btn edit" onclick="openEditWorkItem('${w.item_id}')">✏️</button>
         </div>
       </div>`;
   }
-
   function renderExams() {
     const exams = (STATE.exams || []).slice(0, 8);
     document.getElementById('examsGrid').innerHTML = exams.length ? exams.map(ex => `
       <div class="exam-card ${ex.type.includes('دانشگاه') ? 'uni' : ''} ${ex.same_day_clash ? 'clash' : ''}">
-        <div style="display:flex; justify-content:space-between; gap:5px;">
-          <b style="font-size:12px;">${escapeHtml(ex.title)}</b>
-          <span class="tag ${ex.days_left <= 7 ? 'crit' : (ex.days_left <= 20 ? 'med' : 'ok')}">${ex.days_left} روز</span>
-        </div>
+        <div style="display:flex; justify-content:space-between; gap:5px;"><b style="font-size:12px;">${escapeHtml(ex.title)}</b><span class="tag ${ex.days_left <= 7 ? 'crit' : (ex.days_left <= 20 ? 'med' : 'ok')}">${ex.days_left} روز</span></div>
         <div style="font-size:11px; color:var(--muted); margin-top:4px;"><span class="ltr">${escapeHtml(ex.date)} ${escapeHtml(ex.time)}</span></div>
         ${ex.same_day_clash ? `<div style="font-size:10.5px; color:#fb7185; font-weight:700; margin-top:3px;">⚠️ تداخل هم‌روزی!</div>` : ''}
       </div>`).join('') : '<div class="empty">امتحانی ثبت نشده.</div>';
-
-    const mocks = STATE.mockExams || [];
-    document.getElementById('mockScoresWrap').innerHTML = mocks.length ? mocks.slice().reverse().map(m => `
-      <div class="wi-row" style="margin-top:6px;">
-        <div class="wi-head"><span>${escapeHtml(m.name)} (<span class="ltr">${escapeHtml(m.date)}</span>)</span><span class="tag ok">تراز: ${escapeHtml(m.traz || '--')}</span></div>
-        <div class="wi-metrics"><span>جامدات: <b>${m.jamdat}%</b></span><span>ارتعاشات: <b>${m.vibrations}%</b></span><span>ساخت: <b>${m.mfg}%</b></span><span>ریاضی: <b>${m.math}%</b></span><span>زبان: <b>${m.lang}%</b></span></div>
-      </div>`).join('') : '';
+    document.getElementById('mockScoresWrap').innerHTML = (STATE.mockExams || []).slice().reverse().map(m => `
+      <div class="wi-row" style="margin-top:6px;"><div class="wi-head"><span>${escapeHtml(m.name)} (<span class="ltr">${escapeHtml(m.date)}</span>)</span><span class="tag ok">تراز: ${escapeHtml(m.traz || '--')}</span></div>
+      <div class="wi-metrics"><span>جامدات: <b>${m.jamdat}%</b></span><span>ارتعاشات: <b>${m.vibrations}%</b></span><span>ساخت: <b>${m.mfg}%</b></span><span>ریاضی: <b>${m.math}%</b></span><span>زبان: <b>${m.lang}%</b></span></div></div>`).join('');
   }
-
   function renderRoadmap() {
     const cats = ['همه', ...new Set((STATE.goals || []).map(g => g.category))];
     document.getElementById('catPills').innerHTML = cats.map(c => `<button class="pill ${ACTIVE_CAT === c ? 'active' : ''}" onclick="ACTIVE_CAT='${c}'; renderRoadmap();">${escapeHtml(c)}</button>`).join('');
@@ -1729,118 +2170,50 @@
     document.getElementById('completedAccordion').style.display = comp.length ? 'block' : 'none';
     document.getElementById('compCount').textContent = comp.length;
     document.getElementById('completedList').innerHTML = comp.map(w => renderWorkItemHtml(w, true)).join('');
-
     const filtered = (STATE.goals || []).filter(g => ACTIVE_CAT === 'همه' || g.category === ACTIVE_CAT);
     document.getElementById('goalsContainer').innerHTML = filtered.length ? filtered.map(g => {
-      const pct = g.est_hours > 0 ? Math.min(100, Math.round((g.done_hours / g.est_hours) * 100)) : 0;
-      const p = pressureTag(g.deadline_pressure);
+      const pct = g.est_hours > 0 ? Math.min(100, Math.round((g.done_hours / g.est_hours) * 100)) : 0, p = pressureTag(g.deadline_pressure);
       const sub = (g.work_items || []).filter(w => w.status !== 'تکمیل');
-      return `
-        <div class="goal-card">
-          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:7px;">
-            <div><div style="font-size:14.5px; font-weight:800;">${escapeHtml(g.title)}</div><div class="card-sub">${escapeHtml(g.phase)} • ددلاین: <span class="ltr">${escapeHtml(g.deadline || 'باز')}</span></div></div>
-            <span class="tag ${p.cls}">${escapeHtml(p.short)}</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);"><span>مفید: <b>${g.done_hours}</b> از ${g.est_hours}h</span><b>${pct}٪</b></div>
-          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <div style="display:flex; flex-direction:column; gap:7px; margin-top:9px;">${sub.map(w => renderWorkItemHtml(w, false)).join('')}</div>
-        </div>`;
-    }).join('') : '<div class="card empty">هنوز هدفی ثبت نشده؛ از بالا یا چت تلگرام اولین هدفت را بساز!</div>';
+      return `<div class="goal-card"><div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:7px;"><div><div style="font-size:14.5px; font-weight:800;">${escapeHtml(g.title)}</div><div class="card-sub">${escapeHtml(g.phase)} • ددلاین: <span class="ltr">${escapeHtml(g.deadline || 'باز')}</span></div></div><span class="tag ${p.cls}">${escapeHtml(p.short)}</span></div><div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);"><span>مفید: <b>${g.done_hours}</b> از ${g.est_hours}h</span><b>${pct}٪</b></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><div style="display:flex; flex-direction:column; gap:7px; margin-top:9px;">${sub.map(w => renderWorkItemHtml(w, false)).join('')}</div></div>`;
+    }).join('') : '<div class="card empty">هنوز هدفی ثبت نشده.</div>';
   }
-
   function renderInsights() {
-    const logs = (STATE.logs || []).filter(l => l.actual > 0 || l.eff > 0);
-    const chartEl = document.getElementById('effChart');
-    if (!logs.length) chartEl.innerHTML = '<div class="empty" style="width:100%;">هنوز لاگی ثبت نشده.</div>';
+    const logs = (STATE.logs || []).filter(l => l.actual > 0 || l.eff > 0), chartEl = document.getElementById('effChart');
+    if (!logs.length) chartEl.innerHTML = '<div class="empty" style="width:100%;">هنوز لاگی نیست.</div>';
     else {
       const maxV = Math.max(100, ...logs.map(l => Math.max(l.realization || 0, l.eff || 0)));
-      chartEl.innerHTML = logs.map(l => `
-        <div class="bar-col">
-          <div class="bar-val">${l.realization || 0}%/${l.eff || 0}%</div>
-          <div class="bar-pair">
-            <div class="bar-rect plan" style="height:${Math.max(6, Math.round(((l.realization || 0) / maxV) * 100))}%"></div>
-            <div class="bar-rect" style="height:${Math.max(6, Math.round(((l.eff || 0) / maxV) * 100))}%"></div>
-          </div>
-          <div class="bar-lbl ltr">${escapeHtml(String(l.jalali || l.date).slice(5))}</div>
-        </div>`).join('');
+      chartEl.innerHTML = logs.map(l => `<div class="bar-col"><div class="bar-val">${l.realization || 0}%/${l.eff || 0}%</div><div class="bar-pair"><div class="bar-rect plan" style="height:${Math.max(6, Math.round(((l.realization || 0) / maxV) * 100))}%"></div><div class="bar-rect" style="height:${Math.max(6, Math.round(((l.eff || 0) / maxV) * 100))}%"></div></div><div class="bar-lbl ltr">${escapeHtml(String(l.jalali || l.date).slice(5))}</div></div>`).join('');
     }
-    document.getElementById('routinesList').innerHTML = (STATE.routines || []).map(r => `
-      <div class="wi-row" style="text-align:center;">
-        <div style="font-weight:800; font-size:12.5px;">${escapeHtml(r.day_name)}</div>
-        <div style="font-size:15px; font-weight:800; color:var(--primary); margin:3px 0;" class="ltr">${escapeHtml(r.start_hhmm)}</div>
-        <div style="font-size:10.5px; color:var(--muted);">${r.samples > 0 ? r.samples + ' نمونه' : 'پیش‌فرض'}</div>
-      </div>`).join('');
-
-    const sessions = (STATE.sessions || []).slice().reverse();
-    document.getElementById('sessionsList').innerHTML = sessions.length ? sessions.map(s => `
-      <div class="wi-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div>
-          <div style="font-size:12.5px; font-weight:700;"><code>${escapeHtml(s.session_id)}</code> • ${escapeHtml(s.item_id || 'آزاد')} • ${s.units_done} ${escapeHtml(s.unit)}</div>
-          <div style="font-size:11px; color:var(--muted);">${escapeHtml(s.jalali || s.date)} • ${escapeHtml(s.mode)} • ${s.foc_hrs} از ${s.cal_hrs}h</div>
-        </div>
-        <div style="display:flex; gap:5px; align-items:center;">
-          ${s.velocity ? `<span class="tag ok"><span class="ltr">${s.velocity}/h</span></span>` : ''}
-          ${s.focus_pct ? `<span class="tag">${s.focus_pct}٪</span>` : ''}
-          <button class="mini-btn edit" onclick="openEditSession('${s.session_id}')">✏️</button>
-          <button class="mini-btn del" onclick="deleteSessionUi('${s.session_id}')">🗑️</button>
-        </div>
-      </div>`).join('') : '<div class="empty">هنوز پارتی ثبت نشده.</div>';
+    document.getElementById('routinesList').innerHTML = (STATE.routines || []).map(r => `<div class="wi-row" style="text-align:center;"><div style="font-weight:800; font-size:12.5px;">${escapeHtml(r.day_name)}</div><div style="font-size:15px; font-weight:800; color:var(--primary); margin:3px 0;" class="ltr">${escapeHtml(r.start_hhmm)}</div><div style="font-size:10.5px; color:var(--muted);">${r.samples > 0 ? r.samples + ' نمونه' : 'پیش‌فرض'}</div></div>`).join('');
+    const gMap = {}, iMap = {};
+    (STATE.goals || []).forEach(g => { gMap[g.id] = g.title; (g.work_items || []).forEach(w => { iMap[w.item_id] = w.title; }); });
+    const sessions = (STATE.sessions || []).slice().reverse().map(s => ({ ...s, goal_title: gMap[s.goal_id] || '', item_title: iMap[s.item_id] || s.item_id || 'مطالعه آزاد' }));
+    document.getElementById('sessionsList').innerHTML = sessions.length ? sessions.map(s => renderUniformSessionCard(s, true)).join('') : '<div class="empty">هنوز پارتی ثبت نشده.</div>';
   }
-
-  function renderProposals() {
-    const props = STATE.proposals || [];
-    document.getElementById('proposalsList').innerHTML = props.length ? props.map(p => `
-      <div class="wi-row" style="margin-bottom:8px; border-color:rgba(245,158,11,0.4);">
-        <div style="font-weight:800; font-size:13px;">${escapeHtml(p.title)}</div>
-        <div style="font-size:12px; color:var(--muted); margin-top:4px;">${escapeHtml(p.details)}</div>
-        <div class="wi-actions">
-          <button class="mini-btn" onclick="resolveProp('${p.id}', true)">✅ تایید</button>
-          <button class="mini-btn del" onclick="resolveProp('${p.id}', false)">❌ رد</button>
-        </div>
-      </div>`).join('') : '<div class="empty">پیشنهادی منتظر تایید نیست.</div>';
-  }
-
   async function loadArchive(force) {
     if (ARCHIVE && !force) return renderArchive();
-    document.getElementById('archiveSummary').textContent = 'در حال دریافت کل آرشیو...';
-    try { ARCHIVE = await apiGet({ view: 'archive' }); renderArchive(); }
-    catch (e) { document.getElementById('archiveSummary').textContent = 'خطا: ' + e.message; }
+    showLoader('در حال بارگذاری آرشیو...');
+    try { ARCHIVE = await apiGetView('archive'); renderArchive(); }
+    catch (e) { document.getElementById('archiveSummary').innerHTML = `${escapeHtml(e.message)} <button class="mini-btn" onclick="loadArchive(true)">تلاش مجدد</button>`; }
+    finally { hideLoader(); }
   }
-
   function renderArchive() {
     if (!ARCHIVE) return;
     document.getElementById('archiveSummary').textContent = `${ARCHIVE.totalSessions} پارت واقعی • ${ARCHIVE.totalFocusedHrs} ساعت مفید در ${ARCHIVE.days.length} روز فعال.`;
-    document.getElementById('heatmapGrid').innerHTML = ARCHIVE.days.map((d, idx) => `
-      <div class="hm-cell ${d.actual >= 5 ? 'l3' : (d.actual >= 3 ? 'l2' : 'l1')} ${idx === 0 ? 'selected' : ''}" onclick="selectArchiveDay('${d.date}', this)">
-        <div style="font-size:10.5px; font-weight:700;" class="ltr">${escapeHtml(String(d.jalali).slice(5))}</div>
-        <div style="font-size:14.5px; font-weight:800; margin:2px 0;" class="ltr">${d.actual}h</div>
-        <div style="font-size:9.5px; color:var(--muted);">${escapeHtml(d.mode)}</div>
-      </div>`).join('') || '<div class="empty">داده‌ای نیست.</div>';
+    document.getElementById('heatmapGrid').innerHTML = ARCHIVE.days.map((d, idx) => `<div class="hm-cell ${d.actual >= 5 ? 'l3' : (d.actual >= 3 ? 'l2' : 'l1')} ${idx === 0 ? 'selected' : ''}" onclick="selectArchiveDay('${d.date}', this)"><div style="font-size:11px; font-weight:700; color:var(--muted);" class="ltr">${escapeHtml(String(d.jalali).slice(5))}</div><div style="font-size:15px; font-weight:800; color:var(--text);" class="ltr">${d.actual}h</div><div style="font-size:10px; color:var(--muted);">${escapeHtml(d.mode || '--')}</div></div>`).join('') || '<div class="empty">داده‌ای نیست.</div>';
     if (ARCHIVE.days.length) selectArchiveDay(ARCHIVE.days[0].date);
     const maxH = Math.max(1, ...(ARCHIVE.goalTotals || []).map(g => g.hours));
-    document.getElementById('archiveGoalBars').innerHTML = (ARCHIVE.goalTotals || []).map(g => `
-      <div><div style="display:flex; justify-content:space-between; font-size:12px;"><b>${escapeHtml(g.title)}</b><b class="ltr">${g.hours}h</b></div>
-      <div class="prog-track"><div class="prog-fill" style="width:${Math.round((g.hours / maxH) * 100)}%"></div></div></div>`).join('');
+    document.getElementById('archiveGoalBars').innerHTML = (ARCHIVE.goalTotals || []).map(g => `<div><div style="display:flex; justify-content:space-between; font-size:12px;"><b>${escapeHtml(g.title)}</b><b class="ltr">${g.hours}h</b></div><div class="prog-track"><div class="prog-fill" style="width:${Math.round((g.hours / maxH) * 100)}%"></div></div></div>`).join('');
   }
-
   function selectArchiveDay(isoDate, el) {
     if (el) { document.querySelectorAll('.hm-cell').forEach(c => c.classList.remove('selected')); el.classList.add('selected'); }
-    const d = (ARCHIVE.days || []).find(x => x.date === isoDate);
-    if (!d) return;
+    const d = (ARCHIVE.days || []).find(x => x.date === isoDate); if (!d) return;
     document.getElementById('archiveDayTitle').textContent = `📌 روز ${d.jalali} (${d.mode})`;
-    document.getElementById('archiveDayDetails').innerHTML = (d.sessions || []).map(s => `
-      <div class="wi-row" style="margin-bottom:7px;">
-        <div class="wi-head"><span>${escapeHtml(s.goal_title)} — ${escapeHtml(s.item_title)}</span><span class="tag ok">${s.foc_hrs}h/${s.cal_hrs}h</span></div>
-        <div class="wi-metrics"><span>پیشرفت: <b>${s.units_done} ${escapeHtml(s.unit)}</b></span></div>
-        ${s.notes ? `<div style="font-size:11px; color:var(--muted); margin-top:3px;">${escapeHtml(s.notes)}</div>` : ''}
-      </div>`).join('') || '<div class="empty">پارتی ثبت نشده.</div>';
+    document.getElementById('archiveDayDetails').innerHTML = `<div style="display:flex; flex-direction:column; gap:9px;">` + ((d.sessions || []).map(s => renderUniformSessionCard(s, false)).join('') || '<div class="empty">پارتی در این روز ثبت نشده.</div>') + `</div>`;
   }
-
   function populateSelects() {
     const items = getAllWorkItems(), active = items.filter(i => i.status !== 'تکمیل');
-    const opts = (active.length ? active : items).map(w =>
-      `<option value="${w.item_id}" data-goal="${w.goal_id}" data-title="${escapeHtml(w.title)}" data-unit="${escapeHtml(w.unit)}">${escapeHtml(w.title)} — ${escapeHtml(w.goal_title)}</option>`
-    ).join('');
+    const opts = (active.length ? active : items).map(w => `<option value="${w.item_id}" data-goal="${w.goal_id}" data-title="${escapeHtml(w.title)}" data-unit="${escapeHtml(w.unit)}">${escapeHtml(w.title)} — ${escapeHtml(w.goal_title)}</option>`).join('');
     document.getElementById('swItemSelect').innerHTML = `<option value="">-- مطالعه آزاد --</option>` + opts;
     document.getElementById('sessItem').innerHTML = opts || `<option value="">مطالعه آزاد</option>`;
     document.getElementById('simItem').innerHTML = opts || `<option value="">موردی نیست</option>`;
@@ -1849,7 +2222,6 @@
     document.getElementById('exGoal').innerHTML = `<option value="">-- عمومی --</option>` + gOpts;
     updateSimulator();
   }
-
   function updateSimulator() {
     if (!STATE) return;
     const hrs = Number(document.getElementById('simRange').value);
@@ -1862,113 +2234,36 @@
     const item = getAllWorkItems().find(i => i.item_id === document.getElementById('simItem').value);
     if (item && item.real_velocity_unit_per_hr) {
       const pred = +(focHrs * item.real_velocity_unit_per_hr).toFixed(1);
-      document.getElementById('simUnitsOut').textContent = pred;
-      document.getElementById('simUnitName').textContent = item.unit;
-      document.getElementById('simHint').textContent = `با سرعت واقعی ${item.real_velocity_unit_per_hr} ${item.unit}/ساعت و تمرکز ${rate}٪، حدود ${pred} ${item.unit} جلو می‌افتی.`;
-    } else {
-      document.getElementById('simUnitsOut').textContent = '--';
-      document.getElementById('simHint').textContent = 'حداقل یک پارت واقعی روی این ریزکار ثبت کن تا سرعت کالیبره شود.';
-    }
+      document.getElementById('simUnitsOut').textContent = pred; document.getElementById('simUnitName').textContent = item.unit;
+      document.getElementById('simHint').textContent = `با سرعت ${item.real_velocity_unit_per_hr} ${item.unit}/ساعت و تمرکز ${rate}٪، حدود ${pred} ${item.unit} جلو می‌افتی.`;
+    } else { document.getElementById('simUnitsOut').textContent = '--'; document.getElementById('simHint').textContent = 'حداقل یک پارت واقعی ثبت کن.'; }
   }
 
-  // CRUD & Chat Handlers
   async function setLocation(loc) { haptic(); try { await apiPost('set_location', { location_mode: loc }); STATE.todayLocation = loc; document.querySelectorAll('.seg-btn[data-loc]').forEach(b => b.classList.toggle('active', b.dataset.loc === loc)); toast('📍 مکان امروز: ' + loc); } catch (e) { toast(e.message); } }
-  async function setEnergy(val) { haptic(); try { await apiPost('set_energy', { energy: val }); toast(`⚡ انرژی (${val}/5) ثبت شد`); loadData(); } catch (e) { toast(e.message); } }
-  function openSessionModal(preId) {
-    document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت دستی';
-    document.getElementById('editSessId').value = '';
-    document.getElementById('sessItemGroup').style.display = 'block';
-    document.getElementById('sessNewTotalGroup').style.display = 'block';
-    document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه';
-    ['sessUnits', 'sessNewTotal', 'sessNotes'].forEach(id => document.getElementById(id).value = '');
-    if (preId) document.getElementById('sessItem').value = preId;
-    const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex];
-    if (opt) document.getElementById('sessUnitLbl').textContent = opt.dataset.unit || 'واحد';
-    openModal('sessionModal');
-  }
-  function openEditSession(sid) {
-    const s = (STATE.sessions || []).find(x => x.session_id === sid);
-    if (!s) return;
-    document.getElementById('sessModalTitle').textContent = '✏️ ویرایش پارت ' + sid;
-    document.getElementById('editSessId').value = sid;
-    document.getElementById('sessItemGroup').style.display = 'none';
-    document.getElementById('sessNewTotalGroup').style.display = 'none';
-    document.getElementById('sessLoc').value = s.mode || 'خانه';
-    document.getElementById('sessUnits').value = s.units_done;
-    document.getElementById('sessCal').value = s.cal_hrs;
-    document.getElementById('sessFoc').value = s.foc_hrs;
-    document.getElementById('sessNotes').value = s.notes || '';
-    openModal('sessionModal');
-  }
-  async function deleteSessionUi(sid) { if (!confirm(`پارت ${sid} حذف شود؟`)) return; await apiPost('delete_session', { session_id: sid }); await loadData(); }
+  async function setEnergy(val) { haptic(); try { await apiPost('set_energy', { energy: val }); toast(`⚡ انرژی (${val}/5) ثبت شد`); loadData(true); } catch (e) { toast(e.message); } }
+  function openSessionModal(preId) { document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت دستی'; document.getElementById('editSessId').value = ''; document.getElementById('sessItemGroup').style.display = 'block'; document.getElementById('sessNewTotalGroup').style.display = 'block'; document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه'; ['sessUnits', 'sessNewTotal', 'sessNotes'].forEach(id => document.getElementById(id).value = ''); if (preId) document.getElementById('sessItem').value = preId; const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex]; if (opt) document.getElementById('sessUnitLbl').textContent = opt.dataset.unit || 'واحد'; openModal('sessionModal'); }
+  function openEditSession(sid) { const s = (STATE.sessions || []).find(x => x.session_id === sid); if (!s) return; document.getElementById('sessModalTitle').textContent = '✏️ ویرایش پارت ' + sid; document.getElementById('editSessId').value = sid; document.getElementById('sessItemGroup').style.display = 'none'; document.getElementById('sessNewTotalGroup').style.display = 'none'; document.getElementById('sessLoc').value = s.mode || 'خانه'; document.getElementById('sessUnits').value = s.units_done; document.getElementById('sessCal').value = s.cal_hrs; document.getElementById('sessFoc').value = s.foc_hrs; document.getElementById('sessNotes').value = s.notes || ''; openModal('sessionModal'); }
+  async function deleteSessionUi(sid) { if (!confirm(`پارت ${sid} حذف شود؟`)) return; showLoader('در حال حذف و بازمحاسبه...'); try { await apiPost('delete_session', { session_id: sid }); await loadData(true); toast('حذف شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
   async function submitSession() {
-    const eid = document.getElementById('editSessId').value;
-    closeModal('sessionModal');
-    if (eid) {
-      await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), notes: document.getElementById('sessNotes').value.trim() } });
-    } else {
-      const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex];
-      const nt = document.getElementById('sessNewTotal').value;
-      await apiPost('log_work_session', { payload: { item_id: (opt && opt.value) || '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, notes: document.getElementById('sessNotes').value.trim() } });
-    }
-    await loadData();
+    const eid = document.getElementById('editSessId').value; closeModal('sessionModal');
+    showLoader('در حال ذخیره پارت و بازمحاسبه...');
+    try {
+      if (eid) await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), notes: document.getElementById('sessNotes').value.trim() } });
+      else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value) || '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, notes: document.getElementById('sessNotes').value.trim() } }); }
+      await loadData(true); toast('پارت ذخیره شد ✓');
+    } catch(e){ toast(e.message); } finally { hideLoader(); }
   }
-
   function openWorkItemModal() { document.getElementById('wiModalTitle').textContent = '🧩 ریزکار جدید'; document.getElementById('wiEditId').value = ''; ['wiTitle', 'wiUnit', 'wiTotal', 'wiEstHrs', 'wiDeadline', 'wiRecDays'].forEach(id => document.getElementById(id).value = ''); document.getElementById('wiRecStep').value = '0'; openModal('workItemModal'); }
-  function openEditWorkItem(id) {
-    const w = getAllWorkItems().find(x => x.item_id === id); if (!w) return;
-    document.getElementById('wiModalTitle').textContent = '✏️ ویرایش ' + id; document.getElementById('wiEditId').value = id;
-    document.getElementById('wiGoal').value = w.goal_id; document.getElementById('wiTitle').value = w.title;
-    document.getElementById('wiUnit').value = w.unit; document.getElementById('wiTotal').value = w.total_units;
-    document.getElementById('wiEstHrs').value = w.est_hours; document.getElementById('wiDeadline').value = w.deadline || '';
-    document.getElementById('wiRecDays').value = w.recurring_days || ''; document.getElementById('wiRecStep').value = w.recurring_step || 0;
-    openModal('workItemModal');
-  }
-  async function submitWorkItem() {
-    const payload = { item_id: document.getElementById('wiEditId').value || undefined, goal_id: document.getElementById('wiGoal').value, title: document.getElementById('wiTitle').value.trim(), unit: document.getElementById('wiUnit').value.trim() || 'واحد', total_units: Number(document.getElementById('wiTotal').value) || 0, est_hours: Number(document.getElementById('wiEstHrs').value) || 0, deadline: document.getElementById('wiDeadline').value.trim(), recurring_days: document.getElementById('wiRecDays').value.trim(), recurring_step: Number(document.getElementById('wiRecStep').value) || 0 };
-    if (!payload.title) return toast('عنوان را بنویس');
-    closeModal('workItemModal'); await apiPost('upsert_work_item', { payload }); await loadData();
-  }
-  async function submitGoal() {
-    const payload = { title: document.getElementById('gTitle').value.trim(), category: document.getElementById('gCat').value, priority: document.getElementById('gPrio').value, phase: document.getElementById('gPhase').value.trim() || 'فاز ۱', est_hours: Number(document.getElementById('gEst').value) || 10, deadline: document.getElementById('gDeadline').value.trim(), notes: document.getElementById('gNotes').value.trim(), status: 'فعال' };
-    if (!payload.title) return toast('عنوان را بنویس');
-    closeModal('goalModal'); await apiPost('upsert_goal', { payload }); await loadData();
-  }
+  function openEditWorkItem(id) { const w = getAllWorkItems().find(x => x.item_id === id); if (!w) return; document.getElementById('wiModalTitle').textContent = '✏️ ویرایش ' + id; document.getElementById('wiEditId').value = id; document.getElementById('wiGoal').value = w.goal_id; document.getElementById('wiTitle').value = w.title; document.getElementById('wiUnit').value = w.unit; document.getElementById('wiTotal').value = w.total_units; document.getElementById('wiEstHrs').value = w.est_hours; document.getElementById('wiDeadline').value = w.deadline || ''; document.getElementById('wiRecDays').value = w.recurring_days || ''; document.getElementById('wiRecStep').value = w.recurring_step || 0; openModal('workItemModal'); }
+  async function submitWorkItem() { const payload = { item_id: document.getElementById('wiEditId').value || undefined, goal_id: document.getElementById('wiGoal').value, title: document.getElementById('wiTitle').value.trim(), unit: document.getElementById('wiUnit').value.trim() || 'واحد', total_units: Number(document.getElementById('wiTotal').value) || 0, est_hours: Number(document.getElementById('wiEstHrs').value) || 0, deadline: document.getElementById('wiDeadline').value.trim(), recurring_days: document.getElementById('wiRecDays').value.trim(), recurring_step: Number(document.getElementById('wiRecStep').value) || 0 }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('workItemModal'); showLoader('در حال ذخیره ریزکار...'); try { await apiPost('upsert_work_item', { payload }); await loadData(true); toast('ریزکار ذخیره شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
+  async function submitGoal() { const payload = { title: document.getElementById('gTitle').value.trim(), category: document.getElementById('gCat').value, priority: document.getElementById('gPrio').value, phase: document.getElementById('gPhase').value.trim() || 'فاز ۱', est_hours: Number(document.getElementById('gEst').value) || 10, deadline: document.getElementById('gDeadline').value.trim(), notes: document.getElementById('gNotes').value.trim(), status: 'فعال' }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('goalModal'); showLoader('در حال ثبت هدف...'); try { await apiPost('upsert_goal', { payload }); await loadData(true); toast('هدف ثبت شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
   function openExamModal() { ['exTitle', 'exDate', 'exNotes'].forEach(id => document.getElementById(id).value = ''); openModal('examModal'); }
-  async function submitExam() {
-    const payload = { title: document.getElementById('exTitle').value.trim(), type: document.getElementById('exType').value, goal_id: document.getElementById('exGoal').value, date: document.getElementById('exDate').value.trim(), time: document.getElementById('exTime').value.trim(), notes: document.getElementById('exNotes').value.trim() };
-    if (!payload.title) return toast('عنوان امتحان را بنویس');
-    closeModal('examModal'); await apiPost('upsert_exam', { payload }); await loadData();
-  }
-  async function submitMockExam() {
-    const payload = { exam_name: document.getElementById('mkName').value.trim(), exam_date: document.getElementById('mkDate').value.trim(), jamdat: Number(document.getElementById('mkJam').value) || 0, vibrations: Number(document.getElementById('mkVib').value) || 0, mfg: Number(document.getElementById('mkMfg').value) || 0, math: Number(document.getElementById('mkMath').value) || 0, lang: Number(document.getElementById('mkLang').value) || 0, traz: document.getElementById('mkTraz').value.trim(), weaknesses: document.getElementById('mkWeak').value.trim() };
-    closeModal('mockModal'); await apiPost('log_mock_exam', { payload }); await loadData();
-  }
+  async function submitExam() { const payload = { title: document.getElementById('exTitle').value.trim(), type: document.getElementById('exType').value, goal_id: document.getElementById('exGoal').value, date: document.getElementById('exDate').value.trim(), time: document.getElementById('exTime').value.trim(), notes: document.getElementById('exNotes').value.trim() }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('examModal'); await apiPost('upsert_exam', { payload }); await loadData(); }
+  async function submitMockExam() { const payload = { exam_name: document.getElementById('mkName').value.trim(), exam_date: document.getElementById('mkDate').value.trim(), jamdat: Number(document.getElementById('mkJam').value) || 0, vibrations: Number(document.getElementById('mkVib').value) || 0, mfg: Number(document.getElementById('mkMfg').value) || 0, math: Number(document.getElementById('mkMath').value) || 0, lang: Number(document.getElementById('mkLang').value) || 0, traz: document.getElementById('mkTraz').value.trim(), weaknesses: document.getElementById('mkWeak').value.trim() }; closeModal('mockModal'); await apiPost('log_mock_exam', { payload }); await loadData(); }
   function openEventModal() { document.getElementById('evDate').value = (STATE && STATE.todayIso) || ''; document.getElementById('evTitle').value = ''; openModal('eventModal'); }
-  async function submitInternalEvent() {
-    const d = document.getElementById('evDate').value, s = document.getElementById('evStart').value, e = document.getElementById('evEnd').value, t = document.getElementById('evTitle').value.trim();
-    if (!t || !d) return toast('عنوان و تاریخ لازم است');
-    closeModal('eventModal'); await apiPost('add_internal_event', { payload: { title: t, start: `${d}T${s}`, end: `${d}T${e}` } }); await loadData();
-  }
+  async function submitInternalEvent() { const d = document.getElementById('evDate').value, s = document.getElementById('evStart').value, e = document.getElementById('evEnd').value, t = document.getElementById('evTitle').value.trim(); if (!t || !d) return toast('عنوان و تاریخ لازم است'); closeModal('eventModal'); await apiPost('add_internal_event', { payload: { title: t, start: `${d}T${s}`, end: `${d}T${e}` } }); await loadData(); }
   async function deleteInternalEventUi(id) { await apiPost('delete_internal_event', { event_id: id }); await loadData(); }
   async function resolveProp(id, approve) { await apiPost('resolve_proposal', { proposal_id: id, approve }); await loadData(); }
-
-  const quickCmdEl = document.getElementById('quickCmdInput');
-  quickCmdEl.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(120, Math.max(46, this.scrollHeight)) + 'px'; });
-  quickCmdEl.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendQuickChat(); } });
-  async function sendQuickChat() {
-    const text = quickCmdEl.value.trim(); if (!text) return;
-    quickCmdEl.value = ''; quickCmdEl.style.height = '46px';
-    document.getElementById('quickReplyBox').style.display = 'block';
-    document.getElementById('quickReplyText').innerHTML = '⏳ در حال پردازش...';
-    try { const r = await apiPost('quick_chat', { text }); document.getElementById('quickReplyText').innerHTML = (r.reply || 'انجام شد.').replace(/\n/g, '<br>'); loadData(); }
-    catch (e) { document.getElementById('quickReplyText').textContent = 'خطا: ' + e.message; }
-  }
-  async function runPresetChat(text) {
-    const out = document.getElementById('coachResponse'); out.style.display = 'block'; out.innerHTML = '⏳ در حال تحلیل...';
-    try { const r = await apiPost('quick_chat', { text }); out.innerHTML = (r.reply || 'انجام شد.').replace(/\n/g, '<br>'); loadData(); }
-    catch (e) { out.textContent = 'خطا: ' + e.message; }
-  }
 
   function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
   function escapeJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
