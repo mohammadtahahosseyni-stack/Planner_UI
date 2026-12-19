@@ -464,6 +464,16 @@
     .hm-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
     .hm-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; vertical-align: middle; margin-left: 3px; }
 
+  
+    .event-item.done { opacity: 0.62; }
+    .event-item.done .ev-title-txt { text-decoration: line-through; color: var(--muted); }
+    .ev-chk-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--card-solid); color: var(--primary); display: grid; place-items: center;
+      cursor: pointer; font-size: 14px; flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .event-item.done .ev-chk-btn { background: var(--primary); color: #fff; border-color: var(--primary); }
+
   </style>
 </head>
 <body>
@@ -648,7 +658,7 @@
 
 <div id="eventModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>📅 افزودن رویداد شخصی</h3><button class="icon-btn" onclick="closeModal('eventModal')">✕</button></div>
+    <div class="card-head"><h3>📅 افزودن بلوک برنامه / کار روزانه</h3><button class="icon-btn" onclick="closeModal('eventModal')">✕</button></div>
     <div class="form-group"><label>عنوان رویداد / کلاس</label><input id="evTitle" type="text" dir="rtl" lang="fa" /></div>
     <div class="form-group"><label>تاریخ میلادی</label><input id="evDate" type="date" dir="ltr" /></div>
     <div class="form-row">
@@ -716,7 +726,7 @@
     <div>
       <div class="brand">
         <div class="brand-icon">⚡</div>
-        <div><h1>نبض</h1><span>کوچ هوشمند مطالعه و رقابت</span></div>
+        <div><h1>نبض</h1><span>کوچ هوشمند مطالعه و رقابت • v4.3</span></div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
@@ -796,8 +806,8 @@
       <div class="bento-grid">
         <div class="card">
           <div class="card-head">
-            <h3>📅 تایم‌لاین ۳ روز آینده</h3>
-            <button id="addIntEvBtn" class="mini-btn" style="display:none;" onclick="openEventModal()">+ رویداد شخصی</button>
+            <h3>📅 برنامه و چک‌لیست امروز <span id="chkProgBadge" class="tag ok" style="display:none; font-size:10px;"></span></h3>
+            <button id="addIntEvBtn" class="mini-btn" onclick="openEventModal()">+ کار / رویداد</button>
           </div>
           <div id="timelineList" class="timeline"></div>
         </div>
@@ -1046,6 +1056,7 @@
               <div style="font-size:11.5px; color:var(--muted); margin-top:7px;">برای تغییر تصویر پروفایل روی عکس بالا بزن</div>
             </div>
             <div class="form-group"><label>نام نمایشی انتخابی (فقط همین در مسابقات نمایش داده می‌شود)</label><input id="prDisplay" type="text" dir="rtl" lang="fa" /></div>
+            <div class="form-group"><label>🎯 ظرفیت مطالعه مفید روزانه من (ساعت)</label><input id="prDailyCap" type="number" step="0.5" min="1" max="18" value="5.5" dir="ltr" /></div>
             <label class="check-row"><input id="prShowDir" type="checkbox" checked /> نمایش نام و تصویر من در لیست دعوت مسابقات</label>
           </div>
 
@@ -1483,7 +1494,7 @@
     const loc = document.getElementById('swLocSelect').value;
     persistTimerAndBgSync({
       active: true, mode: 'study',
-      item_id: (opt && opt.value) ? opt.value : '',
+      item_id: (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '',
       goal_id: (opt && opt.dataset.goal) ? opt.dataset.goal : '',
       title: customTitle || (opt && opt.value ? opt.dataset.title : 'مطالعه آزاد'),
       unit: (opt && opt.dataset.unit) ? opt.dataset.unit : 'ساعت',
@@ -1839,7 +1850,7 @@
 
     document.getElementById('sideAdminBtn').style.display = STATE.isAdminUser ? 'flex' : 'none';
     document.getElementById('subAdminBtn').style.display = STATE.isAdminUser ? 'inline-block' : 'none';
-    document.getElementById('addIntEvBtn').style.display = STATE.isGoogleCalUser ? 'none' : 'inline-block';
+    document.getElementById('addIntEvBtn').style.display = 'inline-block';
 
     const pr = STATE.profile || {};
     document.getElementById('topAvatar').innerHTML = renderAvatarHtml(pr.avatar_mode, pr.avatar_data);
@@ -1861,7 +1872,7 @@
     document.getElementById('kpiUniSmall').textContent = '🏛️ دانشگاه: ' + (st.uniEfficiency !== null ? st.uniEfficiency + '٪' : 'ثبت نشده');
     document.getElementById('kpiSamples').textContent = `${st.sampleCount || 0} پارت واقعی`;
     document.getElementById('kpiPlanReal').textContent = st.todayRealizationPct !== null ? st.todayRealizationPct + '٪' : '0٪';
-    document.getElementById('kpiPlanSub').textContent = `${st.todayActualHrs || 0} از ${st.todayPlannedHrs || 5.5}h مفید`;
+    document.getElementById('kpiPlanSub').textContent = `${st.todayActualHrs || 0} از ${st.todayPlannedHrs || st.dailyCapacityHrs || 5.5}h مفید`;
     document.getElementById('kpiEnergy').textContent = st.avgEnergy !== null ? `${st.avgEnergy} / 5` : '--';
     document.getElementById('kpiAvgFocus').textContent = 'تمرکز کل: ' + (st.avgEfficiency !== null ? st.avgEfficiency + '٪' : '--');
 
@@ -2015,6 +2026,7 @@
     document.getElementById('profAvatarPreview').innerHTML = renderAvatarHtml(PENDING_AVATAR_MODE, PENDING_AVATAR_DATA);
     document.getElementById('prDisplay').value = p.display_name || '';
     document.getElementById('prShowDir').checked = p.show_in_directory !== false;
+    document.getElementById('prDailyCap').value = p.daily_capacity_hrs || 5.5;
     document.getElementById('myAppCode').textContent = p.app_code || '--';
 
     document.getElementById('prMornOn').checked = Boolean(p.morning_on);
@@ -2047,6 +2059,7 @@
       display_name: document.getElementById('prDisplay').value.trim(),
       avatar_mode: PENDING_AVATAR_MODE, avatar_data: PENDING_AVATAR_DATA,
       show_in_directory: document.getElementById('prShowDir').checked,
+      daily_capacity_hrs: Number(document.getElementById('prDailyCap').value) || 5.5,
       morning_on: document.getElementById('prMornOn').checked,
       morning_hhmm: document.getElementById('prMornH').value + ':' + document.getElementById('prMornM').value,
       evening_on: document.getElementById('prEveOn').checked,
@@ -2121,13 +2134,46 @@
   function getAllWorkItems() { const l = []; (STATE.goals || []).forEach(g => (g.work_items || []).forEach(w => l.push({ ...w, goal_title: g.title }))); return l; }
   function renderTimeline() {
     const el = document.getElementById('timelineList');
-    if (!STATE.events || !STATE.events.length) { el.innerHTML = '<div class="empty">رویدادی در ۳ روز آینده نیست.</div>'; return; }
-    el.innerHTML = STATE.events.map(ev => `
-      <div class="event-item ${ev.source === 'AI Planner' ? 'ai-src' : ''}">
+    const badge = document.getElementById('chkProgBadge');
+    if (!STATE.events || !STATE.events.length) {
+      if (badge) badge.style.display = 'none';
+      el.innerHTML = '<div class="empty">رویداد یا تسکی برای امروز ثبت نشده؛ از دکمه «+ کار / رویداد» یا چت نبض اضافه کن.</div>';
+      return;
+    }
+    const todayEvs = STATE.events.filter(ev => ev.date === STATE.todayIso);
+    if (badge && todayEvs.length) {
+      const doneCnt = todayEvs.filter(ev => ev.done).length;
+      badge.textContent = `${doneCnt}/${todayEvs.length} انجام‌شده`;
+      badge.style.display = 'inline-block';
+    } else if (badge) badge.style.display = 'none';
+
+    el.innerHTML = STATE.events.map((ev, idx) => `
+      <div class="event-item ${ev.source === 'AI Planner' ? 'ai-src' : ''} ${ev.done ? 'done' : ''}">
+        <button class="ev-chk-btn" title="تیک انجام شد" onclick="toggleEventDoneUi(${idx})">${ev.done ? '✓' : ''}</button>
         <div class="event-time ltr">${ev.start_time} - ${ev.end_time}</div>
-        <div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:700;">${escapeHtml(ev.title)}</div><div style="font-size:11px; color:var(--muted);">${escapeHtml(ev.jalali || ev.date)} • ${ev.source === 'AI Planner' ? 'AI Planner' : 'شخصی'}</div></div>
+        <div style="flex:1; min-width:0;">
+          <div class="ev-title-txt" style="font-size:13px; font-weight:700;">${escapeHtml(ev.title)}</div>
+          <div style="font-size:11px; color:var(--muted);">${escapeHtml(ev.jalali || ev.date)} • ${ev.source === 'AI Planner' ? 'برنامه نبض' : 'شخصی'}</div>
+        </div>
         ${ev.event_id ? `<button class="mini-btn del" onclick="deleteInternalEventUi('${ev.event_id}')">🗑️</button>` : ''}
       </div>`).join('');
+  }
+
+  async function toggleEventDoneUi(evIdx) {
+    if (!STATE || !STATE.events || !STATE.events[evIdx]) return;
+    haptic('light');
+    const ev = STATE.events[evIdx];
+    ev.done = !ev.done;
+    renderTimeline();
+    try {
+      await apiPost('toggle_event_done', {
+        payload: { event_id: ev.event_id || '', check_key: ev.check_key || '', date: ev.date, start_time: ev.start_time, title: ev.title, done: ev.done }
+      }, 2);
+    } catch (e) {
+      ev.done = !ev.done;
+      renderTimeline();
+      toast('خطا در ذخیره تیک: ' + e.message);
+    }
   }
   function renderHotWorkItems() {
     const el = document.getElementById('hotWorkItems');
@@ -2146,7 +2192,7 @@
         <div class="wi-metrics"><span>پیشرفت: <b>${w.done_units}/${w.total_units || '?'} ${escapeHtml(w.unit)}</b></span><span>سرعت: <b>${velTxt}</b></span><span>مانده: <b>${remTxt}</b></span>${daysTxt ? `<span>ددلاین: <b class="ltr">${escapeHtml(w.deadline)}</b> (${daysTxt})</span>` : ''}</div>
         <div class="wi-actions">
           ${!isDone ? `<button class="mini-btn" onclick="startTimerForItem('${w.item_id}','${w.goal_id}','${escapeJs(w.title)}','${escapeJs(w.unit)}')">▶️ تایمر</button>` : ''}
-          ${!isDone ? `<button class="mini-btn" onclick="openSessionModal('${w.item_id}')">⏱️ دستی</button>` : ''}
+          ${!isDone ? `<button class="mini-btn" onclick="openSessionModal('${w.item_id}')">⏱️ دستی</button>` : `<button class="mini-btn" onclick="reopenWorkItemUi('${w.item_id}')">↩️ بازگشایی</button>`}
           <button class="mini-btn edit" onclick="openEditWorkItem('${w.item_id}')">✏️</button>
         </div>
       </div>`;
@@ -2155,7 +2201,7 @@
     const exams = (STATE.exams || []).slice(0, 8);
     document.getElementById('examsGrid').innerHTML = exams.length ? exams.map(ex => `
       <div class="exam-card ${ex.type.includes('دانشگاه') ? 'uni' : ''} ${ex.same_day_clash ? 'clash' : ''}">
-        <div style="display:flex; justify-content:space-between; gap:5px;"><b style="font-size:12px;">${escapeHtml(ex.title)}</b><span class="tag ${ex.days_left <= 7 ? 'crit' : (ex.days_left <= 20 ? 'med' : 'ok')}">${ex.days_left} روز</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px;"><b style="font-size:12px;">${escapeHtml(ex.title)}</b><div style="display:flex; align-items:center; gap:4px;"><span class="tag ${ex.days_left <= 7 ? 'crit' : (ex.days_left <= 20 ? 'med' : 'ok')}">${ex.days_left !== null ? ex.days_left + ' روز' : '--'}</span><button class="mini-btn del" style="padding:2px 6px;" onclick="deleteExamUi('${ex.id}')">✕</button></div></div>
         <div style="font-size:11px; color:var(--muted); margin-top:4px;"><span class="ltr">${escapeHtml(ex.date)} ${escapeHtml(ex.time)}</span></div>
         ${ex.same_day_clash ? `<div style="font-size:10.5px; color:#fb7185; font-weight:700; margin-top:3px;">⚠️ تداخل هم‌روزی!</div>` : ''}
       </div>`).join('') : '<div class="empty">امتحانی ثبت نشده.</div>';
@@ -2213,10 +2259,17 @@
   }
   function populateSelects() {
     const items = getAllWorkItems(), active = items.filter(i => i.status !== 'تکمیل');
-    const opts = (active.length ? active : items).map(w => `<option value="${w.item_id}" data-goal="${w.goal_id}" data-title="${escapeHtml(w.title)}" data-unit="${escapeHtml(w.unit)}">${escapeHtml(w.title)} — ${escapeHtml(w.goal_title)}</option>`).join('');
-    document.getElementById('swItemSelect').innerHTML = `<option value="">-- مطالعه آزاد --</option>` + opts;
-    document.getElementById('sessItem').innerHTML = opts || `<option value="">مطالعه آزاد</option>`;
-    document.getElementById('simItem').innerHTML = opts || `<option value="">موردی نیست</option>`;
+    const goalsWithActiveItem = new Set(active.map(w => w.goal_id));
+    const goalOnlyOpts = (STATE.goals || [])
+      .filter(g => g.status === 'فعال' && !goalsWithActiveItem.has(g.id))
+      .map(g => `<option value="__goal__:${g.id}" data-goal="${g.id}" data-title="${escapeHtml(g.title)}" data-unit="ساعت">🎯 ${escapeHtml(g.title)}</option>`)
+      .join('');
+    const itemOpts = active.map(w => `<option value="${w.item_id}" data-goal="${w.goal_id}" data-title="${escapeHtml(w.title)}" data-unit="${escapeHtml(w.unit)}">${escapeHtml(w.title)} — ${escapeHtml(w.goal_title)}</option>`).join('');
+    const combinedOpts = itemOpts + goalOnlyOpts;
+
+    document.getElementById('swItemSelect').innerHTML = `<option value="">-- مطالعه آزاد --</option>` + combinedOpts;
+    document.getElementById('sessItem').innerHTML = combinedOpts || `<option value="">مطالعه آزاد</option>`;
+    document.getElementById('simItem').innerHTML = (itemOpts || items.map(w => `<option value="${w.item_id}">${escapeHtml(w.title)}</option>`).join('')) || `<option value="">موردی نیست</option>`;
     const gOpts = (STATE.goals || []).map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
     document.getElementById('wiGoal').innerHTML = gOpts;
     document.getElementById('exGoal').innerHTML = `<option value="">-- عمومی --</option>` + gOpts;
@@ -2249,7 +2302,7 @@
     showLoader('در حال ذخیره پارت و بازمحاسبه...');
     try {
       if (eid) await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), notes: document.getElementById('sessNotes').value.trim() } });
-      else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value) || '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, notes: document.getElementById('sessNotes').value.trim() } }); }
+      else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, notes: document.getElementById('sessNotes').value.trim() } }); }
       await loadData(true); toast('پارت ذخیره شد ✓');
     } catch(e){ toast(e.message); } finally { hideLoader(); }
   }
@@ -2258,7 +2311,19 @@
   async function submitWorkItem() { const payload = { item_id: document.getElementById('wiEditId').value || undefined, goal_id: document.getElementById('wiGoal').value, title: document.getElementById('wiTitle').value.trim(), unit: document.getElementById('wiUnit').value.trim() || 'واحد', total_units: Number(document.getElementById('wiTotal').value) || 0, est_hours: Number(document.getElementById('wiEstHrs').value) || 0, deadline: document.getElementById('wiDeadline').value.trim(), recurring_days: document.getElementById('wiRecDays').value.trim(), recurring_step: Number(document.getElementById('wiRecStep').value) || 0 }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('workItemModal'); showLoader('در حال ذخیره ریزکار...'); try { await apiPost('upsert_work_item', { payload }); await loadData(true); toast('ریزکار ذخیره شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
   async function submitGoal() { const payload = { title: document.getElementById('gTitle').value.trim(), category: document.getElementById('gCat').value, priority: document.getElementById('gPrio').value, phase: document.getElementById('gPhase').value.trim() || 'فاز ۱', est_hours: Number(document.getElementById('gEst').value) || 10, deadline: document.getElementById('gDeadline').value.trim(), notes: document.getElementById('gNotes').value.trim(), status: 'فعال' }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('goalModal'); showLoader('در حال ثبت هدف...'); try { await apiPost('upsert_goal', { payload }); await loadData(true); toast('هدف ثبت شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
   function openExamModal() { ['exTitle', 'exDate', 'exNotes'].forEach(id => document.getElementById(id).value = ''); openModal('examModal'); }
-  async function submitExam() { const payload = { title: document.getElementById('exTitle').value.trim(), type: document.getElementById('exType').value, goal_id: document.getElementById('exGoal').value, date: document.getElementById('exDate').value.trim(), time: document.getElementById('exTime').value.trim(), notes: document.getElementById('exNotes').value.trim() }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('examModal'); await apiPost('upsert_exam', { payload }); await loadData(); }
+  
+  async function reopenWorkItemUi(itemId) {
+    showLoader('در حال بازگشایی ریزکار...');
+    try { await apiPost('reopen_work_item', { item_id: itemId }); await loadData(true); toast('دوباره فعال شد ✓'); }
+    catch (e) { toast(e.message); } finally { hideLoader(); }
+  }
+  async function deleteExamUi(examId) {
+    if (!confirm('این امتحان از لیست حذف شود؟')) return;
+    showLoader('در حال حذف امتحان...');
+    try { await apiPost('delete_exam', { exam_id: examId }); await loadData(true); toast('حذف شد ✓'); }
+    catch (e) { toast(e.message); } finally { hideLoader(); }
+  }
+  async function submitExam() { const payload = { title: document.getElementById('exTitle').value.trim(), type: document.getElementById('exType').value, goal_id: document.getElementById('exGoal').value, date: document.getElementById('exDate').value.trim(), time: document.getElementById('exTime').value.trim(), notes: document.getElementById('exNotes').value.trim() }; if (!payload.title) return toast('عنوان را بنویس'); closeModal('examModal'); showLoader('در حال ثبت امتحان...'); try { const r = await apiPost('upsert_exam', { payload }); toast(r.message || 'ثبت شد ✓'); await loadData(true); } catch (e) { toast(e.message); } finally { hideLoader(); } }
   async function submitMockExam() { const payload = { exam_name: document.getElementById('mkName').value.trim(), exam_date: document.getElementById('mkDate').value.trim(), jamdat: Number(document.getElementById('mkJam').value) || 0, vibrations: Number(document.getElementById('mkVib').value) || 0, mfg: Number(document.getElementById('mkMfg').value) || 0, math: Number(document.getElementById('mkMath').value) || 0, lang: Number(document.getElementById('mkLang').value) || 0, traz: document.getElementById('mkTraz').value.trim(), weaknesses: document.getElementById('mkWeak').value.trim() }; closeModal('mockModal'); await apiPost('log_mock_exam', { payload }); await loadData(); }
   function openEventModal() { document.getElementById('evDate').value = (STATE && STATE.todayIso) || ''; document.getElementById('evTitle').value = ''; openModal('eventModal'); }
   async function submitInternalEvent() { const d = document.getElementById('evDate').value, s = document.getElementById('evStart').value, e = document.getElementById('evEnd').value, t = document.getElementById('evTitle').value.trim(); if (!t || !d) return toast('عنوان و تاریخ لازم است'); closeModal('eventModal'); await apiPost('add_internal_event', { payload: { title: t, start: `${d}T${s}`, end: `${d}T${e}` } }); await loadData(); }
