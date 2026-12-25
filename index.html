@@ -2059,7 +2059,7 @@
   // ============================================================
   // فقط این لینک را با لینک Web App گوگل Apps Script خودت جایگزین کن!
   // ============================================================
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwKqHFs7PUstyOMS7svGS_3Zsy--wbmylmAzOpMI7usSb3Ghyg1kLuiDrFce9g-pgag/exec';
+  const API_URL = 'لینک_Web_App_خودت_اینجا';
 
   // ============================================================
   // استخراج ضدتحریم/ضدفیلتر Telegram initData (حتی بدون لود شدن telegram.org!)
@@ -3603,38 +3603,65 @@
     return Math.min(1440, Math.max(0, Number(m[1]) * 60 + Number(m[2])));
   }
 
-  // چیدمان هوشمند ستونی برای بلوک‌های هم‌پوشان (فقط بلوک‌هایی که واقعاً در یک ساعت هم‌پوشانی دارند عرض تقسیم می‌کنند!)
-  function packOverlappingBlocks(items) {
-    const sorted = items.slice().sort((a, b) => (a.sMin - b.sMin) || (b.eMin - a.eMin));
-    const placed = [];
-    let cluster = [], clusterEnd = -1;
+  // چیدمان هوشمند دو-ستونه (ستون راست = برنامه/فیکس/امتحان | ستون چپ = اجرای واقعی و تایمر زنده)
+  // جلوگیری قطعی از زنجیره ۴-ستونه و باریک شدن بلوک‌ها + محاسبه هم‌پوشانی فقط بر اساس زمان واقعی!
+  function layoutTwoTrackBlocks(planBlocks, actualBlocks) {
+    const overlapsAny = (b, others) => others.some(o => o.sMin < b.eMin && o.eMin > b.sMin);
 
-    const flushCluster = () => {
-      if (!cluster.length) return;
-      const lanesEnd = [];
-      cluster.forEach(it => {
-        let lane = lanesEnd.findIndex(end => end <= it.sMin);
-        if (lane === -1) { lane = lanesEnd.length; lanesEnd.push(it.eMin); }
-        else lanesEnd[lane] = it.eMin;
-        it._lane = lane;
+    const packTrack = (items, oppItems, isLeftTrack) => {
+      if (!items.length) return [];
+      const sorted = items.slice().sort((a, b) => (a.sMin - b.sMin) || (b.eMin - a.eMin));
+      const clusters = [];
+      let cur = [], cEnd = -1;
+      sorted.forEach(it => {
+        if (!cur.length || it.sMin < cEnd) {
+          cur.push(it);
+          cEnd = Math.max(cEnd, it.eMin);
+        } else {
+          clusters.push(cur);
+          cur = [it];
+          cEnd = it.eMin;
+        }
       });
-      const totalLanes = Math.max(1, lanesEnd.length);
-      cluster.forEach(it => { it._lanes = totalLanes; placed.push(it); });
-      cluster = []; clusterEnd = -1;
+      if (cur.length) clusters.push(cur);
+
+      const out = [];
+      clusters.forEach(cl => {
+        const lanesEnd = [];
+        cl.forEach(it => {
+          let lane = lanesEnd.findIndex(end => end <= it.sMin);
+          if (lane === -1) { lane = lanesEnd.length; lanesEnd.push(it.eMin); }
+          else lanesEnd[lane] = it.eMin;
+          it._sublane = lane;
+        });
+        const nSub = Math.max(1, lanesEnd.length);
+        const split = cl.some(it => overlapsAny(it, oppItems));
+        const baseW = split ? 50 : 100;
+        const baseR = split ? (isLeftTrack ? 50 : 0) : 0;
+        const wEach = baseW / nSub;
+        cl.forEach(it => {
+          it._wPct = wEach;
+          it._rPct = baseR + it._sublane * wEach;
+          out.push(it);
+        });
+      });
+
+      // تعیین سقف ارتفاع بصری برای بلوک‌های کوتاه تا روی بلوک بعدی همین ستون نیفتند
+      out.sort((a, b) => a.sMin - b.sMin);
+      for (let i = 0; i < out.length; i++) {
+        const a = out[i];
+        let nextStartMin = 1440;
+        for (let j = i + 1; j < out.length; j++) {
+          const b = out[j];
+          const horizOverlap = (a._rPct < b._rPct + b._wPct - 0.5) && (b._rPct < a._rPct + a._wPct - 0.5);
+          if (horizOverlap && b.sMin >= a.eMin) { nextStartMin = b.sMin; break; }
+        }
+        a._maxVisEndMin = nextStartMin;
+      }
+      return out;
     };
 
-    sorted.forEach(it => {
-      if (!cluster.length || it.sMin < clusterEnd) {
-        cluster.push(it);
-        clusterEnd = Math.max(clusterEnd, it.eMin);
-      } else {
-        flushCluster();
-        cluster.push(it);
-        clusterEnd = it.eMin;
-      }
-    });
-    flushCluster();
-    return placed;
+    return packTrack(planBlocks, actualBlocks, false).concat(packTrack(actualBlocks, planBlocks, true));
   }
 
   function renderWeeklyCalendar(doAutoScroll) {
@@ -3648,7 +3675,7 @@
 
     const allDeadlines = STATE.weekDeadlines || [];
 
-    // ۱) هدر چسبان داخل اسکرول (تراز ۱۰۰٪ با بدنه در لپ‌تاپ و گوشی) + نوار All-Day امتحانات و ددلاین‌ها!
+    // ۱) هدر چسبان داخل اسکرول + نوار All-Day امتحانات و ددلاین‌ها
     const hdEl = document.getElementById('wcalHeader');
     hdEl.style.gridTemplateColumns = gridTemplate;
     hdEl.innerHTML = `<div class="wcal-time-corner">ساعت</div>` + days.map(d => {
@@ -3704,36 +3731,37 @@
         ? `<div class="wcal-now-line" style="top:${nowTopPx}px;"><div class="wcal-now-dot"></div></div>`
         : '';
 
-      // تجمیع همه بلوک‌های این روز (فیکس، مطالعه، امتحان ساعت‌دار، اجرای واقعی، تایمر زنده) برای چیدمان ضدهم‌پوشانی واقعی!
-      const rawBlocks = [];
+      // تفکیک تمیز به ۲ ریل: ریل راست (برنامه/فیکس/امتحان) و ریل چپ (اجرای واقعی + تایمر زنده) با زمان واقعی بدون تورم مصنوعی!
+      const planBlocks = [];
       dayEvs.forEach(ev => {
-        const sMin = hhmmToMin(ev.start_time), eMin = Math.max(sMin + 24, hhmmToMin(ev.end_time));
-        rawBlocks.push({ kind: 'plan', sMin, eMin, ev });
+        const sMin = hhmmToMin(ev.start_time), eMin = Math.max(sMin + 5, hhmmToMin(ev.end_time));
+        planBlocks.push({ kind: 'plan', sMin, eMin, ev });
       });
       dayTimedExams.forEach(ex => {
         const sMin = hhmmToMin(ex.time), eMin = Math.min(1440, sMin + 120);
-        // اگر در My_Calendar دقیقاً روی همین ساعت ثبت نشده، بلوک امتحان را نشان بده
         const dup = dayEvs.some(ev => Math.abs(hhmmToMin(ev.start_time) - sMin) <= 15 && ev.title.includes(ex.title.slice(0, 6)));
-        if (!dup) rawBlocks.push({ kind: 'exam', sMin, eMin, ex });
+        if (!dup) planBlocks.push({ kind: 'exam', sMin, eMin, ex });
       });
+
+      const actualBlocks = [];
       daySess.forEach(s => {
-        const sMin = hhmmToMin(s.start_time), eMin = Math.max(sMin + 24, hhmmToMin(s.end_time));
-        rawBlocks.push({ kind: 'actual', sMin, eMin, s });
+        const sMin = hhmmToMin(s.start_time), eMin = Math.max(sMin + 5, hhmmToMin(s.end_time));
+        actualBlocks.push({ kind: 'actual', sMin, eMin, s });
       });
       if (hasLiveOnDay) {
         const stD = new Date(LOCAL_TIMER.started_at_ms);
         const sMin = stD.getHours() * 60 + stD.getMinutes();
-        const eMin = Math.max(sMin + 26, nowMin);
-        rawBlocks.push({ kind: 'live', sMin, eMin });
+        const eMin = Math.max(sMin + 5, nowMin);
+        actualBlocks.push({ kind: 'live', sMin, eMin });
       }
 
-      const packed = packOverlappingBlocks(rawBlocks);
+      const packed = layoutTwoTrackBlocks(planBlocks, actualBlocks);
       const blocksHtml = packed.map(b => {
         const top = Math.round((b.sMin / 60) * 48);
-        const hPx = Math.max(24, Math.round(((b.eMin - b.sMin) / 60) * 48));
-        const pctW = (100 / b._lanes).toFixed(2);
-        const pctR = ((b._lane * 100) / b._lanes).toFixed(2);
-        const posStyle = `right:calc(${pctR}% + 2px); width:calc(${pctW}% - 4px);`;
+        const naturalH = Math.round(((b.eMin - b.sMin) / 60) * 48);
+        const maxGapH = Math.max(15, Math.round(((b._maxVisEndMin - b.sMin) / 60) * 48) - 2);
+        const hPx = Math.max(15, Math.min(maxGapH, Math.max(22, naturalH)));
+        const posStyle = `right:calc(${b._rPct.toFixed(2)}% + 2px); width:calc(${b._wPct.toFixed(2)}% - 4px);`;
 
         if (b.kind === 'plan') {
           const ev = b.ev, isFixed = ev.layer === 'Fixed';
@@ -3742,8 +3770,8 @@
                  style="top:${top}px; height:${hPx}px; ${posStyle}"
                  title="${escapeHtml(ev.title + ' (' + ev.start_time + '-' + ev.end_time + ')')}"
                  onclick="openEditEventModal('${ev.event_id}')">
-              ${!isFixed ? `<div class="wcal-ev-chk" onclick="event.stopPropagation(); quickToggleCalEvent('${ev.event_id}', ${!ev.done})">${ev.done ? '✓' : ''}</div>` : ''}
-              <div class="wcal-ev-t" style="${!isFixed ? 'padding-left:18px;' : ''}">${isFixed ? '📌 ' : ''}${escapeHtml(ev.title)}</div>
+              ${!isFixed && hPx >= 22 ? `<div class="wcal-ev-chk" onclick="event.stopPropagation(); quickToggleCalEvent('${ev.event_id}', ${!ev.done})">${ev.done ? '✓' : ''}</div>` : ''}
+              <div class="wcal-ev-t" style="${!isFixed && hPx >= 22 ? 'padding-left:18px;' : ''}">${isFixed ? '📌 ' : ''}${escapeHtml(ev.title)}</div>
               ${hPx >= 34 ? `<div class="wcal-ev-sub ltr">${ev.start_time}-${ev.end_time}</div>` : ''}
             </div>`;
         }
@@ -3753,15 +3781,15 @@
             <div class="wcal-ev layer-exam" style="top:${top}px; height:${hPx}px; ${posStyle}"
                  onclick="openGoalModal('${ex.goal_id}')">
               <div class="wcal-ev-t">🎓 ${escapeHtml(ex.title)}</div>
-              <div class="wcal-ev-sub ltr">${escapeHtml(ex.time)} • ${escapeHtml(ex.sub)}</div>
+              ${hPx >= 34 ? `<div class="wcal-ev-sub ltr">${escapeHtml(ex.time)} • ${escapeHtml(ex.sub)}</div>` : ''}
             </div>`;
         }
         if (b.kind === 'actual') {
           const s = b.s, cBorder = s.mega_color || '#10b981';
           return `
             <div class="wcal-ev layer-actual"
-                 style="top:${top}px; height:${hPx}px; ${posStyle} border-right-color:${cBorder};"
-                 title="${escapeHtml(s.title + ' • ' + s.foc_hrs + 'h')}"
+                 style="top:${top}px; height:${hPx}px; ${posStyle} border-right-color:${cBorder}; ${hPx < 22 ? 'padding:1px 4px; font-size:9.5px;' : ''}"
+                 title="${escapeHtml(s.title + ' (' + s.start_time + '-' + s.end_time + ') • ' + s.foc_hrs + 'h')}"
                  onclick="openEditSession('${s.session_id}')">
               <div class="wcal-ev-t">${s.is_exam ? '🎓 ' : '✅ '}${escapeHtml(s.title)}</div>
               ${hPx >= 34 ? `<div class="wcal-ev-sub">${s.foc_hrs}h • تمرکز ${fmtPct(s.focus_pct || 100)}</div>` : ''}
@@ -3769,14 +3797,17 @@
         }
         // Live Pulsing Timer Block
         const isW = LOCAL_TIMER.mode === 'waste';
-        const elapStr = fmtSec((Date.now() - LOCAL_TIMER.started_at_ms) / 1000);
+        const elapSec = Math.max(0, Math.floor((Date.now() - LOCAL_TIMER.started_at_ms) / 1000));
+        const elapMin = Math.floor(elapSec / 60);
+        const elapStr = fmtSec(elapSec);
+        const liveH = Math.max(22, hPx);
         return `
           <div id="wcalLiveBlock" class="wcal-ev layer-live ${isW ? 'waste-live' : ''}"
-               style="top:${top}px; height:${hPx}px; ${posStyle}"
-               title="${escapeHtml(LOCAL_TIMER.title)}"
+               style="top:${top}px; height:${liveH}px; ${posStyle} ${liveH < 36 ? 'padding:2px 5px;' : ''}"
+               title="${escapeHtml(LOCAL_TIMER.title + ' (' + elapStr + ')')}"
                onclick="switchTab('timer')">
-            ${hPx < 36
-              ? `<div class="wcal-ev-t">${isW ? '🟠' : '⚡'} <span class="ltr">${elapStr}</span> • ${escapeHtml(LOCAL_TIMER.title)}</div>`
+            ${liveH < 36
+              ? `<div class="wcal-ev-t">${isW ? '🟠' : '⚡'} ${elapMin > 0 ? elapMin + 'د' : 'الان'} • ${escapeHtml(LOCAL_TIMER.title)}</div>`
               : `<div class="wcal-ev-t">${isW ? '🟠 پرتی' : '⚡ مطالعه'}: ${escapeHtml(LOCAL_TIMER.title)}</div><div id="wcalLiveElapsed" class="wcal-ev-sub ltr">${elapStr}</div>`}
           </div>`;
       }).join('');
