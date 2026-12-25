@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>نبض | کوچ هوشمند مطالعه و رقابت</title>
+  <title>نبض | دستیار هوشمند مطالعه و رقابت</title>
   <!-- async تا اگر telegram.org بدون فیلترشکن کند/فیلتر بود صفحه هرگز قفل نشود -->
   <script async src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -783,6 +783,100 @@
       padding: 8px 11px; border-radius: 11px; background: var(--bg-soft); border: 1px solid var(--border);
     }
 
+  
+    /* ============================================================
+       v7.1 POLISH: POURING WATER TANK + STICKY CALENDAR + TOUCH PICKERS
+       ============================================================ */
+    .tank-card { cursor: pointer; transition: border-color 0.2s ease, transform 0.15s ease; }
+    .tank-card:hover { border-color: rgba(16, 185, 129, 0.45); }
+    .tank-svg-wrap { width: 108px; height: 136px; }
+    .pour-stream-line {
+      stroke-dasharray: 8 6;
+      animation: pourFlow 0.55s linear infinite;
+    }
+    @keyframes pourFlow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+    .pour-bubble { animation: bubbleRise 1.6s ease-in infinite; }
+    .pour-bubble.b2 { animation-delay: 0.55s; }
+    .pour-bubble.b3 { animation-delay: 1.1s; }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.9; }
+      100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
+    }
+    .pour-ripple { animation: ripplePulse 1.1s ease-out infinite; transform-origin: center; }
+    @keyframes ripplePulse {
+      0% { opacity: 0.9; stroke-width: 2; }
+      100% { opacity: 0; stroke-width: 0.5; }
+    }
+
+    /* Sticky Header INSIDE Scroll Container (ZERO scrollbar misalignment on Windows!) */
+    .wcal-scroll {
+      height: 520px; overflow-y: auto; overflow-x: auto; position: relative; scroll-behavior: smooth;
+    }
+    @media (min-width: 768px) { .wcal-scroll { height: 590px; } }
+    .wcal-header-row {
+      display: grid; background: var(--card-solid); border-bottom: 1.5px solid var(--border);
+      position: sticky; top: 0; z-index: 14;
+    }
+    .wcal-allday-strip {
+      display: flex; flex-direction: column; gap: 2px; margin-top: 4px; text-align: right;
+    }
+    .wcal-ad-chip {
+      font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 6px; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-right: 2.5px solid #f59e0b;
+    }
+    .wcal-ad-chip.exam {
+      background: rgba(244, 63, 94, 0.22); color: #fda4af; border-right-color: #f43f5e;
+    }
+    .wcal-ev.layer-exam {
+      background: rgba(244, 63, 94, 0.26); border: 1.5px solid rgba(244, 63, 94, 0.65);
+      border-right: 3.5px solid #f43f5e; color: #fff; z-index: 4;
+    }
+    /* Put red "now" line behind event text so it never strikes through live timer text! */
+    .wcal-now-line { z-index: 2; }
+    .wcal-now-dot { z-index: 7; }
+
+    /* Interactive Touch Pickers (Jalali Calendar, Time Grid, 7-Day Weekday Picker) */
+    .picker-field {
+      cursor: pointer !important; caret-color: transparent;
+      background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.06), transparent);
+    }
+    .jp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .jp-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .jp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .jp-cell {
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft);
+      color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700;
+      display: grid; place-items: center; cursor: pointer; position: relative;
+    }
+    .jp-cell.empty-cell { background: transparent; border-color: transparent; cursor: default; }
+    .jp-cell.is-hol { color: #fb7185; border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.08); }
+    .jp-cell.is-today { border: 2px solid var(--cyan); }
+    .jp-cell.is-sel { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .jp-hol-dot { position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: #fb7185; }
+
+    .tp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .tp-btn {
+      padding: 8px 2px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .tp-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .wd-pick-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
+      border-radius: 11px; border: 1px solid var(--border); background: var(--bg-soft);
+      cursor: pointer; font-size: 13px; font-weight: 700;
+    }
+    .wd-pick-row.active { border-color: var(--primary); background: var(--primary-glow); color: var(--primary); }
+
+    .color-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .color-sw {
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      border: 2.5px solid transparent; transition: transform 0.14s ease;
+    }
+    .color-sw.active { border-color: #fff; transform: scale(1.16); box-shadow: 0 0 12px rgba(255,255,255,0.45); }
+
   </style>
 </head>
 <body>
@@ -816,7 +910,7 @@
     <div class="form-group"><label>یادداشت کوتاه</label><input id="stNotes" type="text" dir="rtl" lang="fa" placeholder="توضیح دلخواه..." /></div>
     <label class="check-row" style="margin-bottom:12px;">
       <input id="stAskAi" type="checkbox" />
-      <span>🤖 ارسال خلاصه برای کوچ هوشمند جهت تحلیل و بازخورد (اختیاری)</span>
+      <span>🤖 ارسال خلاصه برای نبض جهت تحلیل و بازخورد (اختیاری)</span>
     </label>
     <div style="display:flex; gap:8px;">
       <button class="btn-primary" style="flex:1;" onclick="confirmCommitTimer()">✅ تایید و ثبت در لاگ</button>
@@ -875,6 +969,10 @@
     </div>
     <div class="form-group" id="sessNewTotalGroup"><label>یا عدد کل جدید (سیستم خودش تفاضل می‌گیرد)</label><input id="sessNewTotal" type="number" step="0.1" /></div>
     <div class="form-row">
+      <div class="form-group"><label>ساعت شروع (اختیاری)</label><input id="sessStart" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب ساعت..." onclick="openTimePicker('sessStart', onSessTimePicked)" /></div>
+      <div class="form-group"><label>ساعت پایان (اختیاری)</label><input id="sessEnd" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب ساعت..." onclick="openTimePicker('sessEnd', onSessTimePicked)" /></div>
+    </div>
+    <div class="form-row">
       <div class="form-group"><label>زمان کل (ساعت)</label><input id="sessCal" type="number" step="0.1" value="2" /></div>
       <div class="form-group"><label>زمان مفید (ساعت)</label><input id="sessFoc" type="number" step="0.1" value="1.5" /></div>
     </div>
@@ -920,7 +1018,7 @@
           <option value="عادت">🔄 عادت / روتین</option>
         </select>
       </div>
-      <div class="form-group"><label>ددلاین شمسی (اختیاری)</label><input id="wiDeadline" type="text" dir="ltr" placeholder="1405/10/04" /></div>
+      <div class="form-group"><label>ددلاین شمسی (اختیاری)</label><input id="wiDeadline" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب از تقویم شمسی" onclick="openJalaliPicker('wiDeadline')" /></div>
     </div>
 
     <details id="wiAdvDetails" class="adv-box">
@@ -948,7 +1046,7 @@
         <div class="form-group"><label>سهمیه هفتگی (ساعت)</label><input id="wiWeeklyHrs" type="number" step="0.5" min="0" value="0" dir="ltr" /></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>روزهای تکرار کلاسی</label><input id="wiRecDays" type="text" dir="rtl" lang="fa" placeholder="شنبه,دوشنبه" /></div>
+        <div class="form-group"><label>روزهای تکرار کلاسی</label><input id="wiRecDays" type="text" readonly class="picker-field" dir="rtl" placeholder="🗓️ انتخاب روزهای هفته..." onclick="openWeekdayPicker('wiRecDays')" /></div>
         <div class="form-group"><label>گام افزایش</label><input id="wiRecStep" type="number" step="1" value="0" dir="ltr" /></div>
       </div>
     </details>
@@ -971,7 +1069,7 @@
           <option value="مسیر رشد">🌱 مسیر رشد / مهارت</option>
         </select>
       </div>
-      <div class="form-group"><label>ددلاین / تاریخ امتحان (شمسی)</label><input id="gDeadline" type="text" dir="ltr" placeholder="1405/11/03" /></div>
+      <div class="form-group"><label>ددلاین / تاریخ امتحان (شمسی)</label><input id="gDeadline" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب از تقویم شمسی" onclick="openJalaliPicker('gDeadline')" /></div>
     </div>
 
     <details id="gAdvDetails" class="adv-box">
@@ -988,7 +1086,7 @@
       </div>
       <div class="form-row">
         <div class="form-group"><label>تخمین ساعت کل</label><input id="gEst" type="number" step="1" value="20" dir="ltr" /></div>
-        <div class="form-group"><label>ساعت امتحان (اختیاری)</label><input id="gExamTime" type="text" dir="ltr" placeholder="09:00" /></div>
+        <div class="form-group"><label>ساعت امتحان (اختیاری)</label><input id="gExamTime" type="text" readonly class="picker-field" dir="ltr" placeholder="⏰ انتخاب ساعت" onclick="openTimePicker('gExamTime')" /></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>⏳ تاخیر مجاز (روز)</label><input id="gGraceDays" type="number" min="0" value="0" dir="ltr" /></div>
@@ -1029,6 +1127,11 @@
         </select>
       </div>
     </div>
+    <div class="form-group">
+      <label>🎨 رنگ متمایز (در تنگ آب، تقویم و نمودارها)</label>
+      <input id="mgColor" type="hidden" value="#06b6d4" />
+      <div id="mgColorSwatches" class="color-swatches"></div>
+    </div>
     <button class="btn-primary" style="width:100%;" onclick="submitMegaGoal()">✅ ذخیره هدف فوق‌کلان</button>
   </div>
 </div>
@@ -1045,7 +1148,7 @@
       <div class="form-group" style="margin-bottom:6px;"><label>مقصد انتقال موارد تیک‌خورده:</label><select id="arcTargetGoal" onchange="onArcTargetChange()"></select></div>
       <div id="arcNewGoalWrap" style="display:none;" class="form-row">
         <div class="form-group" style="margin-bottom:0;"><label>نام هدف بعدی</label><input id="arcNewGoalTitle" type="text" dir="rtl" placeholder="مثلاً ماک ۴" /></div>
-        <div class="form-group" style="margin-bottom:0;"><label>تاریخ هدف بعدی</label><input id="arcNewGoalDl" type="text" dir="ltr" placeholder="1405/10/18" /></div>
+        <div class="form-group" style="margin-bottom:0;"><label>تاریخ هدف بعدی</label><input id="arcNewGoalDl" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب تاریخ" onclick="openJalaliPicker('arcNewGoalDl')" /></div>
       </div>
     </div>
     <div style="display:flex; gap:8px;">
@@ -1080,7 +1183,7 @@
     <div class="card-head"><h3>📝 ثبت کارنامه آزمون</h3><button class="icon-btn" onclick="closeModal('mockModal')">✕</button></div>
     <div class="form-row">
       <div class="form-group"><label>عنوان آزمون</label><input id="mkName" type="text" dir="rtl" placeholder="آزمون سوم" /></div>
-      <div class="form-group"><label>تاریخ شمسی</label><input id="mkDate" type="text" dir="ltr" placeholder="1405/09/27" /></div>
+      <div class="form-group"><label>تاریخ شمسی</label><input id="mkDate" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب تاریخ" onclick="openJalaliPicker('mkDate')" /></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label>جامدات (%)</label><input id="mkJam" type="number" /></div>
@@ -1110,19 +1213,22 @@
         <option value="Fixed">📌 کار فیکس و لازم‌الاجرا (کلاس، امتحان، جلسه...)</option>
       </select>
     </div>
-    <div class="form-group"><label>تاریخ</label><input id="evDate" type="date" dir="ltr" /></div>
+    <div class="form-group"><label>📅 تاریخ شمسی (لمس برای تقویم)</label><input id="evDate" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب تاریخ از تقویم شمسی..." onclick="openJalaliPicker('evDate')" /></div>
     <div class="form-row">
-      <div class="form-group"><label>ساعت شروع</label><input id="evStart" type="time" dir="ltr" value="09:00" /></div>
-      <div class="form-group"><label>ساعت پایان</label><input id="evEnd" type="time" dir="ltr" value="10:30" /></div>
+      <div class="form-group"><label>⏰ ساعت شروع</label><input id="evStart" type="text" readonly class="picker-field" dir="ltr" value="09:00" onclick="openTimePicker('evStart')" /></div>
+      <div class="form-group"><label>⏰ ساعت پایان</label><input id="evEnd" type="text" readonly class="picker-field" dir="ltr" value="10:30" onclick="openTimePicker('evEnd')" /></div>
     </div>
     <div id="evRepeatWrap" class="form-group">
       <label>🔄 تکرار هفتگی (۱ = فقط همین روز، مثلاً ۸ = تا ۸ هفته آینده)</label>
       <input id="evRepeatWeeks" type="number" min="1" max="20" value="1" dir="ltr" />
     </div>
     <div class="form-group"><label>یادداشت (اختیاری)</label><input id="evNotes" type="text" dir="rtl" lang="fa" placeholder="مثلاً ساختمان ۲۰۷..." /></div>
-    <div id="evEditExtraBtns" style="display:none; gap:8px; margin-bottom:9px;">
-      <button id="evToggleDoneBtn" class="btn-ghost" style="flex:1;" onclick="toggleEditingEventDone()">✓ تیک انجام شد</button>
-      <button class="btn-danger" onclick="deleteEditingEvent()">🗑️ حذف رویداد</button>
+    <div id="evEditExtraBtns" style="display:none; flex-direction:column; gap:7px; margin-bottom:9px;">
+      <button id="evStartTimerBtn" class="btn-amber" style="width:100%;" onclick="startTimerFromEditingEvent()">▶️ شروع تایمر همین کار</button>
+      <div style="display:flex; gap:8px;">
+        <button id="evToggleDoneBtn" class="btn-ghost" style="flex:1;" onclick="toggleEditingEventDone()">✓ تیک انجام شد</button>
+        <button class="btn-danger" onclick="deleteEditingEvent()">🗑️ حذف</button>
+      </div>
     </div>
     <button class="btn-primary" style="width:100%;" onclick="submitInternalEvent()">💾 ذخیره در تقویم</button>
   </div>
@@ -1227,8 +1333,8 @@
       </div>
 
       <div class="form-row">
-        <div class="form-group"><label>تاریخ شروع (شمسی)</label><input id="cpStart" type="text" dir="ltr" placeholder="1405/09/28" /></div>
-        <div class="form-group"><label>تاریخ پایان (شمسی)</label><input id="cpEnd" type="text" dir="ltr" placeholder="1405/11/03" /></div>
+        <div class="form-group"><label>تاریخ شروع (شمسی)</label><input id="cpStart" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب تاریخ شروع" onclick="openJalaliPicker('cpStart')" /></div>
+        <div class="form-group"><label>تاریخ پایان (شمسی)</label><input id="cpEnd" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب تاریخ پایان" onclick="openJalaliPicker('cpEnd')" /></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>ساعت اعلام (۰ تا ۲۳)</label><select id="cpHour"></select></div>
@@ -1311,18 +1417,81 @@
   </div>
 </div>
 
+
+<!-- 8. Water Tank Details & Quick Target Editor Modal -->
+<div id="waterTankModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-head"><h3>🏺 جزئیات تنگ آب و هدف امروز</h3><button class="icon-btn" onclick="closeModal('waterTankModal')">✕</button></div>
+    <div id="wtModalSummary" style="font-size:12.5px; background:var(--bg-soft); padding:10px 12px; border-radius:12px; margin-bottom:11px; line-height:1.85;"></div>
+    <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:7px;">🎨 سهم امروز هر ابرهدف:</div>
+    <div id="wtMegaBreakdown" style="display:flex; flex-direction:column; gap:8px; margin-bottom:13px;"></div>
+    <div style="border-top:1px dashed var(--border); padding-top:11px;">
+      <label style="display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">🎯 تغییر سریع هدف ساعت امروز (فقط برای امروز):</label>
+      <div style="display:flex; gap:8px;">
+        <input id="wtQuickTarget" type="number" step="0.5" min="0.5" max="18" dir="ltr" style="flex:1; background:var(--bg-soft); border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:11px; font-family:inherit; font-size:14px;" />
+        <button class="btn-primary" onclick="saveQuickTodayTarget()">ذخیره هدف امروز</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9. Touch Jalali Calendar Date Picker Modal (With Iranian Holidays!) -->
+<div id="jalaliPickerModal" class="modal-backdrop" style="z-index:210;">
+  <div class="modal" style="max-width:370px;">
+    <div class="card-head"><h3>📅 انتخاب تاریخ شمسی</h3><button class="icon-btn" onclick="closeModal('jalaliPickerModal')">✕</button></div>
+    <div class="jp-head">
+      <button class="mini-btn" onclick="shiftJalaliPickerMonth(-1)">‹ ماه قبل</button>
+      <b id="jpMonthTitle" style="font-size:14px;">--</b>
+      <button class="mini-btn" onclick="shiftJalaliPickerMonth(1)">ماه بعد ›</button>
+    </div>
+    <div class="jp-dow-row"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span style="color:#fb7185;">ج</span></div>
+    <div id="jpGrid" class="jp-grid"></div>
+    <div id="jpOccNote" style="font-size:11px; color:#fb7185; min-height:18px; margin-top:8px; text-align:center;"></div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn-primary" style="flex:1;" onclick="pickJalaliToday()">امروز</button>
+      <button class="btn-ghost" onclick="clearJalaliPickerVal()">پاک کردن</button>
+    </div>
+  </div>
+</div>
+
+<!-- 10. Touch Time Picker Modal -->
+<div id="timePickerModal" class="modal-backdrop" style="z-index:210;">
+  <div class="modal" style="max-width:380px;">
+    <div class="card-head"><h3>⏰ انتخاب ساعت</h3><button class="icon-btn" onclick="closeModal('timePickerModal')">✕</button></div>
+    <div style="text-align:center; font-size:28px; font-weight:800; color:var(--primary); margin-bottom:10px;" class="ltr" id="tpPreview">09:00</div>
+    <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:5px;">ساعت:</div>
+    <div id="tpHoursGrid" class="tp-grid" style="margin-bottom:11px;"></div>
+    <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:5px;">دقیقه:</div>
+    <div id="tpMinsGrid" class="tp-grid" style="margin-bottom:13px;"></div>
+    <button class="btn-primary" style="width:100%;" onclick="confirmTimePicker()">✅ تایید ساعت</button>
+  </div>
+</div>
+
+<!-- 11. 7-Day Weekday Multi-Select Picker Modal -->
+<div id="weekdayPickerModal" class="modal-backdrop" style="z-index:210;">
+  <div class="modal" style="max-width:360px;">
+    <div class="card-head"><h3>🗓️ انتخاب روزهای تکرار در هفته</h3><button class="icon-btn" onclick="closeModal('weekdayPickerModal')">✕</button></div>
+    <p style="font-size:11.5px; color:var(--muted); margin-bottom:9px;">هر چند روز از هفته را که می‌خواهی لمس کن:</p>
+    <div id="wdPickerList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" style="flex:1;" onclick="confirmWeekdayPicker()">✅ تایید روزها</button>
+      <button class="btn-ghost" onclick="clearWeekdayPicker()">هیچ‌کدام</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== APP SHELL ==================== -->
 <div class="app-shell">
   <aside class="sidebar">
     <div>
       <div class="brand">
         <div class="brand-icon">⚡</div>
-        <div><h1>نبض</h1><span>کوچ هوشمند مطالعه و رقابت • v7.0</span></div>
+        <div><h1>نبض</h1><span>دستیار هوشمند مطالعه و رقابت • v7.1</span></div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
         <button class="nav-btn" data-tab="timer" onclick="switchTab('timer')">⏱️ تایمر ۳-زمانه</button>
-        <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">💬 چت مستقیم کوچ <span id="sidePropBadge" class="badge" style="display:none;">0</span></button>
+        <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">💬 گفتگو با نبض <span id="sidePropBadge" class="badge" style="display:none;">0</span></button>
         <button class="nav-btn" data-tab="competitions" onclick="switchTab('competitions')">🏆 مسابقات <span id="sideCompBadge" class="badge" style="display:none;">0</span></button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'roadmap')">🌳 درخت اهداف</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'insights')">📈 شبیه‌ساز و پارت‌ها</button>
@@ -1382,41 +1551,55 @@
 
       <!-- 3. Two Symmetric Hero Cards: Layered Water Tank + Current Location Dual Stats -->
       <div class="hero-pair">
-        <!-- Card A: Layered Water Tank (تنگ آب تحقق برنامه امروز) -->
-        <div class="card tank-card">
+        <!-- Card A: Sleek Crystal Water Tank + Live Pouring Stream (Tap for Details & Quick Target!) -->
+        <div class="card tank-card" onclick="openWaterTankModal()">
           <div id="miniTankBadge" class="mini-tank-badge">🏺 ۱۰۰٪ کامل ✓</div>
           <div class="tank-svg-wrap">
-            <svg class="tank-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+            <svg class="tank-svg" viewBox="0 0 130 165" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <!-- تنگ شیشه‌ای گرد با گردن ظریف -->
+                <!-- تنگ بلورین شکیل با گردن باریک و پایه متقارن -->
                 <clipPath id="jugClip">
-                  <path d="M44,12 L76,12 L73,34 C98,46 108,74 104,104 C101,128 84,142 60,142 C36,142 19,128 16,104 C12,74 22,46 47,34 Z" />
+                  <path d="M47,26 Q47,36 44,44 C22,58 14,85 18,116 C22,140 39,153 65,153 C91,153 108,140 112,116 C116,85 108,58 86,44 C83,36 83,26 83,26 Z" />
                 </clipPath>
-                <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
-                  <stop offset="28%" stop-color="#ffffff" stop-opacity="0.04"/>
-                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0.4">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+                  <stop offset="25%" stop-color="#ffffff" stop-opacity="0.06"/>
+                  <stop offset="75%" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16"/>
+                </linearGradient>
+                <linearGradient id="pourGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.95"/>
                 </linearGradient>
               </defs>
-              <!-- زمینه شیشه‌ای داخل تنگ -->
-              <path d="M44,12 L76,12 L73,34 C98,46 108,74 104,104 C101,128 84,142 60,142 C36,142 19,128 16,104 C12,74 22,46 47,34 Z"
-                    fill="rgba(148,163,184,0.08)" />
-              <!-- لایه‌های رنگی آب به تفکیک ابرهدف (توسط JS رندر می‌شود) -->
+              <!-- سایه ظریف زیر پایه تنگ -->
+              <ellipse cx="65" cy="158" rx="34" ry="4.5" fill="rgba(16,185,129,0.2)" />
+              <!-- بدنه شیشه‌ای پس‌زمینه -->
+              <path d="M47,26 Q47,36 44,44 C22,58 14,85 18,116 C22,140 39,153 65,153 C91,153 108,140 112,116 C116,85 108,58 86,44 C83,36 83,26 83,26 Z"
+                    fill="rgba(148,163,184,0.09)" />
+              <!-- لایه‌های رنگی آب به تفکیک ابرهدف + حباب‌های زنده -->
               <g id="tankLiquidLayers" clip-path="url(#jugClip)"></g>
-              <!-- بازتاب نور روی بدنه شیشه‌ای تنگ -->
-              <path d="M44,12 L76,12 L73,34 C98,46 108,74 104,104 C101,128 84,142 60,142 C36,142 19,128 16,104 C12,74 22,46 47,34 Z"
+              <!-- جریان روان ریختن آب از بالا وقتی تایمر روشن است -->
+              <g id="tankPourStream" style="display:none;"></g>
+              <!-- درخشش شیشه و انعکاس نور -->
+              <path d="M47,26 Q47,36 44,44 C22,58 14,85 18,116 C22,140 39,153 65,153 C91,153 108,140 112,116 C116,85 108,58 86,44 C83,36 83,26 83,26 Z"
                     fill="url(#glassShine)" pointer-events="none" />
-              <path d="M30,70 C24,90 27,114 38,128" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3" stroke-linecap="round" />
-              <!-- حاشیه شیشه‌ای تنگ و دهانه -->
-              <path id="tankOutline" d="M44,12 L76,12 L73,34 C98,46 108,74 104,104 C101,128 84,142 60,142 C36,142 19,128 16,104 C12,74 22,46 47,34 Z"
-                    fill="none" stroke="rgba(16,185,129,0.58)" stroke-width="2.6" />
-              <ellipse cx="60" cy="12" rx="16.5" ry="4" fill="none" stroke="rgba(16,185,129,0.72)" stroke-width="2.2" />
+              <path d="M32,76 C25,98 28,122 41,137" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M97,74 C103,92 102,112 94,126" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round" />
+              <!-- حاشیه بلوری تنگ و لبه دهانه -->
+              <path id="tankOutline" d="M43,22 Q47,26 47,30 Q47,38 44,44 C22,58 14,85 18,116 C22,140 39,153 65,153 C91,153 108,140 112,116 C116,85 108,58 86,44 C83,38 83,30 83,30 Q83,26 87,22"
+                    fill="none" stroke="rgba(16,185,129,0.68)" stroke-width="2.6" stroke-linecap="round" />
+              <ellipse cx="65" cy="22" rx="22" ry="4.5" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.82)" stroke-width="2.2" />
             </svg>
           </div>
           <div class="tank-info">
-            <div style="font-size:11.5px; font-weight:700; color:var(--muted);">🏺 تحقق برنامه امروز</div>
-            <div id="tankPctBig" class="tank-pct">0٪</div>
+            <div style="font-size:11.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; justify-content:space-between;">
+              <span>🏺 تحقق برنامه امروز</span>
+              <span style="font-size:10px; color:var(--cyan);">جزئیات ◂</span>
+            </div>
+            <div id="tankPctBig" class="tank-pct ltr">0%</div>
             <div id="tankSubTxt" class="tank-sub">0 از 5.5 ساعت مفید</div>
+            <div id="tankCapHint" style="font-size:10px; color:var(--muted); margin-top:2px;"></div>
             <div id="tankMegaDots" class="tank-mega-dots"></div>
           </div>
         </div>
@@ -1473,8 +1656,8 @@
         </div>
 
         <div class="wcal-outer">
-          <div id="wcalHeader" class="wcal-header-row"></div>
           <div id="wcalScroll" class="wcal-scroll">
+            <div id="wcalHeader" class="wcal-header-row"></div>
             <div id="wcalBody" class="wcal-body-grid"></div>
           </div>
         </div>
@@ -1590,7 +1773,7 @@
       <div class="chat-shell">
         <div class="chat-header">
           <div>
-            <b style="font-size:13.5px;">⚡ چت مستقیم با نبض</b>
+            <b style="font-size:13.5px;">⚡ گفتگو با نبض</b>
             <div style="font-size:10.5px; color:var(--muted);">تمام پیام‌ها رمزنگاری‌شده ذخیره و با تلگرام همگام می‌شوند</div>
           </div>
           <button class="mini-btn" onclick="loadChatHistory(true)">🔄 تاریخچه</button>
@@ -1738,7 +1921,7 @@
           <div id="allLocationsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:9px;"></div>
         </div>
         <div class="card" style="margin-top:14px;">
-          <div class="card-head"><h3>🌅 روتین صبحگاهی تطبیقی</h3></div>
+          <div class="card-head"><h3>🌅 روتین صبحگاهی و ظرفیت تطبیقی روزهای هفته</h3></div>
           <div id="routinesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px;"></div>
         </div>
         <div class="card" style="margin-top:14px;">
@@ -1867,7 +2050,7 @@
 <nav class="bottom-dock">
   <button class="dock-btn active" data-tab="today" onclick="switchTab('today')"><span class="ico">📅</span>امروز</button>
   <button class="dock-btn" data-tab="timer" onclick="switchTab('timer')"><span class="ico">⏱️</span>تایمر</button>
-  <button class="dock-btn" data-tab="chat" onclick="switchTab('chat')"><span class="ico">💬</span>چت کوچ</button>
+  <button class="dock-btn" data-tab="chat" onclick="switchTab('chat')"><span class="ico">💬</span>گفتگو</button>
   <button class="dock-btn" data-tab="competitions" onclick="switchTab('competitions')"><span class="ico">🏆</span>مسابقه</button>
   <button class="dock-btn" data-tab="more" onclick="switchTab('more')"><span class="ico">☰</span>بیشتر</button>
 </nav>
@@ -1973,7 +2156,7 @@
         </div>
         <div class="sess-row2">
           <span>📈 پیشرفت: <b>${escapeHtml(progTxt)}</b></span>
-          <span>🎯 تمرکز: <b>${focusPct}٪</b>${wasteTxt}</span>
+          <span>🎯 تمرکز: <b>${fmtPct(focusPct)}</b>${wasteTxt}</span>
           <span>📍 مکان: <b>${escapeHtml(s.mode || 'خانه')}</b></span>
           ${s.jalali ? `<span>📅 <b class="ltr">${escapeHtml(s.jalali)}</b></span>` : ''}
         </div>
@@ -2038,7 +2221,7 @@
 
   function switchTab(tab, sub) {
     haptic(); ACTIVE_TAB = tab;
-    const titles = { today: 'نمای امروز', timer: 'استودیوی تایمر ۳-زمانه', chat: 'چت مستقیم با کوچ', competitions: 'مسابقات مطالعه', more: 'نقشه، آرشیو و تنظیمات' };
+    const titles = { today: 'نمای امروز', timer: 'استودیوی تایمر ۳-زمانه', chat: 'گفتگو با نبض', competitions: 'مسابقات مطالعه', more: 'نقشه، آرشیو و تنظیمات' };
     document.getElementById('pageTitle').textContent = titles[tab] || '';
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
@@ -2193,7 +2376,7 @@
       document.getElementById('clkStudy').textContent = fmtSec(focMs / 1000);
       document.getElementById('clkWaste').textContent = fmtSec(totWasteMs / 1000);
       document.getElementById('orbDigits').textContent = isWaste ? fmtSec(totWasteMs / 1000) : fmtSec(focMs / 1000);
-      document.getElementById('orbEffBadge').textContent = `تمرکز لحظه‌ای: ${eff}٪`;
+      document.getElementById('orbEffBadge').innerHTML = `تمرکز لحظه‌ای: ${fmtPct(eff)}`;
 
       // حلقه SVG (دور کامل هر ۶۰ دقیقه + درصد پیشرفت نرم)
       const cycleFrac = (((isWaste ? totWasteMs : focMs) / 1000) % 3600) / 3600;
@@ -2370,7 +2553,7 @@
   function renderChatMessages() {
     const box = document.getElementById('chatMessagesBox');
     if (!CHAT_MSGS || !CHAT_MSGS.length) {
-      box.innerHTML = '<div class="empty">👋 سلام! همینجا مستقیم با کوچ هوشمندت چت کن تا برنامه‌ات را بچیند، هدف بسازد یا پارت ثبت کند.</div>';
+      box.innerHTML = '<div class="empty">👋 سلام! همینجا مستقیم با نبض گفتگو کن تا برنامه‌ات را بچیند، هدف بسازد یا پارت ثبت کند.</div>';
       return;
     }
     box.innerHTML = CHAT_MSGS.map(m => {
@@ -2603,7 +2786,7 @@
 
     // ۲) نوار بار پورتفولیو
     const st = STATE.stats || {}, loadPct = st.portfolioLoadPct || 0;
-    document.getElementById('loadTxt').textContent = `${st.portfolioReqDaily || 0} ساعت/روز (${loadPct}٪ ظرفیت)`;
+    const optNote = (st.portfolioOptionalDaily > 0) ? ` (+${st.portfolioOptionalDaily}h عادت/اختیاری)` : ''; document.getElementById('loadTxt').innerHTML = `${st.portfolioReqDaily || 0} ساعت/روز الزامی (${fmtPct(loadPct)} ظرفیت)${optNote}`;
     const fill = document.getElementById('loadFill');
     fill.style.width = Math.min(100, loadPct) + '%';
     fill.className = 'load-fill' + (loadPct > 100 ? ' over' : (loadPct >= 80 ? ' warn' : ''));
@@ -2642,33 +2825,39 @@
     const curSt = lsMap[cur] || { focus_pct: null, realization_pct: null, sessions_count: 0, days_count: 0 };
     const st = STATE.stats || {};
     document.getElementById('curLocName').textContent = cur;
-    document.getElementById('curLocFocus').textContent = curSt.focus_pct !== null ? (curSt.focus_pct + '٪') : '--';
+    document.getElementById('curLocFocus').innerHTML = curSt.focus_pct !== null ? fmtPct(curSt.focus_pct) : '--';
     document.getElementById('curLocSessCnt').textContent = `${curSt.sessions_count || 0} پارت ثبت‌شده`;
-    document.getElementById('curLocReal').textContent = curSt.realization_pct !== null ? (curSt.realization_pct + '٪') : '--';
+    document.getElementById('curLocReal').innerHTML = curSt.realization_pct !== null ? fmtPct(curSt.realization_pct) : '--';
     document.getElementById('curLocDaysCnt').textContent = curSt.days_count > 0 ? `میانگین ${curSt.days_count} روز گذشته` : 'منتظر سابقه روزهای گذشته';
-    document.getElementById('allAvgFocusTxt').textContent = st.avgEfficiency !== null ? (st.avgEfficiency + '٪') : '--';
+    document.getElementById('allAvgFocusTxt').innerHTML = st.avgEfficiency !== null ? fmtPct(st.avgEfficiency) : '--';
     document.getElementById('allSamplesTxt').textContent = `${st.sampleCount || 0} پارت کل`;
   }
 
   // ============================================================
   // 🏺 تنگ آب لایه‌ای تحقق برنامه امروز (تفکیک رنگی ابرهدف + تنگ دوم بالای ۱۰۰٪ + رشد زنده با تایمر!)
   // ============================================================
+  function fmtPct(val) {
+    return `<span class="ltr">${val}%</span>`;
+  }
+
   function renderWaterTank() {
     if (!STATE) return;
     const st = STATE.stats || {};
-    const planned = Math.max(0.5, Number(st.todayPlannedHrs) || Number(st.dailyCapacityHrs) || 5.5);
+    const planned = Math.max(0.5, Number(st.todayPlannedHrs) || Number(st.adaptiveCapacityHrs) || Number(st.dailyCapacityHrs) || 5.5);
     const layers = (STATE.todayByMega || []).map(x => ({ ...x }));
 
-    // افزودن زمان زنده تایمر فعلی به تنگ آب!
+    const isActivelyStudying = Boolean(LOCAL_TIMER && LOCAL_TIMER.active && LOCAL_TIMER.mode === 'study');
     let liveAddHrs = 0;
+    let liveColor = '#10b981';
     if (LOCAL_TIMER && LOCAL_TIMER.active) {
       const nowMs = Date.now();
       const curW = (LOCAL_TIMER.mode === 'waste' && LOCAL_TIMER.waste_started_ms) ? Math.max(0, nowMs - LOCAL_TIMER.waste_started_ms) : 0;
       const totW = (LOCAL_TIMER.total_waste_ms || 0) + curW;
       const focMs = Math.max(0, (nowMs - LOCAL_TIMER.started_at_ms) - totW);
       liveAddHrs = +(focMs / 3600000).toFixed(2);
-      if (liveAddHrs > 0.01) {
-        const gObj = (STATE.goals || []).find(g => g.id === LOCAL_TIMER.goal_id);
+      const gObj = (STATE.goals || []).find(g => g.id === LOCAL_TIMER.goal_id);
+      liveColor = gObj ? (gObj.mega_color || '#10b981') : '#10b981';
+      if (liveAddHrs > 0.005) {
         const mId = gObj ? gObj.mega_id : 'FREE';
         const existing = layers.find(l => l.mega_id === mId);
         if (existing) existing.hours = +(existing.hours + liveAddHrs).toFixed(2);
@@ -2676,7 +2865,7 @@
           mega_id: mId,
           title: gObj ? gObj.mega_title : 'تایمر زنده',
           icon: gObj ? gObj.mega_icon : '⚡',
-          color: gObj ? gObj.mega_color : '#10b981',
+          color: liveColor,
           hours: liveAddHrs
         });
       }
@@ -2685,14 +2874,24 @@
     const totalActual = +((Number(st.todayActualHrs) || 0) + liveAddHrs).toFixed(2);
     const totalPct = Math.round((totalActual / planned) * 100);
     const fullJugs = Math.floor(totalPct / 100);
-    const displayFillPct = fullJugs > 0 ? Math.min(100, totalPct - fullJugs * 100) : Math.min(100, totalPct);
+    const rawDisplayPct = fullJugs > 0 ? Math.min(100, totalPct - fullJugs * 100) : Math.min(100, totalPct);
+    // حداقل ارتفاع دیداری ۱۰٪ از همان دقیقه اول تا تنگ در ۴٪ و ۷٪ هم زنده و خوانا دیده شود!
+    const visualFillPct = totalActual > 0 ? Math.max(10, rawDisplayPct) : 0;
 
     const pctEl = document.getElementById('tankPctBig');
-    pctEl.textContent = totalPct + '٪';
+    pctEl.textContent = totalPct + '%';
     pctEl.classList.toggle('over', fullJugs > 0);
-    document.getElementById('tankSubTxt').textContent = `${totalActual} از ${planned} ساعت مفید` + (liveAddHrs > 0.01 ? ' (⚡ زنده)' : '');
+    document.getElementById('tankSubTxt').textContent = `${totalActual} از ${planned} ساعت مفید` + (isActivelyStudying ? ' (💧 در حال پر شدن)' : '');
 
-    // نشان کوچک تنگ کامل‌شده در گوشه کارت وقتی از ۱۰۰٪ عبور کرد!
+    const capHint = document.getElementById('tankCapHint');
+    if (capHint) {
+      if (st.todayLearnedCap && Math.abs(st.dailyCapacityHrs - st.adaptiveCapacityHrs) >= 0.25) {
+        capHint.textContent = `ظرفیت تطبیقی امروز: ${st.adaptiveCapacityHrs}h (آرمانی: ${st.dailyCapacityHrs}h)`;
+      } else {
+        capHint.textContent = '';
+      }
+    }
+
     const miniBadge = document.getElementById('miniTankBadge');
     const outline = document.getElementById('tankOutline');
     if (fullJugs > 0) {
@@ -2701,42 +2900,99 @@
       outline.setAttribute('stroke', '#fbbf24');
     } else {
       miniBadge.classList.remove('show');
-      outline.setAttribute('stroke', 'rgba(16,185,129,0.58)');
+      outline.setAttribute('stroke', 'rgba(16,185,129,0.68)');
     }
 
-    // رندر لایه‌های رنگی آب داخل بدنه تنگ (مختصات عمودی: کف = 142، سقف گردن = 34 -> ارتفاع = 108px)
+    // مختصات عمودی تنگ جدید: کف = 153، سقف شانه = 44 -> ارتفاع مایع = 109px
     const liquidGroup = document.getElementById('tankLiquidLayers');
-    const fillH = Math.round((displayFillPct / 100) * 108);
+    const fillH = Math.round((visualFillPct / 100) * 109);
+    const topY = 153 - fillH;
     let svgInner = '';
     if (fillH > 0) {
-      const topY = 142 - fillH;
       if (fullJugs > 0) {
-        // تنگ دوم (بالای ۱۰۰٪) با گرادینت طلایی-بنفش رکوردشکنی
-        svgInner += `<rect x="0" y="${topY}" width="120" height="${fillH + 4}" fill="#f59e0b" opacity="0.82" />`;
-        svgInner += `<path class="tank-wave-anim" d="M-10,${topY} Q25,${topY - 5} 60,${topY} T130,${topY} L130,${topY + 10} L-10,${topY + 10} Z" fill="#fbbf24" opacity="0.88" />`;
+        svgInner += `<rect x="0" y="${topY}" width="130" height="${fillH + 6}" fill="#f59e0b" opacity="0.86" />`;
+        svgInner += `<path class="tank-wave-anim" d="M-10,${topY} Q28,${topY - 5} 65,${topY} T140,${topY} L140,${topY + 12} L-10,${topY + 12} Z" fill="#fbbf24" opacity="0.92" />`;
       } else {
         const sumL = layers.reduce((s, l) => s + (l.hours || 0), 0) || 1;
-        let curBottom = 142;
+        let curBottom = 153;
         let topColor = '#10b981';
         layers.forEach((l, idx) => {
-          const segH = Math.max(2, (l.hours / sumL) * fillH);
+          const segH = Math.max(4, (l.hours / sumL) * fillH);
           const yStart = curBottom - segH;
           const col = l.color || '#10b981';
-          svgInner += `<rect x="0" y="${yStart.toFixed(1)}" width="120" height="${(segH + 1).toFixed(1)}" fill="${col}" opacity="0.84" />`;
+          svgInner += `<rect x="0" y="${yStart.toFixed(1)}" width="130" height="${(segH + 1).toFixed(1)}" fill="${col}" opacity="0.88" />`;
+          if (idx > 0) svgInner += `<line x1="12" y1="${curBottom.toFixed(1)}" x2="118" y2="${curBottom.toFixed(1)}" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" />`;
           curBottom = yStart;
           if (idx === layers.length - 1) topColor = col;
         });
-        // موج آرام روی سطح بالایی آب
-        svgInner += `<path class="tank-wave-anim" d="M-10,${topY} Q25,${topY - 5} 60,${topY} T130,${topY} L130,${topY + 9} L-10,${topY + 9} Z" fill="${topColor}" opacity="0.92" />`;
+        svgInner += `<path class="tank-wave-anim" d="M-10,${topY} Q28,${topY - 5} 65,${topY} T140,${topY} L140,${topY + 11} L-10,${topY + 11} Z" fill="${topColor}" opacity="0.94" />`;
+      }
+      // حباب‌های ظریف وقتی آب در حال ریختن است
+      if (isActivelyStudying) {
+        const by = Math.min(148, topY + 14);
+        svgInner += `<circle class="pour-bubble" cx="61" cy="${by}" r="2.3" fill="rgba(255,255,255,0.75)" />`;
+        svgInner += `<circle class="pour-bubble b2" cx="69" cy="${by + 4}" r="1.8" fill="rgba(255,255,255,0.7)" />`;
+        svgInner += `<circle class="pour-bubble b3" cx="65" cy="${by + 2}" r="2.6" fill="rgba(255,255,255,0.65)" />`;
       }
     }
     liquidGroup.innerHTML = svgInner;
 
-    // برچسب‌های تمیز و خلوت فقط برای ابرهدف‌هایی که امروز مطالعه شده‌اند
+    // انیمیشن باریکه ریختن آب از بالای دهانه داخل تنگ هنگام مطالعه فعال!
+    const pourEl = document.getElementById('tankPourStream');
+    if (pourEl) {
+      if (isActivelyStudying) {
+        const impactY = Math.max(46, Math.min(150, topY + 2));
+        pourEl.style.display = 'block';
+        pourEl.innerHTML = `
+          <line x1="65" y1="2" x2="65" y2="${impactY}" stroke="${liveColor}" stroke-width="4.2" stroke-linecap="round" opacity="0.32" />
+          <line class="pour-stream-line" x1="65" y1="2" x2="65" y2="${impactY}" stroke="url(#pourGrad)" stroke-width="2.4" stroke-linecap="round" />
+          <ellipse class="pour-ripple" cx="65" cy="${impactY}" rx="12" ry="3.2" fill="none" stroke="rgba(255,255,255,0.8)" />
+        `;
+      } else {
+        pourEl.style.display = 'none';
+        pourEl.innerHTML = '';
+      }
+    }
+
     const dotsBox = document.getElementById('tankMegaDots');
     dotsBox.innerHTML = layers.length
-      ? layers.map(l => `<span class="tank-dot-pill"><i class="tank-dot-c" style="background:${l.color || '#10b981'};"></i>${escapeHtml(l.title)} <b>${l.hours}h</b></span>`).join('')
+      ? layers.map(l => `<span class="tank-dot-pill"><i class="tank-dot-c" style="background:${l.color || '#10b981'};"></i>${escapeHtml(l.title)} <b class="ltr">${l.hours}h</b></span>`).join('')
       : '<span style="font-size:11px; color:var(--muted);">اولین پارتت رو بزن تا تنگ پر بشه 💧</span>';
+  }
+
+  function openWaterTankModal() {
+    if (!STATE) return;
+    const st = STATE.stats || {};
+    const planned = Number(st.todayPlannedHrs) || Number(st.adaptiveCapacityHrs) || Number(st.dailyCapacityHrs) || 5.5;
+    document.getElementById('wtQuickTarget').value = planned;
+    const adpLine = st.todayLearnedCap
+      ? `<br>🧠 <b>ظرفیت تطبیقی امروز:</b> ${st.adaptiveCapacityHrs} ساعت (میانگین واقعی این روز هفته: ${st.todayLearnedCap}h | سقف آرمانی: ${st.dailyCapacityHrs}h)`
+      : `<br>🎯 <b>سقف روزانه آرمانی:</b> ${st.dailyCapacityHrs} ساعت`;
+    document.getElementById('wtModalSummary').innerHTML =
+      `📊 <b>امروز تا الان:</b> ${st.todayActualHrs || 0} از ${planned} ساعت مفید (${fmtPct(st.todayRealizationPct || 0)})${adpLine}`;
+
+    const layers = STATE.todayByMega || [];
+    const maxH = Math.max(0.5, ...layers.map(l => l.hours || 0));
+    document.getElementById('wtMegaBreakdown').innerHTML = layers.length
+      ? layers.map(l => `
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span>${escapeHtml(l.icon)} <b>${escapeHtml(l.title)}</b></span>
+            <b class="ltr">${l.hours}h (${l.pct_of_plan || 0}%)</b>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${Math.round((l.hours / maxH) * 100)}%; background:${l.color || '#10b981'};"></div></div>
+        </div>`).join('')
+      : '<div class="empty" style="padding:10px;">هنوز پارتی برای امروز ثبت نشده است.</div>';
+    openModal('waterTankModal');
+  }
+
+  async function saveQuickTodayTarget() {
+    const hrs = Number(document.getElementById('wtQuickTarget').value);
+    if (!hrs || hrs < 0.5 || hrs > 18) return toast('مقدار معتبر بین ۰.۵ تا ۱۸ وارد کن');
+    closeModal('waterTankModal');
+    showLoader('در حال ذخیره هدف امروز...');
+    try { const r = await apiPost('set_today_planned_hours', { planned_hours: hrs }); toast(r.message); await loadData(true); }
+    catch (e) { toast(e.message); } finally { hideLoader(); }
   }
 
   let LIVE_PEERS = [];
@@ -2779,9 +3035,10 @@
     openModal('livePeersModal');
   }
 
-  // پولینگ سبک پس‌زمینه هر ۲۵ ثانیه برای نمایش لحظه‌ای هم‌مسابقه‌ای‌های در حال مطالعه!
+  // پولینگ فوق‌سبک هر ۶۰ ثانیه و فقط وقتی کاربر در تب تایمر یا مسابقات است (کاهش ۹۰٪ مصرف سهمیه سرور!)
   setInterval(async () => {
     if (!STATE || document.hidden) return;
+    if (ACTIVE_TAB !== 'timer' && ACTIVE_TAB !== 'competitions') return;
     try {
       const pres = await apiGetView('presence');
       if (pres && Array.isArray(pres.peers)) {
@@ -2789,7 +3046,7 @@
         renderLivePeersDock();
       }
     } catch (e) {}
-  }, 25000);
+  }, 60000);
 
   function domainBadgeFa(dom) {
     return { academic: '📚 تحصیلی', free_study: '📖 مطالعه آزاد', specific: '🎯 مطالعه موردی', sport: '🏃 ورزش' }[dom] || '📚 تحصیلی';
@@ -3346,16 +3603,52 @@
     return Math.min(1440, Math.max(0, Number(m[1]) * 60 + Number(m[2])));
   }
 
+  // چیدمان هوشمند ستونی برای بلوک‌های هم‌پوشان (فقط بلوک‌هایی که واقعاً در یک ساعت هم‌پوشانی دارند عرض تقسیم می‌کنند!)
+  function packOverlappingBlocks(items) {
+    const sorted = items.slice().sort((a, b) => (a.sMin - b.sMin) || (b.eMin - a.eMin));
+    const placed = [];
+    let cluster = [], clusterEnd = -1;
+
+    const flushCluster = () => {
+      if (!cluster.length) return;
+      const lanesEnd = [];
+      cluster.forEach(it => {
+        let lane = lanesEnd.findIndex(end => end <= it.sMin);
+        if (lane === -1) { lane = lanesEnd.length; lanesEnd.push(it.eMin); }
+        else lanesEnd[lane] = it.eMin;
+        it._lane = lane;
+      });
+      const totalLanes = Math.max(1, lanesEnd.length);
+      cluster.forEach(it => { it._lanes = totalLanes; placed.push(it); });
+      cluster = []; clusterEnd = -1;
+    };
+
+    sorted.forEach(it => {
+      if (!cluster.length || it.sMin < clusterEnd) {
+        cluster.push(it);
+        clusterEnd = Math.max(clusterEnd, it.eMin);
+      } else {
+        flushCluster();
+        cluster.push(it);
+        clusterEnd = it.eMin;
+      }
+    });
+    flushCluster();
+    return placed;
+  }
+
   function renderWeeklyCalendar(doAutoScroll) {
     if (!STATE || !STATE.weekDates || !STATE.weekDates.length) return;
 
     document.querySelectorAll('[data-cview]').forEach(b => b.classList.toggle('active', Number(b.dataset.cview) === CAL_VIEW_DAYS));
     const days = STATE.weekDates.slice(CAL_START_IDX, CAL_START_IDX + CAL_VIEW_DAYS);
     const colCount = days.length;
-    const minColW = (CAL_VIEW_DAYS === 7 && window.innerWidth < 768) ? '105px' : '1fr';
+    const minColW = (CAL_VIEW_DAYS === 7 && window.innerWidth < 768) ? '108px' : '1fr';
     const gridTemplate = `44px repeat(${colCount}, minmax(${minColW === '1fr' ? '0' : minColW}, 1fr))`;
 
-    // ۱) هدر روزها با نمایش تعطیلات و مناسبت‌های تقویم رسمی ایران
+    const allDeadlines = STATE.weekDeadlines || [];
+
+    // ۱) هدر چسبان داخل اسکرول (تراز ۱۰۰٪ با بدنه در لپ‌تاپ و گوشی) + نوار All-Day امتحانات و ددلاین‌ها!
     const hdEl = document.getElementById('wcalHeader');
     hdEl.style.gridTemplateColumns = gridTemplate;
     hdEl.innerHTML = `<div class="wcal-time-corner">ساعت</div>` + days.map(d => {
@@ -3363,11 +3656,18 @@
       const occHtml = d.occasion
         ? `<div class="wcal-occ ${d.is_holiday ? 'hol' : ''}" title="${escapeHtml(d.occasion)}">${d.is_holiday ? '🔴 ' : ''}${escapeHtml(d.occasion)}</div>`
         : (d.is_friday ? `<div class="wcal-occ hol">تعطیل هفتگی</div>` : '');
+      const dayDls = allDeadlines.filter(x => x.date === d.date);
+      const adHtml = dayDls.length ? `<div class="wcal-allday-strip">${dayDls.map(dl => `
+        <div class="wcal-ad-chip ${dl.kind === 'exam' ? 'exam' : ''}" title="${escapeHtml(dl.title + (dl.sub ? ' — ' + dl.sub : ''))}"
+             onclick="${dl.item_id ? `openEditWorkItem('${dl.item_id}')` : `openGoalModal('${dl.goal_id}')`}">
+          ${dl.kind === 'exam' ? '🎓' : '🚩'} ${escapeHtml(dl.title)}
+        </div>`).join('')}</div>` : '';
       return `
         <div class="wcal-day-hd ${d.is_today ? 'is-today' : ''} ${d.is_yesterday ? 'is-yesterday' : ''} ${d.is_holiday ? 'is-holiday' : ''}">
           <div class="wcal-wd">${escapeHtml(d.weekday)}${badge}</div>
           <div class="wcal-jd ltr">${escapeHtml(d.jalali_short)}</div>
           ${occHtml}
+          ${adHtml}
         </div>`;
     }).join('');
 
@@ -3391,83 +3691,101 @@
     const dayColsHtml = days.map(d => {
       const dayEvs = allEvs.filter(e => e.date === d.date);
       const daySess = allCalSess.filter(s => s.date === d.date);
+      const dayTimedExams = allDeadlines.filter(x => x.date === d.date && x.kind === 'exam' && x.time);
       const hasLiveOnDay = d.is_today && LOCAL_TIMER && LOCAL_TIMER.active;
-      const hasActualColumn = daySess.length > 0 || hasLiveOnDay;
 
-      // اسلات‌های ساعتی قابل کلیک برای افزودن مستقیم کار در همان ساعت!
       let slotsHtml = '';
       for (let hr = 0; hr < 24; hr++) {
         const hh = String(hr).padStart(2, '0');
-        slotsHtml += `<div class="wcal-slot-click" style="top:${hr * 48}px;" onclick="openEventModalAt('${d.date}','${hh}:00')"></div>`;
+        slotsHtml += `<div class="wcal-slot-click" style="top:${hr * 48}px;" onclick="openEventModalAt('${d.jalali}','${hh}:00')"></div>`;
       }
 
-      // خط قرمز «الان» روی ستون امروز
       const nowLineHtml = d.is_today
         ? `<div class="wcal-now-line" style="top:${nowTopPx}px;"><div class="wcal-now-dot"></div></div>`
         : '';
 
-      // بلوک‌های برنامه‌ریزی‌شده (Fixed و Study)
-      const plannedHtml = dayEvs.map(ev => {
-        const sMin = hhmmToMin(ev.start_time), eMin = Math.max(sMin + 20, hhmmToMin(ev.end_time));
-        const top = Math.round((sMin / 60) * 48);
-        const hPx = Math.max(22, Math.round(((eMin - sMin) / 60) * 48));
-        const isFixed = ev.layer === 'Fixed';
-        // بررسی هم‌پوشانی با پارت واقعی برای نمایش کنار هم
-        const overlapsActual = hasActualColumn && (daySess.some(s => hhmmToMin(s.start_time) < eMin && hhmmToMin(s.end_time) > sMin) || hasLiveOnDay);
-        const posStyle = overlapsActual ? 'right:2px; width:calc(50% - 3px);' : 'right:2px; left:2px;';
-        return `
-          <div class="wcal-ev ${isFixed ? 'layer-fixed' : 'layer-study'} ${ev.done ? 'ev-done' : ''}"
-               style="top:${top}px; height:${hPx}px; ${posStyle}"
-               onclick="openEditEventModal('${ev.event_id}')">
-            ${!isFixed ? `<div class="wcal-ev-chk" onclick="event.stopPropagation(); quickToggleCalEvent('${ev.event_id}', ${!ev.done})">${ev.done ? '✓' : ''}</div>` : ''}
-            <div class="wcal-ev-t" style="${!isFixed ? 'padding-left:18px;' : ''}">${isFixed ? '📌 ' : ''}${escapeHtml(ev.title)}</div>
-            ${hPx >= 34 ? `<div class="wcal-ev-sub ltr">${ev.start_time}-${ev.end_time}</div>` : ''}
-          </div>`;
-      }).join('');
-
-      // بلوک‌های پارت‌های واقعی ثبت‌شده
-      const actualHtml = daySess.map(s => {
-        const sMin = hhmmToMin(s.start_time), eMin = Math.max(sMin + 22, hhmmToMin(s.end_time));
-        const top = Math.round((sMin / 60) * 48);
-        const hPx = Math.max(22, Math.round(((eMin - sMin) / 60) * 48));
-        const overlapsPlan = dayEvs.some(ev => hhmmToMin(ev.start_time) < eMin && hhmmToMin(ev.end_time) > sMin);
-        const posStyle = overlapsPlan ? 'left:2px; width:calc(50% - 3px);' : 'right:2px; left:2px;';
-        const cBorder = s.mega_color || '#10b981';
-        return `
-          <div class="wcal-ev layer-actual"
-               style="top:${top}px; height:${hPx}px; ${posStyle} border-right-color:${cBorder};"
-               onclick="openEditSession('${s.session_id}')">
-            <div class="wcal-ev-t">${s.is_exam ? '🎓 ' : '✅ '}${escapeHtml(s.title)}</div>
-            ${hPx >= 34 ? `<div class="wcal-ev-sub">${s.foc_hrs}h • تمرکز ${s.focus_pct || 100}٪</div>` : ''}
-          </div>`;
-      }).join('');
-
-      // بلوک تپنده و زنده تایمر (ذره‌ذره روی تقویم امروز قد می‌کشد!)
-      let liveHtml = '';
+      // تجمیع همه بلوک‌های این روز (فیکس، مطالعه، امتحان ساعت‌دار، اجرای واقعی، تایمر زنده) برای چیدمان ضدهم‌پوشانی واقعی!
+      const rawBlocks = [];
+      dayEvs.forEach(ev => {
+        const sMin = hhmmToMin(ev.start_time), eMin = Math.max(sMin + 24, hhmmToMin(ev.end_time));
+        rawBlocks.push({ kind: 'plan', sMin, eMin, ev });
+      });
+      dayTimedExams.forEach(ex => {
+        const sMin = hhmmToMin(ex.time), eMin = Math.min(1440, sMin + 120);
+        // اگر در My_Calendar دقیقاً روی همین ساعت ثبت نشده، بلوک امتحان را نشان بده
+        const dup = dayEvs.some(ev => Math.abs(hhmmToMin(ev.start_time) - sMin) <= 15 && ev.title.includes(ex.title.slice(0, 6)));
+        if (!dup) rawBlocks.push({ kind: 'exam', sMin, eMin, ex });
+      });
+      daySess.forEach(s => {
+        const sMin = hhmmToMin(s.start_time), eMin = Math.max(sMin + 24, hhmmToMin(s.end_time));
+        rawBlocks.push({ kind: 'actual', sMin, eMin, s });
+      });
       if (hasLiveOnDay) {
         const stD = new Date(LOCAL_TIMER.started_at_ms);
-        const stMin = stD.getHours() * 60 + stD.getMinutes();
-        const curMin = Math.max(stMin + 15, nowMin);
-        const top = Math.round((stMin / 60) * 48);
-        const hPx = Math.max(26, Math.round(((curMin - stMin) / 60) * 48));
-        const isW = LOCAL_TIMER.mode === 'waste';
-        const overlapsPlan = dayEvs.some(ev => hhmmToMin(ev.start_time) < curMin && hhmmToMin(ev.end_time) > stMin);
-        const posStyle = overlapsPlan ? 'left:2px; width:calc(50% - 3px);' : 'right:2px; left:2px;';
-        liveHtml = `
-          <div id="wcalLiveBlock" class="wcal-ev layer-live ${isW ? 'waste-live' : ''}"
-               style="top:${top}px; height:${hPx}px; ${posStyle}"
-               onclick="switchTab('timer')">
-            <div class="wcal-ev-t">${isW ? '🟠 پرتی' : '⚡ در حال مطالعه'}: ${escapeHtml(LOCAL_TIMER.title)}</div>
-            <div id="wcalLiveElapsed" class="wcal-ev-sub ltr">${fmtSec((Date.now() - LOCAL_TIMER.started_at_ms) / 1000)}</div>
-          </div>`;
+        const sMin = stD.getHours() * 60 + stD.getMinutes();
+        const eMin = Math.max(sMin + 26, nowMin);
+        rawBlocks.push({ kind: 'live', sMin, eMin });
       }
 
-      return `<div class="wcal-day-col ${d.is_today ? 'is-today' : ''} ${d.is_holiday ? 'is-holiday' : ''}">${slotsHtml}${nowLineHtml}${plannedHtml}${actualHtml}${liveHtml}</div>`;
+      const packed = packOverlappingBlocks(rawBlocks);
+      const blocksHtml = packed.map(b => {
+        const top = Math.round((b.sMin / 60) * 48);
+        const hPx = Math.max(24, Math.round(((b.eMin - b.sMin) / 60) * 48));
+        const pctW = (100 / b._lanes).toFixed(2);
+        const pctR = ((b._lane * 100) / b._lanes).toFixed(2);
+        const posStyle = `right:calc(${pctR}% + 2px); width:calc(${pctW}% - 4px);`;
+
+        if (b.kind === 'plan') {
+          const ev = b.ev, isFixed = ev.layer === 'Fixed';
+          return `
+            <div class="wcal-ev ${isFixed ? 'layer-fixed' : 'layer-study'} ${ev.done ? 'ev-done' : ''}"
+                 style="top:${top}px; height:${hPx}px; ${posStyle}"
+                 title="${escapeHtml(ev.title + ' (' + ev.start_time + '-' + ev.end_time + ')')}"
+                 onclick="openEditEventModal('${ev.event_id}')">
+              ${!isFixed ? `<div class="wcal-ev-chk" onclick="event.stopPropagation(); quickToggleCalEvent('${ev.event_id}', ${!ev.done})">${ev.done ? '✓' : ''}</div>` : ''}
+              <div class="wcal-ev-t" style="${!isFixed ? 'padding-left:18px;' : ''}">${isFixed ? '📌 ' : ''}${escapeHtml(ev.title)}</div>
+              ${hPx >= 34 ? `<div class="wcal-ev-sub ltr">${ev.start_time}-${ev.end_time}</div>` : ''}
+            </div>`;
+        }
+        if (b.kind === 'exam') {
+          const ex = b.ex;
+          return `
+            <div class="wcal-ev layer-exam" style="top:${top}px; height:${hPx}px; ${posStyle}"
+                 onclick="openGoalModal('${ex.goal_id}')">
+              <div class="wcal-ev-t">🎓 ${escapeHtml(ex.title)}</div>
+              <div class="wcal-ev-sub ltr">${escapeHtml(ex.time)} • ${escapeHtml(ex.sub)}</div>
+            </div>`;
+        }
+        if (b.kind === 'actual') {
+          const s = b.s, cBorder = s.mega_color || '#10b981';
+          return `
+            <div class="wcal-ev layer-actual"
+                 style="top:${top}px; height:${hPx}px; ${posStyle} border-right-color:${cBorder};"
+                 title="${escapeHtml(s.title + ' • ' + s.foc_hrs + 'h')}"
+                 onclick="openEditSession('${s.session_id}')">
+              <div class="wcal-ev-t">${s.is_exam ? '🎓 ' : '✅ '}${escapeHtml(s.title)}</div>
+              ${hPx >= 34 ? `<div class="wcal-ev-sub">${s.foc_hrs}h • تمرکز ${fmtPct(s.focus_pct || 100)}</div>` : ''}
+            </div>`;
+        }
+        // Live Pulsing Timer Block
+        const isW = LOCAL_TIMER.mode === 'waste';
+        const elapStr = fmtSec((Date.now() - LOCAL_TIMER.started_at_ms) / 1000);
+        return `
+          <div id="wcalLiveBlock" class="wcal-ev layer-live ${isW ? 'waste-live' : ''}"
+               style="top:${top}px; height:${hPx}px; ${posStyle}"
+               title="${escapeHtml(LOCAL_TIMER.title)}"
+               onclick="switchTab('timer')">
+            ${hPx < 36
+              ? `<div class="wcal-ev-t">${isW ? '🟠' : '⚡'} <span class="ltr">${elapStr}</span> • ${escapeHtml(LOCAL_TIMER.title)}</div>`
+              : `<div class="wcal-ev-t">${isW ? '🟠 پرتی' : '⚡ مطالعه'}: ${escapeHtml(LOCAL_TIMER.title)}</div><div id="wcalLiveElapsed" class="wcal-ev-sub ltr">${elapStr}</div>`}
+          </div>`;
+      }).join('');
+
+      return `<div class="wcal-day-col ${d.is_today ? 'is-today' : ''} ${d.is_holiday ? 'is-holiday' : ''}">${slotsHtml}${nowLineHtml}${blocksHtml}</div>`;
     }).join('');
 
     bodyEl.innerHTML = timeColHtml + dayColsHtml;
 
-    // اسکرول خودکار دقیق به ۱ ساعت قبل از لحظه فعلی (در حالی که کل ۲۴ ساعت ۰ تا ۲۴ قابل اسکرول به بالا و پایین است!)
     if (doAutoScroll || !CAL_AUTO_SCROLLED) {
       const scroller = document.getElementById('wcalScroll');
       if (scroller) {
@@ -3681,7 +3999,13 @@
       const maxV = Math.max(100, ...logs.map(l => Math.max(l.realization || 0, l.eff || 0)));
       chartEl.innerHTML = logs.map(l => `<div class="bar-col"><div class="bar-val">${l.realization || 0}%/${l.eff || 0}%</div><div class="bar-pair"><div class="bar-rect plan" style="height:${Math.max(6, Math.round(((l.realization || 0) / maxV) * 100))}%"></div><div class="bar-rect" style="height:${Math.max(6, Math.round(((l.eff || 0) / maxV) * 100))}%"></div></div><div class="bar-lbl ltr">${escapeHtml(String(l.jalali || l.date).slice(5))}</div></div>`).join('');
     }
-    document.getElementById('routinesList').innerHTML = (STATE.routines || []).map(r => `<div class="wi-row" style="text-align:center;"><div style="font-weight:800; font-size:12.5px;">${escapeHtml(r.day_name)}</div><div style="font-size:15px; font-weight:800; color:var(--primary); margin:3px 0;" class="ltr">${escapeHtml(r.start_hhmm)}</div><div style="font-size:10.5px; color:var(--muted);">${r.samples > 0 ? r.samples + ' نمونه' : 'پیش‌فرض'}</div></div>`).join('');
+    document.getElementById('routinesList').innerHTML = (STATE.routines || []).map(r => `
+      <div class="wi-row" style="text-align:center;">
+        <div style="font-weight:800; font-size:12.5px;">${escapeHtml(r.day_name)}</div>
+        <div style="font-size:14px; font-weight:800; color:var(--primary); margin:3px 0;" class="ltr">🌅 ${escapeHtml(r.start_hhmm)}</div>
+        <div style="font-size:11.5px; font-weight:700; color:var(--cyan);">🎯 ظرفیت: <span class="ltr">${r.effective_cap || r.ideal_cap || 5.5}h</span></div>
+        <div style="font-size:10px; color:var(--muted); margin-top:2px;">${r.cap_samples > 0 ? `میانگین واقعی: ${r.learned_cap}h (${r.cap_samples} روز)` : 'بر پایه سقف آرمانی'}</div>
+      </div>`).join('');
     const gMap = {}, iMap = {};
     (STATE.goals || []).forEach(g => { gMap[g.id] = g.title; (g.work_items || []).forEach(w => { iMap[w.item_id] = w.title; }); });
     const sessions = (STATE.sessions || []).slice().reverse().map(s => ({ ...s, goal_title: gMap[s.goal_id] || '', item_title: iMap[s.item_id] || s.item_id || 'مطالعه آزاد' }));
@@ -3697,8 +4021,8 @@
           <div class="wi-row">
             <div class="wi-head"><span>📍 ${escapeHtml(l)}</span><span class="tag ok">${s.sessions_count || 0} پارت</span></div>
             <div class="wi-metrics" style="margin-top:7px;">
-              <span>🎯 تمرکز: <b style="color:var(--primary);">${s.focus_pct !== null ? s.focus_pct + '٪' : '--'}</b></span>
-              <span>📈 تحقق گذشته: <b style="color:var(--cyan);">${s.realization_pct !== null ? s.realization_pct + '٪' : '--'}</b> (${s.days_count || 0} روز)</span>
+              <span>🎯 تمرکز: <b style="color:var(--primary);">${s.focus_pct !== null ? fmtPct(s.focus_pct) : '--'}</b></span>
+              <span>📈 تحقق گذشته: <b style="color:var(--cyan);">${s.realization_pct !== null ? fmtPct(s.realization_pct) : '--'}</b> (${s.days_count || 0} روز)</span>
             </div>
           </div>`;
       }).join('');
@@ -3813,15 +4137,15 @@
     try { const r = await apiPost('save_user_locations', { locations: LOC_DRAFT }); toast(r.message); await loadData(true); }
     catch (e) { toast(e.message); } finally { hideLoader(); }
   }
-  function openSessionModal(preId) { document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت دستی'; document.getElementById('editSessId').value = ''; document.getElementById('sessItemGroup').style.display = 'block'; document.getElementById('sessNewTotalGroup').style.display = 'block'; document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه'; ['sessUnits', 'sessNewTotal', 'sessNotes'].forEach(id => document.getElementById(id).value = ''); if (preId) document.getElementById('sessItem').value = preId; const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex]; if (opt) { document.getElementById('sessUnitLbl').textContent = opt.dataset.unit || 'واحد'; if (opt.dataset.domain) document.getElementById('sessDomain').value = opt.dataset.domain; } document.getElementById('sessIsExam').checked = false; openModal('sessionModal'); }
-  function openEditSession(sid) { const s = (STATE.sessions || []).find(x => x.session_id === sid); if (!s) return; document.getElementById('sessModalTitle').textContent = '✏️ ویرایش پارت ' + sid; document.getElementById('editSessId').value = sid; document.getElementById('sessItemGroup').style.display = 'none'; document.getElementById('sessNewTotalGroup').style.display = 'none'; document.getElementById('sessLoc').value = s.mode || 'خانه'; document.getElementById('sessUnits').value = s.units_done; document.getElementById('sessCal').value = s.cal_hrs; document.getElementById('sessFoc').value = s.foc_hrs; document.getElementById('sessNotes').value = s.notes || ''; document.getElementById('sessDomain').value = s.domain || 'academic'; document.getElementById('sessIsExam').checked = Boolean(s.is_exam); openModal('sessionModal'); }
+  function openSessionModal(preId) { document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت دستی'; document.getElementById('editSessId').value = ''; document.getElementById('sessItemGroup').style.display = 'block'; document.getElementById('sessNewTotalGroup').style.display = 'block'; document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه'; ['sessUnits', 'sessNewTotal', 'sessNotes'].forEach(id => document.getElementById(id).value = ''); if (preId) document.getElementById('sessItem').value = preId; const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex]; if (opt) { document.getElementById('sessUnitLbl').textContent = opt.dataset.unit || 'واحد'; if (opt.dataset.domain) document.getElementById('sessDomain').value = opt.dataset.domain; } document.getElementById('sessIsExam').checked = false; document.getElementById('sessStart').value = ''; document.getElementById('sessEnd').value = ''; openModal('sessionModal'); }
+  function openEditSession(sid) { const s = (STATE.sessions || []).find(x => x.session_id === sid); if (!s) return; document.getElementById('sessModalTitle').textContent = '✏️ ویرایش پارت ' + sid; document.getElementById('editSessId').value = sid; document.getElementById('sessItemGroup').style.display = 'none'; document.getElementById('sessNewTotalGroup').style.display = 'none'; document.getElementById('sessLoc').value = s.mode || 'خانه'; document.getElementById('sessUnits').value = s.units_done; document.getElementById('sessCal').value = s.cal_hrs; document.getElementById('sessFoc').value = s.foc_hrs; document.getElementById('sessNotes').value = s.notes || ''; document.getElementById('sessDomain').value = s.domain || 'academic'; document.getElementById('sessIsExam').checked = Boolean(s.is_exam); document.getElementById('sessStart').value = s.start_hhmm || ''; document.getElementById('sessEnd').value = s.end_hhmm || ''; openModal('sessionModal'); }
   async function deleteSessionUi(sid) { if (!confirm(`پارت ${sid} حذف شود؟`)) return; showLoader('در حال حذف و بازمحاسبه...'); try { await apiPost('delete_session', { session_id: sid }); await loadData(true); toast('حذف شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
   async function submitSession() {
     const eid = document.getElementById('editSessId').value; closeModal('sessionModal');
     showLoader('در حال ذخیره پارت و بازمحاسبه...');
     try {
-      if (eid) await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } });
-      else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } }); }
+      if (eid) await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), start_hhmm: document.getElementById('sessStart').value.trim(), end_hhmm: document.getElementById('sessEnd').value.trim(), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } });
+      else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, start_hhmm: document.getElementById('sessStart').value.trim(), end_hhmm: document.getElementById('sessEnd').value.trim(), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } }); }
       await loadData(true); toast('پارت ذخیره شد ✓');
     } catch(e){ toast(e.message); } finally { hideLoader(); }
   }
@@ -3951,11 +4275,23 @@
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
 
-  function openMegaGoalModal() {
-    document.getElementById('mgEditId').value = '';
-    document.getElementById('mgTitle').value = '';
-    document.getElementById('mgIcon').value = '🎓';
-    document.getElementById('mgDomain').value = 'academic';
+  const UI_MEGA_COLORS = ['#06b6d4', '#10b981', '#a855f7', '#f97316', '#f43f5e', '#eab308', '#3b82f6', '#ec4899'];
+  function renderMegaColorSwatches(selectedCol) {
+    document.getElementById('mgColor').value = selectedCol;
+    document.getElementById('mgColorSwatches').innerHTML = UI_MEGA_COLORS.map(c =>
+      `<div class="color-sw ${c.toLowerCase() === String(selectedCol).toLowerCase() ? 'active' : ''}" style="background:${c};" onclick="renderMegaColorSwatches('${c}')"></div>`
+    ).join('');
+  }
+
+  function openMegaGoalModal(editMegaId) {
+    const m = editMegaId ? (STATE.megaGoals || []).find(x => x.mega_id === editMegaId) : null;
+    document.getElementById('mgEditId').value = m ? m.mega_id : '';
+    document.getElementById('mgTitle').value = m ? m.title : '';
+    document.getElementById('mgIcon').value = m ? (m.icon || '🎓') : '🎓';
+    document.getElementById('mgDomain').value = m ? (m.domain || 'academic') : 'academic';
+    const used = new Set((STATE.megaGoals || []).map(x => String(x.color || '').toLowerCase()));
+    const defCol = m ? (m.color || '#06b6d4') : (UI_MEGA_COLORS.find(c => !used.has(c)) || '#f97316');
+    renderMegaColorSwatches(defCol);
     openModal('megaGoalModal');
   }
 
@@ -3964,7 +4300,9 @@
     if (!title) return toast('عنوان هدف فوق‌کلان را بنویس');
     const payload = {
       mega_id: document.getElementById('mgEditId').value || undefined,
-      title, icon: document.getElementById('mgIcon').value, domain: document.getElementById('mgDomain').value
+      title, icon: document.getElementById('mgIcon').value,
+      domain: document.getElementById('mgDomain').value,
+      color: document.getElementById('mgColor').value
     };
     closeModal('megaGoalModal'); showLoader('در حال ذخیره هدف فوق‌کلان...');
     try { await apiPost('upsert_mega_goal', { payload }); await loadData(true); toast('هدف فوق‌کلان ذخیره شد ✓'); }
@@ -4030,7 +4368,7 @@
     openModal('treeWizardModal');
   }
   function renderWizardUi() {
-    document.getElementById('wizMegaChips').innerHTML = WIZ_MEGAS.map(m => `<span class="tag ok" style="padding:5px 9px;">${escapeHtml(m.icon)} ${escapeHtml(m.title)}</span>`).join('');
+    document.getElementById('wizMegaChips').innerHTML = WIZ_MEGAS.map(m => `<span class="tag ok" style="padding:5px 9px; cursor:pointer; border:1.5px solid ${m.color || 'var(--primary)'};" onclick="closeModal('treeWizardModal'); openMegaGoalModal('${m.mega_id}')" title="ویرایش رنگ و عنوان">${escapeHtml(m.icon)} ${escapeHtml(m.title)} 🎨</span>`).join('');
     const mOpts = WIZ_MEGAS.map(m => `<option value="${m.mega_id}">${escapeHtml(m.icon)} ${escapeHtml(m.title)}</option>`).join('');
     const activeGoals = (STATE.goals || []).filter(g => g.status !== 'بایگانی');
     document.getElementById('wizGoalsList').innerHTML = activeGoals.length ? activeGoals.map(g => `
@@ -4101,16 +4439,18 @@
 
   // افزودن و ویرایش ضدباگ رویدادها روی تقویم ۲۴ ساعته (با پشتیبانی ۲ سطح Fixed|Study و تکرار هفتگی!)
   function openEventModal() {
-    openEventModalAt((STATE && STATE.todayIso) || '', '09:00');
+    const todayJ = (STATE && STATE.weekDates && STATE.weekDates[1]) ? STATE.weekDates[1].jalali : '';
+    openEventModalAt(todayJ, '09:00');
   }
-  function openEventModalAt(dateIso, startHHMM) {
+  function openEventModalAt(dateVal, startHHMM) {
     const stH = Number(String(startHHMM || '09:00').split(':')[0]) || 9;
     const endH = Math.min(23, stH + 1);
+    const jalaliDate = (dateVal && dateVal.includes('-')) ? isoToJalaliUi(dateVal) : (dateVal || (STATE && STATE.weekDates && STATE.weekDates[1] ? STATE.weekDates[1].jalali : ''));
     document.getElementById('evModalTitle').textContent = '📅 افزودن کار به تقویم';
     document.getElementById('evEditId').value = '';
     document.getElementById('evTitle').value = '';
     document.getElementById('evLayer').value = 'Study';
-    document.getElementById('evDate').value = dateIso || (STATE && STATE.todayIso) || '';
+    document.getElementById('evDate').value = jalaliDate;
     document.getElementById('evStart').value = startHHMM || '09:00';
     document.getElementById('evEnd').value = String(endH).padStart(2, '0') + ':00';
     document.getElementById('evRepeatWeeks').value = '1';
@@ -4126,26 +4466,43 @@
     document.getElementById('evEditId').value = ev.event_id;
     document.getElementById('evTitle').value = ev.title || '';
     document.getElementById('evLayer').value = ev.layer || 'Study';
-    document.getElementById('evDate').value = ev.date || '';
+    document.getElementById('evDate').value = ev.jalali || isoToJalaliUi(ev.date);
     document.getElementById('evStart').value = ev.start_time || '09:00';
     document.getElementById('evEnd').value = ev.end_time || '10:00';
     document.getElementById('evNotes').value = ev.notes || '';
     document.getElementById('evRepeatWrap').style.display = 'none';
     document.getElementById('evEditExtraBtns').style.display = 'flex';
+    document.getElementById('evStartTimerBtn').style.display = ev.layer === 'Study' ? 'inline-flex' : 'none';
     document.getElementById('evToggleDoneBtn').textContent = ev.done ? '↩️ برداشتن تیک انجام' : '✓ تیک انجام شد';
     openModal('eventModal');
   }
+  function startTimerFromEditingEvent() {
+    const editId = document.getElementById('evEditId').value;
+    const ev = (STATE.events || []).find(x => x.event_id === editId);
+    if (!ev) return;
+    closeModal('eventModal');
+    // تلاش هوشمند برای پیدا کردن بخش مرتبط (مثل (W33) داخل عنوان رویداد)
+    const mId = String(ev.title || '').match(/\b(W\d+)\b/i);
+    if (mId) {
+      const wi = getAllWorkItems().find(x => x.item_id.toUpperCase() === mId[1].toUpperCase());
+      if (wi) {
+        startTimerForItem(wi.item_id, wi.goal_id, wi.title, wi.unit, wi.domain, wi.shared_code);
+        return;
+      }
+    }
+    startTimerForItem('', '', ev.title, 'ساعت', 'academic', '');
+  }
   async function submitInternalEvent() {
     const editId = document.getElementById('evEditId').value;
-    const d = document.getElementById('evDate').value;
-    const s = document.getElementById('evStart').value;
-    const e = document.getElementById('evEnd').value;
+    const d = document.getElementById('evDate').value.trim();
+    const s = document.getElementById('evStart').value.trim();
+    const e = document.getElementById('evEnd').value.trim();
     const t = document.getElementById('evTitle').value.trim();
     const layer = document.getElementById('evLayer').value;
     const notes = document.getElementById('evNotes').value.trim();
     const repeat_weeks = Number(document.getElementById('evRepeatWeeks').value) || 1;
 
-    if (!t || !d || !s || !e) return toast('عنوان، تاریخ و ساعت شروع/پایان را وارد کن');
+    if (!t || !d || !s || !e) return toast('عنوان، تاریخ و ساعت شروع/پایان را انتخاب کن');
     if (e <= s) return toast('ساعت پایان باید بعد از ساعت شروع باشد!');
 
     closeModal('eventModal');
@@ -4177,6 +4534,190 @@
     try { await apiPost('delete_internal_event', { event_id: editId }); await loadData(true); toast('حذف شد ✓'); }
     catch (err) { toast(err.message); } finally { hideLoader(); }
   }
+
+  function onSessTimePicked() {
+    const s = document.getElementById('sessStart').value;
+    const e = document.getElementById('sessEnd').value;
+    if (s && e && e > s) {
+      const diffHrs = +((hhmmToMin(e) - hhmmToMin(s)) / 60).toFixed(2);
+      document.getElementById('sessCal').value = diffHrs;
+      document.getElementById('sessFoc').value = diffHrs;
+    }
+  }
+
+  // ============================================================
+  // 📅 انتخابگر لمسی تقویم شمسی (با نمایش تعطیلات رسمی ایران ۱۴۰۵ و ۱۴۰۶)
+  // ============================================================
+  const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const UI_IRAN_SOLAR = {
+    '01/01':'آغاز نوروز','01/02':'عید نوروز','01/03':'عید نوروز','01/04':'عید نوروز',
+    '01/12':'روز جمهوری اسلامی','01/13':'روز طبیعت','03/14':'رحلت امام خمینی','03/15':'قیام ۱۵ خرداد',
+    '11/22':'پیروزی انقلاب اسلامی','12/29':'ملی شدن صنعت نفت'
+  };
+  const UI_IRAN_LUNAR = {
+    '1405/10/02':'ولادت امام علی (ع) • روز پدر','1405/10/16':'مبعث پیامبر (ص)','1405/11/04':'نیمه شعبان',
+    '1405/12/09':'شهادت امام علی (ع)','1405/12/19':'عید سعید فطر','1405/12/20':'تعطیل عید فطر',
+    '1406/01/14':'شهادت امام صادق (ع)','1406/02/27':'عید قربان','1406/03/04':'عید غدیر خم',
+    '1406/03/24':'تاسوعای حسینی','1406/03/25':'عاشورای حسینی','1406/05/03':'اربعین حسینی',
+    '1406/05/11':'رحلت پیامبر و شهادت امام حسن','1406/05/13':'شهادت امام رضا (ع)',
+    '1406/05/20':'شهادت امام عسکری','1406/05/29':'ولادت پیامبر و امام صادق','1406/08/12':'شهادت حضرت زهرا (س)'
+  };
+
+  function isJLeap(jy) { return (((jy - (jy > 0 ? 474 : 473)) % 2820 + 474 + 38) * 682 % 2816) < 682; }
+  function g2jUi(gy, gm, gd) {
+    const gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days = 355666 + 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + gdm[gm - 1];
+    let jy = -1595 + 33 * Math.floor(days / 12053); days %= 12053;
+    jy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return { jy, jm, jd, str: `${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}` };
+  }
+  function j2gUi(jy, jm, jd) {
+    let y = jy + 1595;
+    let days = -355668 + 365 * y + Math.floor(y / 33) * 8 + Math.floor(((y % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+    let gy = 400 * Math.floor(days / 146097); days %= 146097;
+    if (days > 36524) { days -= 1; gy += 100 * Math.floor(days / 36524); days %= 36524; if (days >= 365) days += 1; }
+    gy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    let gd = days + 1;
+    const lp = (gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0);
+    const sal = [0, 31, lp ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let gm = 0; while (gm < 13 && gd > sal[gm]) { gd -= sal[gm]; gm++; }
+    return new Date(gy, gm - 1, gd, 12, 0, 0);
+  }
+  function isoToJalaliUi(iso) {
+    const m = String(iso || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    return m ? g2jUi(Number(m[1]), Number(m[2]), Number(m[3])).str : '';
+  }
+
+  let JP_TARGET_ID = '', JP_YEAR = 1405, JP_MONTH = 10, JP_SELECTED = '';
+  function openJalaliPicker(targetInputId) {
+    JP_TARGET_ID = targetInputId;
+    const curVal = (document.getElementById(targetInputId).value || '').trim();
+    const nowG = new Date(), todayJ = g2jUi(nowG.getFullYear(), nowG.getMonth() + 1, nowG.getDate());
+    const m = curVal.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+    if (m) { JP_YEAR = Number(m[1]); JP_MONTH = Number(m[2]); JP_SELECTED = curVal; }
+    else { JP_YEAR = todayJ.jy; JP_MONTH = todayJ.jm; JP_SELECTED = ''; }
+    renderJalaliPickerGrid();
+    openModal('jalaliPickerModal');
+  }
+  function shiftJalaliPickerMonth(delta) {
+    JP_MONTH += delta;
+    if (JP_MONTH < 1) { JP_MONTH = 12; JP_YEAR--; }
+    if (JP_MONTH > 12) { JP_MONTH = 1; JP_YEAR++; }
+    renderJalaliPickerGrid();
+  }
+  function renderJalaliPickerGrid() {
+    document.getElementById('jpMonthTitle').textContent = `${JALALI_MONTHS[JP_MONTH - 1]} ${JP_YEAR}`;
+    const nowG = new Date(), todayStr = g2jUi(nowG.getFullYear(), nowG.getMonth() + 1, nowG.getDate()).str;
+    const maxDays = JP_MONTH <= 6 ? 31 : (JP_MONTH <= 11 ? 30 : (isJLeap(JP_YEAR) ? 30 : 29));
+    // روز هفته روز اول ماه (شنبه=0 .. جمعه=6)
+    const firstG = j2gUi(JP_YEAR, JP_MONTH, 1);
+    const startCol = (firstG.getDay() + 1) % 7;
+
+    let html = '';
+    for (let e = 0; e < startCol; e++) html += `<div class="jp-cell empty-cell"></div>`;
+    const occNotes = [];
+    for (let d = 1; d <= maxDays; d++) {
+      const mmdd = `${String(JP_MONTH).padStart(2,'0')}/${String(d).padStart(2,'0')}`;
+      const jStr = `${JP_YEAR}/${mmdd}`;
+      const col = (startCol + d - 1) % 7;
+      const holTxt = UI_IRAN_LUNAR[jStr] || UI_IRAN_SOLAR[mmdd] || '';
+      const isHol = col === 6 || Boolean(holTxt);
+      if (holTxt) occNotes.push(`${d} ${JALALI_MONTHS[JP_MONTH - 1]}: ${holTxt}`);
+      html += `<button class="jp-cell ${isHol ? 'is-hol' : ''} ${jStr === todayStr ? 'is-today' : ''} ${jStr === JP_SELECTED ? 'is-sel' : ''}" onclick="selectJalaliDate('${jStr}')">${d}${holTxt ? '<span class="jp-hol-dot"></span>' : ''}</button>`;
+    }
+    document.getElementById('jpGrid').innerHTML = html;
+    document.getElementById('jpOccNote').textContent = occNotes.slice(0, 2).join('  •  ');
+  }
+  function selectJalaliDate(jStr) {
+    haptic('light');
+    if (JP_TARGET_ID) document.getElementById(JP_TARGET_ID).value = jStr;
+    closeModal('jalaliPickerModal');
+  }
+  function pickJalaliToday() {
+    const nowG = new Date();
+    selectJalaliDate(g2jUi(nowG.getFullYear(), nowG.getMonth() + 1, nowG.getDate()).str);
+  }
+  function clearJalaliPickerVal() {
+    if (JP_TARGET_ID) document.getElementById(JP_TARGET_ID).value = '';
+    closeModal('jalaliPickerModal');
+  }
+
+  // ============================================================
+  // ⏰ انتخابگر لمسی ساعت (Touch Time Picker)
+  // ============================================================
+  let TP_TARGET_ID = '', TP_H = '09', TP_M = '00', TP_CB = null;
+  function openTimePicker(targetInputId, onDoneCb) {
+    TP_TARGET_ID = targetInputId;
+    TP_CB = onDoneCb || null;
+    const cur = (document.getElementById(targetInputId).value || '09:00').trim();
+    const m = cur.match(/(\d{1,2}):(\d{2})/);
+    TP_H = m ? String(Math.min(23, Number(m[1]))).padStart(2, '0') : '09';
+    const rawM = m ? Number(m[2]) : 0;
+    TP_M = String(Math.min(55, Math.round(rawM / 5) * 5)).padStart(2, '0');
+    renderTimePickerGrids();
+    openModal('timePickerModal');
+  }
+  function renderTimePickerGrids() {
+    document.getElementById('tpPreview').textContent = `${TP_H}:${TP_M}`;
+    let hHtml = '';
+    for (let i = 0; i < 24; i++) {
+      const s = String(i).padStart(2, '0');
+      hHtml += `<button class="tp-btn ${s === TP_H ? 'active' : ''}" onclick="TP_H='${s}'; renderTimePickerGrids();">${s}</button>`;
+    }
+    document.getElementById('tpHoursGrid').innerHTML = hHtml;
+    let mHtml = '';
+    for (let i = 0; i < 60; i += 5) {
+      const s = String(i).padStart(2, '0');
+      mHtml += `<button class="tp-btn ${s === TP_M ? 'active' : ''}" onclick="TP_M='${s}'; renderTimePickerGrids();">${s}</button>`;
+    }
+    document.getElementById('tpMinsGrid').innerHTML = mHtml;
+  }
+  function confirmTimePicker() {
+    haptic('light');
+    if (TP_TARGET_ID) document.getElementById(TP_TARGET_ID).value = `${TP_H}:${TP_M}`;
+    closeModal('timePickerModal');
+    if (typeof TP_CB === 'function') TP_CB();
+  }
+
+  // ============================================================
+  // 🗓️ انتخابگر ۷ روزه تکرار هفتگی (Weekday Multi-Select Picker)
+  // ============================================================
+  const WD_DAYS_LIST = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+  let WD_TARGET_ID = '', WD_SELECTED = new Set();
+  function openWeekdayPicker(targetInputId) {
+    WD_TARGET_ID = targetInputId;
+    const cur = (document.getElementById(targetInputId).value || '').trim();
+    WD_SELECTED = new Set(cur ? cur.split(/[,،\s]+/).map(x => x.trim()).filter(Boolean) : []);
+    renderWeekdayPickerList();
+    openModal('weekdayPickerModal');
+  }
+  function renderWeekdayPickerList() {
+    document.getElementById('wdPickerList').innerHTML = WD_DAYS_LIST.map(day => {
+      const on = WD_SELECTED.has(day);
+      return `<div class="wd-pick-row ${on ? 'active' : ''}" onclick="toggleWeekdayPick('${day}')"><span>${day}</span><span>${on ? '✅' : '⬜'}</span></div>`;
+    }).join('');
+  }
+  function toggleWeekdayPick(day) {
+    haptic('light');
+    if (WD_SELECTED.has(day)) WD_SELECTED.delete(day); else WD_SELECTED.add(day);
+    renderWeekdayPickerList();
+  }
+  function confirmWeekdayPicker() {
+    const ordered = WD_DAYS_LIST.filter(d => WD_SELECTED.has(d));
+    if (WD_TARGET_ID) document.getElementById(WD_TARGET_ID).value = ordered.join(',');
+    closeModal('weekdayPickerModal');
+  }
+  function clearWeekdayPicker() {
+    WD_SELECTED.clear();
+    if (WD_TARGET_ID) document.getElementById(WD_TARGET_ID).value = '';
+    closeModal('weekdayPickerModal');
+  }
+
   async function resolveProp(id, approve) {
     showLoader('در حال اجرا...');
     try { await apiPost('resolve_proposal', { proposal_id: id, approve }); await loadData(true); toast('انجام شد ✓'); }
