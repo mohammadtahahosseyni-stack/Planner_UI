@@ -873,6 +873,21 @@
       font-family: inherit; font-size: 11.5px; padding: 5px 6px; border-radius: 8px; width: 100%; min-width: 0;
     }
 
+
+    .wcal-ev.layer-rest {
+      background: rgba(168, 85, 247, 0.16); border: 1px dashed rgba(192, 132, 252, 0.62);
+      border-right: 3.5px solid #c084fc; color: var(--text); z-index: 3;
+    }
+    .ls-rr-card {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 9px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .ls-rr-top { display: grid; grid-template-columns: auto 1fr 0.6fr 0.6fr auto; gap: 5px; align-items: center; }
+    .ls-rr-card input[type="text"], .ls-rr-card select {
+      background: var(--card-solid); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; font-size: 11.5px; padding: 5px 7px; border-radius: 8px; width: 100%; min-width: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -1519,6 +1534,14 @@
       <div id="lsBuffersList" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
 
+    <div style="margin-bottom:12px; border-top:1px dashed var(--border); padding-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="font-size:11.5px; font-weight:700; color:#c084fc;">🌿 روتین استراحت من (کارهای سبک/دلخواه سر ساعت خودشان — بدون مصرف ظرفیت اصلی):</label>
+        <button class="mini-btn" onclick="addRestRoutineDraft()">+ بازه استراحت</button>
+      </div>
+      <div id="lsRestRoutinesList" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+
     <div style="display:flex; gap:8px;">
       <button class="btn-primary" style="flex:1;" onclick="saveLifestyleUi(true)">✨ ذخیره و چیدمان فوری امروز</button>
       <button class="btn-ghost" onclick="saveLifestyleUi(false)">💾 فقط ذخیره</button>
@@ -1532,7 +1555,7 @@
     <div>
       <div class="brand">
         <div class="brand-icon">⚡</div>
-        <div><h1>نبض</h1><span>دستیار هوشمند برنامه‌ریزی و رقابت • v8.1</span></div>
+        <div><h1>نبض</h1><span>دستیار هوشمند برنامه‌ریزی و رقابت • v8.2</span></div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
@@ -1701,6 +1724,7 @@
           <span><i class="wcal-lg-dot" style="background:#818cf8;"></i>فیکس و لازم‌الاجرا</span>
           <span><i class="wcal-lg-dot" style="background:var(--cyan); border:1px dashed #fff;"></i>برنامه مطالعه</span>
           <span><i class="wcal-lg-dot" style="background:var(--primary);"></i>اجرای واقعی / تایمر زنده</span>
+          <span><i class="wcal-lg-dot" style="background:#c084fc; border:1px dashed #fff;"></i>روتین استراحت</span>
           <span style="margin-right:auto; color:var(--cyan);">💡 روی هر ساعت خالی بزن تا کار اضافه کنی</span>
         </div>
 
@@ -2364,9 +2388,23 @@
       return true;
     } catch (e) { return false; }
   }
+  const LIFESTYLE_LOCAL_KEY = 'nabz_lifestyle_v82';
+  function saveLifestyleLocal(lsObj) {
+    try { if (lsObj && !SUPPORT_SESSION) localStorage.setItem(LIFESTYLE_LOCAL_KEY, JSON.stringify(lsObj)); } catch (e) {}
+  }
+  function loadLifestyleLocal() {
+    try { return JSON.parse(localStorage.getItem(LIFESTYLE_LOCAL_KEY) || 'null'); } catch (e) { return null; }
+  }
+
   function applyFreshDashboard(dashObj) {
     if (!dashObj) return;
     if (dashObj.server_now_ms) updateServerClockOffset(dashObj.server_now_ms);
+    const localLs = !SUPPORT_SESSION ? loadLifestyleLocal() : null;
+    if (localLs && localLs.configured && (!dashObj.lifestyle || !dashObj.lifestyle.configured)) {
+      dashObj.lifestyle = localLs;
+    } else if (dashObj.lifestyle && dashObj.lifestyle.configured) {
+      saveLifestyleLocal(dashObj.lifestyle);
+    }
     STATE = dashObj;
     ARCHIVE = null;
     saveDashboardCache(dashObj);
@@ -3669,21 +3707,30 @@
       </div>`).join('') || '<div class="empty">هنوز پیام پشتیبانی ارسال نکرده‌ای.</div>';
   }
 
-  async function saveProfileSettings() {
+  function saveProfileSettings() {
+    const dName = document.getElementById('prDisplay').value.trim();
+    if (!dName) return toast('نام نمایشی نمی‌تواند خالی باشد');
+    const cap = Math.min(18, Math.max(1, Number(document.getElementById('prDailyCap').value) || 5.5));
     const payload = {
-      display_name: document.getElementById('prDisplay').value.trim(),
+      display_name: dName,
       avatar_mode: PENDING_AVATAR_MODE, avatar_data: PENDING_AVATAR_DATA,
       show_in_directory: document.getElementById('prShowDir').checked,
-      daily_capacity_hrs: Number(document.getElementById('prDailyCap').value) || 5.5,
+      daily_capacity_hrs: cap,
       morning_on: document.getElementById('prMornOn').checked,
       morning_hhmm: document.getElementById('prMornH').value + ':' + document.getElementById('prMornM').value,
       evening_on: document.getElementById('prEveOn').checked,
       evening_hhmm: document.getElementById('prEveH').value + ':' + document.getElementById('prEveM').value
     };
-    showLoader('در حال ذخیره پروفایل و تنظیمات...');
-    try { haptic('medium'); const r = await apiPost('update_profile', { payload }); toast(r.message); }
-    catch (e) { toast(e.message); }
-    finally { hideLoader(); }
+    haptic('medium');
+    if (STATE && STATE.profile) Object.assign(STATE.profile, payload);
+    if (STATE && STATE.stats) {
+      STATE.stats.dailyCapacityHrs = cap;
+      if (!STATE.stats.todayLearnedCap) STATE.stats.adaptiveCapacityHrs = cap;
+    }
+    document.getElementById('topAvatar').innerHTML = renderAvatarHtml(PENDING_AVATAR_MODE, PENDING_AVATAR_DATA);
+    renderWaterTank();
+    toast('پروفایل و تنظیمات ذخیره شد ✓');
+    enqueueSyncOp('update_profile', { payload });
   }
 
   function renderChatProposals() {
@@ -3937,14 +3984,16 @@
         const posStyle = `right:calc(${b._rPct.toFixed(2)}% + 2px); width:calc(${b._wPct.toFixed(2)}% - 4px);`;
 
         if (b.kind === 'plan') {
-          const ev = b.ev, isFixed = ev.layer === 'Fixed';
+          const ev = b.ev, isFixed = ev.layer === 'Fixed', isRest = !isFixed && (ev.source === 'Rest Routine' || ev.color === 'rest');
+          const cls = isFixed ? 'layer-fixed' : (isRest ? 'layer-rest' : 'layer-study');
+          const ico = isFixed ? '📌 ' : (isRest ? '🌿 ' : '');
           return `
-            <div class="wcal-ev ${isFixed ? 'layer-fixed' : 'layer-study'} ${ev.done ? 'ev-done' : ''}"
+            <div class="wcal-ev ${cls} ${ev.done ? 'ev-done' : ''}"
                  style="top:${top}px; height:${hPx}px; ${posStyle}"
                  title="${escapeHtml(ev.title + ' (' + ev.start_time + '-' + ev.end_time + ')')}"
                  onclick="openEditEventModal('${ev.event_id}')">
               ${!isFixed && hPx >= 22 ? `<div class="wcal-ev-chk" onclick="event.stopPropagation(); quickToggleCalEvent('${ev.event_id}', ${!ev.done})">${ev.done ? '✓' : ''}</div>` : ''}
-              <div class="wcal-ev-t" style="${!isFixed && hPx >= 22 ? 'padding-left:18px;' : ''}">${isFixed ? '📌 ' : ''}${escapeHtml(ev.title)}</div>
+              <div class="wcal-ev-t" style="${!isFixed && hPx >= 22 ? 'padding-left:18px;' : ''}">${ico}${escapeHtml(ev.title)}</div>
               ${hPx >= 34 ? `<div class="wcal-ev-sub ltr">${ev.start_time}-${ev.end_time}</div>` : ''}
             </div>`;
         }
@@ -4327,24 +4376,137 @@
     renderLocDraftList();
   }
   function removeLocDraft(idx) { LOC_DRAFT.splice(idx, 1); renderLocDraftList(); }
-  async function saveUserLocationsUi() {
+  function saveUserLocationsUi() {
     closeModal('locationsModal');
-    showLoader('در حال ذخیره مکان‌های تو...');
-    try { const r = await apiPost('save_user_locations', { locations: LOC_DRAFT }); toast(r.message); }
-    catch (e) { toast(e.message); } finally { hideLoader(); }
+    haptic('light');
+    if (!LOC_DRAFT.length) return toast('حداقل یک مکان لازم است');
+    STATE.userLocations = LOC_DRAFT.slice();
+    if (!STATE.userLocations.includes(STATE.todayLocation)) STATE.todayLocation = STATE.userLocations[0];
+    renderTodayLocationPills(); renderCurrentLocationCard(); populateSelects(); renderInsights();
+    toast('مکان‌ها ذخیره شدند ✓');
+    enqueueSyncOp('save_user_locations', { locations: STATE.userLocations });
   }
   function openSessionModal(preId) { document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت دستی'; document.getElementById('editSessId').value = ''; document.getElementById('sessItemGroup').style.display = 'block'; document.getElementById('sessNewTotalGroup').style.display = 'block'; document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه'; ['sessUnits', 'sessNewTotal', 'sessNotes'].forEach(id => document.getElementById(id).value = ''); if (preId) document.getElementById('sessItem').value = preId; const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex]; if (opt) { document.getElementById('sessUnitLbl').textContent = opt.dataset.unit || 'واحد'; if (opt.dataset.domain) document.getElementById('sessDomain').value = opt.dataset.domain; } document.getElementById('sessIsExam').checked = false; document.getElementById('sessStart').value = ''; document.getElementById('sessEnd').value = ''; openModal('sessionModal'); }
   function openEditSession(sid) { const s = (STATE.sessions || []).find(x => x.session_id === sid); if (!s) return; document.getElementById('sessModalTitle').textContent = '✏️ ویرایش پارت ' + sid; document.getElementById('editSessId').value = sid; document.getElementById('sessItemGroup').style.display = 'none'; document.getElementById('sessNewTotalGroup').style.display = 'none'; document.getElementById('sessLoc').value = s.mode || 'خانه'; document.getElementById('sessUnits').value = s.units_done; document.getElementById('sessCal').value = s.cal_hrs; document.getElementById('sessFoc').value = s.foc_hrs; document.getElementById('sessNotes').value = s.notes || ''; document.getElementById('sessDomain').value = s.domain || 'academic'; document.getElementById('sessIsExam').checked = Boolean(s.is_exam); document.getElementById('sessStart').value = s.start_hhmm || ''; document.getElementById('sessEnd').value = s.end_hhmm || ''; openModal('sessionModal'); }
-  async function deleteSessionUi(sid) { if (!confirm(`پارت ${sid} حذف شود؟`)) return; showLoader('در حال حذف و بازمحاسبه...'); try { await apiPost('delete_session', { session_id: sid }); toast('حذف شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
-  async function submitSession() {
-    const eid = document.getElementById('editSessId').value; closeModal('sessionModal');
-    showLoader('در حال ذخیره پارت و بازمحاسبه...');
-    try {
-      if (eid) await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), start_hhmm: document.getElementById('sessStart').value.trim(), end_hhmm: document.getElementById('sessEnd').value.trim(), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } });
-      else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, start_hhmm: document.getElementById('sessStart').value.trim(), end_hhmm: document.getElementById('sessEnd').value.trim(), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } }); }
-      toast('پارت ذخیره شد ✓');
-    } catch(e){ toast(e.message); } finally { hideLoader(); }
+
+  function applyLocalSessionDelta(goalId, itemId, dtIso, deltaFoc, deltaUnits) {
+    if (!STATE) return;
+    if (goalId) {
+      const g = (STATE.goals || []).find(x => x.id === goalId);
+      if (g) {
+        g.done_hours = +Math.max(0, (Number(g.done_hours) || 0) + deltaFoc).toFixed(2);
+        if (itemId) {
+          const w = (g.work_items || []).find(x => x.item_id === itemId);
+          if (w) {
+            w.focused_hours = +Math.max(0, (Number(w.focused_hours) || 0) + deltaFoc).toFixed(2);
+            w.done_units = +Math.max(0, (Number(w.done_units) || 0) + deltaUnits).toFixed(2);
+            if (w.total_units > 0) w.progress_pct = Math.min(100, Math.round((w.done_units / w.total_units) * 100));
+          }
+        }
+      }
+    }
+    if (dtIso === STATE.todayIso && STATE.stats) {
+      STATE.stats.todayActualHrs = +Math.max(0, (Number(STATE.stats.todayActualHrs) || 0) + deltaFoc).toFixed(2);
+      const pl = Math.max(0.5, Number(STATE.stats.todayPlannedHrs) || Number(STATE.stats.adaptiveCapacityHrs) || 5.5);
+      STATE.stats.todayRealizationPct = Math.round((STATE.stats.todayActualHrs / pl) * 100);
+      const gObj = (STATE.goals || []).find(x => x.id === goalId);
+      const mId = gObj ? gObj.mega_id : 'FREE';
+      if (!STATE.todayByMega) STATE.todayByMega = [];
+      let entry = STATE.todayByMega.find(l => l.mega_id === mId);
+      if (!entry && deltaFoc > 0) {
+        entry = { mega_id: mId, title: gObj ? gObj.mega_title : 'فعالیت آزاد', icon: gObj ? gObj.mega_icon : '⚡', color: gObj ? gObj.mega_color : '#38bdf8', hours: 0, pct_of_plan: 0 };
+        STATE.todayByMega.push(entry);
+      }
+      if (entry) {
+        entry.hours = +Math.max(0, entry.hours + deltaFoc).toFixed(2);
+        entry.pct_of_plan = +((entry.hours / pl) * 100).toFixed(1);
+      }
+      STATE.todayByMega = STATE.todayByMega.filter(l => l.hours > 0);
+    }
   }
+
+  function deleteSessionUi(sid) {
+    if (!confirm(`پارت ${sid} حذف شود؟`)) return;
+    haptic('medium');
+    const s = (STATE.sessions || []).find(x => x.session_id === sid);
+    if (s) applyLocalSessionDelta(s.goal_id, s.item_id, s.date, -(Number(s.foc_hrs) || 0), -(Number(s.units_done) || 0));
+    STATE.sessions = (STATE.sessions || []).filter(x => x.session_id !== sid);
+    STATE.calendarSessions = (STATE.calendarSessions || []).filter(x => x.session_id !== sid);
+    renderWaterTank(); renderWeeklyCalendar(false); renderRoadmap(); renderInsights();
+    toast('پارت حذف شد ✓');
+    enqueueSyncOp('delete_session', { session_id: sid });
+  }
+
+  function submitSession() {
+    const eid = document.getElementById('editSessId').value;
+    const calH = Math.max(0.05, Number(document.getElementById('sessCal').value) || 0);
+    const focH = Math.max(0, Math.min(calH, Number(document.getElementById('sessFoc').value) || calH));
+    const loc = document.getElementById('sessLoc').value;
+    const notes = document.getElementById('sessNotes').value.trim();
+    const dom = document.getElementById('sessDomain').value;
+    const isEx = document.getElementById('sessIsExam').checked;
+    let sT = document.getElementById('sessStart').value.trim();
+    let eT = document.getElementById('sessEnd').value.trim();
+    const focusPct = calH > 0 ? Math.min(100, Math.round((focH / calH) * 100)) : 100;
+
+    closeModal('sessionModal');
+    haptic('light');
+
+    if (eid) {
+      const uVal = Math.max(0, Number(document.getElementById('sessUnits').value) || 0);
+      const s = (STATE.sessions || []).find(x => x.session_id === eid);
+      if (s) {
+        applyLocalSessionDelta(s.goal_id, s.item_id, s.date, +(focH - (Number(s.foc_hrs) || 0)).toFixed(2), +(uVal - (Number(s.units_done) || 0)).toFixed(2));
+        s.mode = loc; s.cal_hrs = calH; s.foc_hrs = focH; s.units_done = uVal; s.focus_pct = focusPct;
+        s.notes = notes; s.domain = dom; s.is_exam = isEx;
+        if (sT) s.start_hhmm = sT;
+        if (eT) s.end_hhmm = eT;
+      }
+      const cs = (STATE.calendarSessions || []).find(x => x.session_id === eid);
+      if (cs) { cs.cal_hrs = calH; cs.foc_hrs = focH; cs.focus_pct = focusPct; cs.mode = loc; cs.is_exam = isEx; if (sT) cs.start_time = sT; if (eT) cs.end_time = eT; }
+      renderWaterTank(); renderWeeklyCalendar(false); renderRoadmap(); renderInsights();
+      toast('پارت ویرایش شد ✓');
+      enqueueSyncOp('edit_session', { payload: { session_id: eid, location_mode: loc, calendar_hours: calH, focused_hours: focH, units_done: uVal, start_hhmm: sT, end_hhmm: eT, domain: dom, is_exam: isEx, notes } });
+    } else {
+      const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], ntRaw = document.getElementById('sessNewTotal').value;
+      const itemId = (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '';
+      const goalId = (opt && opt.dataset.goal) || '';
+      const unitStr = (opt && opt.dataset.unit) || 'ساعت';
+      const wiObj = itemId ? getAllWorkItems().find(x => x.item_id === itemId) : null;
+      const gObj = goalId ? (STATE.goals || []).find(x => x.id === goalId) : null;
+
+      let unitsDone = Math.max(0, Number(document.getElementById('sessUnits').value) || 0);
+      const ntVal = ntRaw !== '' ? Number(ntRaw) : null;
+      if (ntVal !== null && !isNaN(ntVal) && wiObj) unitsDone = +Math.max(0, ntVal - (Number(wiObj.done_units) || 0)).toFixed(2);
+
+      const nowD = getServerNowDate();
+      if (!eT) eT = `${String(nowD.getHours()).padStart(2, '0')}:${String(nowD.getMinutes()).padStart(2, '0')}`;
+      if (!sT) sT = minToHHMMUi(Math.max(0, Math.round(hhmmToMin(eT) - calH * 60)));
+
+      const newSid = 'SL' + String(Date.now()).slice(-6);
+      const dtIso = STATE.todayIso, jStr = isoToJalaliUi(dtIso);
+      if (!STATE.sessions) STATE.sessions = [];
+      STATE.sessions.push({
+        session_id: newSid, ts: dtIso + ' ' + eT, date: dtIso, jalali: jStr,
+        goal_id: goalId, item_id: itemId, mode: loc, cal_hrs: calH, foc_hrs: focH,
+        units_done: unitsDone, unit: unitStr, velocity: (focH > 0 && unitsDone > 0) ? +(unitsDone / focH).toFixed(2) : null,
+        focus_pct: focusPct, notes, domain: dom, is_exam: isEx, shared_code: (wiObj && wiObj.shared_code) || '',
+        start_hhmm: sT, end_hhmm: eT
+      });
+      if (!STATE.calendarSessions) STATE.calendarSessions = [];
+      STATE.calendarSessions.push({
+        session_id: newSid, date: dtIso, start_time: sT, end_time: eT,
+        title: (wiObj && wiObj.title) || (gObj && gObj.title) || 'فعالیت آزاد',
+        goal_title: (gObj && gObj.title) || '', mega_color: (gObj && gObj.mega_color) || '#10b981',
+        foc_hrs: focH, cal_hrs: calH, focus_pct: focusPct, mode: loc, is_exam: isEx
+      });
+      applyLocalSessionDelta(goalId, itemId, dtIso, focH, unitsDone);
+      renderWaterTank(); renderWeeklyCalendar(false); renderRoadmap(); renderInsights();
+      toast('پارت ثبت شد ✓');
+      enqueueSyncOp('log_work_session', { payload: { session_id: newSid, item_id: itemId, goal_id: goalId, unit: unitStr, location_mode: loc, calendar_hours: calH, focused_hours: focH, units_done: unitsDone, new_total_done: ntVal, start_hhmm: sT, end_hhmm: eT, domain: dom, is_exam: isEx, notes } });
+    }
+  }
+
   function applySectionPreset(secType, defGrace) {
     document.getElementById('wiSecType').value = secType;
     document.getElementById('wiGraceDays').value = String(defGrace || 0);
@@ -4393,12 +4555,66 @@
     openModal('workItemModal');
   }
 
-  async function submitWorkItem() {
+  function calcDaysLeftLocal(jStr) {
+    const m = String(jStr || '').match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+    if (!m) return null;
+    const dlD = j2gUi(Number(m[1]), Number(m[2]), Number(m[3]));
+    const nowD = getServerNowDate();
+    const todayNoon = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 12, 0, 0);
+    return Math.round((dlD.getTime() - todayNoon.getTime()) / 86400000);
+  }
+
+  function rebuildLocalDerivedExamsAndDeadlines() {
+    if (!STATE) return;
+    const weekDateMap = {};
+    (STATE.weekDates || []).forEach(wd => { weekDateMap[wd.jalali] = wd.date; });
+    const treeExams = [], weekDeadlines = [];
+    (STATE.goals || []).forEach(g => {
+      g.days_left = calcDaysLeftLocal(g.deadline);
+      (g.work_items || []).forEach(w => { w.days_left = calcDaysLeftLocal(w.deadline); });
+      if (g.status !== 'فعال') return;
+      if (g.deadline && (g.goal_type === 'درس / امتحان پایان‌ترم' || g.goal_type === 'آزمون ماک')) {
+        if (g.days_left === null || g.days_left >= -1) {
+          treeExams.push({ id: 'GOAL_' + g.id, source: 'goal', title: g.title, type: g.goal_type, goal_id: g.id, mega_icon: g.mega_icon, mega_title: g.mega_title, date: g.deadline, time: g.exam_time || '09:00', notes: g.notes, days_left: g.days_left });
+        }
+        if (weekDateMap[g.deadline]) weekDeadlines.push({ kind: 'exam', date: weekDateMap[g.deadline], jalali: g.deadline, time: g.exam_time || '', title: g.title, sub: g.goal_type, goal_id: g.id, color: '#f43f5e' });
+      } else if (g.deadline && weekDateMap[g.deadline]) {
+        weekDeadlines.push({ kind: 'deadline', date: weekDateMap[g.deadline], jalali: g.deadline, time: '', title: g.title, sub: 'ددلاین هدف', goal_id: g.id, color: g.mega_color });
+      }
+      (g.work_items || []).forEach(w => {
+        if (w.status !== 'فعال' || !w.deadline) return;
+        if (w.section_type === 'کوییز' || w.section_type === 'امتحان') {
+          if (w.days_left === null || w.days_left >= -1) {
+            treeExams.push({ id: 'SEC_' + w.item_id, source: 'section', title: `${g.title}: ${w.title}`, type: w.section_type, goal_id: g.id, item_id: w.item_id, mega_icon: g.mega_icon, mega_title: g.mega_title, date: w.deadline, time: '', notes: '', days_left: w.days_left });
+          }
+        }
+        if (weekDateMap[w.deadline]) {
+          weekDeadlines.push({
+            kind: (w.section_type === 'کوییز' || w.section_type === 'امتحان') ? 'exam' : 'deadline',
+            date: weekDateMap[w.deadline], jalali: w.deadline, time: '', title: w.title, sub: g.title,
+            goal_id: g.id, item_id: w.item_id, color: (w.section_type === 'کوییز' || w.section_type === 'امتحان') ? '#f43f5e' : '#f59e0b'
+          });
+        }
+      });
+    });
+    const dc = {};
+    treeExams.forEach(e => { if (e.date) dc[e.date] = (dc[e.date] || 0) + 1; });
+    STATE.exams = treeExams.map(e => ({ ...e, same_day_clash: (dc[e.date] || 0) > 1 }))
+      .sort((a, b) => (a.days_left !== null ? a.days_left : 999) - (b.days_left !== null ? b.days_left : 999));
+    STATE.weekDeadlines = weekDeadlines;
+  }
+
+  function submitWorkItem() {
+    const editId = document.getElementById('wiEditId').value;
     const dl = document.getElementById('wiDeadline').value.trim();
+    const title = document.getElementById('wiTitle').value.trim();
+    if (!title) return toast('عنوان گام را بنویس');
+
+    const itemId = editId || ('WL' + String(Date.now()).slice(-6));
+    const goalId = document.getElementById('wiGoal').value;
+    const rawTag = document.getElementById('wiTopicTag').value.trim().replace(/^#+/, '').replace(/\s+/g, '_');
     const payload = {
-      item_id: document.getElementById('wiEditId').value || undefined,
-      goal_id: document.getElementById('wiGoal').value,
-      title: document.getElementById('wiTitle').value.trim(),
+      item_id: itemId, goal_id: goalId, title,
       section_type: document.getElementById('wiSecType').value,
       unit: document.getElementById('wiUnit').value.trim() || 'ساعت',
       total_units: Number(document.getElementById('wiTotal').value) || 0,
@@ -4406,16 +4622,39 @@
       deadline: dl,
       grace_days: Number(document.getElementById('wiGraceDays').value) || 0,
       grace_penalty: document.getElementById('wiGracePen').value.trim(),
-      topic_tag: document.getElementById('wiTopicTag').value.trim(),
+      topic_tag: rawTag ? ('#' + rawTag) : '',
       track_mode: dl ? document.getElementById('wiTrackMode').value : (document.getElementById('wiTrackMode').value === 'weekly' ? 'weekly' : 'flexible'),
       weekly_target_hrs: Number(document.getElementById('wiWeeklyHrs').value) || 0,
       recurring_days: document.getElementById('wiRecDays').value.trim(),
       recurring_step: Number(document.getElementById('wiRecStep').value) || 0
     };
-    if (!payload.title) return toast('عنوان گام را بنویس');
-    closeModal('workItemModal'); showLoader('در حال ذخیره گام...');
-    try { await apiPost('upsert_work_item', { payload }); toast('گام ذخیره شد ✓'); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+
+    closeModal('workItemModal');
+    haptic('light');
+    let existing = null;
+    (STATE.goals || []).forEach(g => {
+      const idx = (g.work_items || []).findIndex(x => x.item_id === itemId);
+      if (idx !== -1) { existing = g.work_items[idx]; if (g.id !== goalId) g.work_items.splice(idx, 1); }
+    });
+    const targetG = (STATE.goals || []).find(g => g.id === goalId);
+    if (targetG) {
+      if (!targetG.work_items) targetG.work_items = [];
+      if (existing && targetG.work_items.includes(existing)) {
+        Object.assign(existing, payload);
+        existing.progress_pct = existing.total_units > 0 ? Math.min(100, Math.round(((existing.done_units || 0) / existing.total_units) * 100)) : null;
+      } else {
+        targetG.work_items.push({
+          ...payload, done_units: existing ? existing.done_units : 0, focused_hours: existing ? existing.focused_hours : 0,
+          calendar_hours: existing ? existing.calendar_hours : 0, progress_pct: payload.total_units > 0 ? 0 : null,
+          status: existing ? existing.status : 'فعال', domain: targetG.mega_domain || 'academic', shared_code: '',
+          days_left: calcDaysLeftLocal(dl), deadline_pressure: dl ? '🟢 عادی' : '⚪ شناور'
+        });
+      }
+    }
+    rebuildLocalDerivedExamsAndDeadlines();
+    renderRoadmap(); renderExams(); renderWeeklyCalendar(false); renderHotTimerQuickChips(); populateSelects();
+    toast('گام ذخیره شد ✓');
+    enqueueSyncOp('upsert_work_item', { payload });
   }
 
   function completeWorkItemUi(itemId) {
@@ -4423,13 +4662,14 @@
     (STATE.goals || []).forEach(g => (g.work_items || []).forEach(w => {
       if (w.item_id === itemId) { w.status = 'تکمیل'; w.close_note = 'تکمیل‌شده ✓'; }
     }));
-    renderRoadmap(); renderHotTimerQuickChips(); populateSelects();
+    rebuildLocalDerivedExamsAndDeadlines();
+    renderRoadmap(); renderExams(); renderWeeklyCalendar(false); renderHotTimerQuickChips(); populateSelects();
     toast('گام تکمیل شد ✅');
     enqueueSyncOp('complete_work_item', { item_id: itemId });
   }
 
   // ============================================================
-  // 🧭 موتور سبک زندگی شخصی‌سازی‌شده + چیدمان ۲ میلی‌ثانیه‌ای در دستگاه کاربر (v8.1)
+  // 🧭 موتور سبک زندگی + روتین استراحت + چیدمان ۲ میلی‌ثانیه‌ای ترکیبی ۳-قاعده‌ای (v8.2)
   // ============================================================
   const UI_LIFESTYLE_PRESETS = {
     early_bird: {
@@ -4439,6 +4679,9 @@
         { id: 'lunch', label: 'ناهار و استراحت ظهر', start: '12:00', end: '13:30', enabled: true },
         { id: 'dinner', label: 'شام و استراحت شب', start: '19:00', end: '20:00', enabled: true },
         { id: 'nap', label: 'چرت کوتاه عصر', start: '15:30', end: '16:15', enabled: false }
+      ],
+      rest_routines: [
+        { id: 'rr_1', label: 'روتین استراحت شب', start: '21:15', end: '21:55', enabled: false, item_id: '', task_title: 'مطالعه آزاد / کتاب' }
       ]
     },
     balanced: {
@@ -4448,6 +4691,9 @@
         { id: 'lunch', label: 'ناهار و استراحت ظهر', start: '13:00', end: '14:15', enabled: true },
         { id: 'dinner', label: 'شام و استراحت شب', start: '20:00', end: '21:00', enabled: true },
         { id: 'nap', label: 'چرت کوتاه عصر', start: '16:00', end: '16:45', enabled: false }
+      ],
+      rest_routines: [
+        { id: 'rr_1', label: 'روتین استراحت شب', start: '22:30', end: '23:15', enabled: false, item_id: '', task_title: 'مطالعه آزاد / کتاب' }
       ]
     },
     night_owl: {
@@ -4457,6 +4703,9 @@
         { id: 'lunch', label: 'ناهار', start: '14:00', end: '15:00', enabled: true },
         { id: 'dinner', label: 'شام و استراحت', start: '21:00', end: '22:00', enabled: true },
         { id: 'nap', label: 'استراحت عصر', start: '17:30', end: '18:15', enabled: false }
+      ],
+      rest_routines: [
+        { id: 'rr_1', label: 'روتین آرامش پیش از خواب', start: '01:15', end: '01:55', enabled: false, item_id: '', task_title: 'مطالعه آزاد / پادکست' }
       ]
     },
     worker: {
@@ -4466,16 +4715,22 @@
         { id: 'work', label: 'ساعت کاری اصلی', start: '08:30', end: '17:00', enabled: true },
         { id: 'dinner', label: 'شام و استراحت', start: '20:00', end: '21:00', enabled: true },
         { id: 'lunch', label: 'ناهار', start: '13:00', end: '14:00', enabled: false }
+      ],
+      rest_routines: [
+        { id: 'rr_1', label: 'روتین استراحت شب', start: '22:30', end: '23:15', enabled: false, item_id: '', task_title: 'مطالعه آزاد / کتاب' }
       ]
     }
   };
   const PEAK_LABELS_FA = { morning: '🌅 صبح', afternoon: '☀️ ظهر و عصر', evening: '🌆 عصر و شب', night: '🦉 شب‌کاری', morning_evening: '⚖️ صبح و عصر' };
 
   let LS_DRAFT_BUFFERS = [];
+  let LS_DRAFT_REST_ROUTINES = [];
   let LS_DRAFT_PRESET = 'balanced';
 
   function getActiveLifestyle() {
     if (STATE && STATE.lifestyle) return STATE.lifestyle;
+    const localLs = loadLifestyleLocal();
+    if (localLs) return localLs;
     return { ...UI_LIFESTYLE_PRESETS.balanced, configured: false };
   }
 
@@ -4485,16 +4740,21 @@
     const ls = getActiveLifestyle();
     const prObj = UI_LIFESTYLE_PRESETS[ls.preset] || UI_LIFESTYLE_PRESETS.balanced;
     const activeBufs = (ls.buffers || []).filter(b => b.enabled).map(b => `${b.label} (${b.start}-${b.end})`).join(' • ');
+    const activeRRs = (ls.rest_routines || []).filter(r => r.enabled).map(r => `${r.task_title || r.label} (${r.start}-${r.end})`).join(' • ');
     el.innerHTML =
       `<div>الگو: <b style="color:var(--text);">${escapeHtml(prObj.label)}</b> | بیداری: <b class="ltr" style="color:var(--primary);">${escapeHtml(ls.wake_hhmm)} → ${escapeHtml(ls.sleep_hhmm)}</b></div>` +
       `<div>اوج تمرکز: <b style="color:var(--cyan);">${PEAK_LABELS_FA[ls.peak] || ls.peak}</b> | پارت <b>${ls.block_min}د</b> + استراحت <b>${ls.break_min}د</b></div>` +
-      `<div>بافرهای فعال: <b>${escapeHtml(activeBufs || 'بدون بافر ثابت')}</b></div>`;
+      `<div>بافرهای فعال: <b>${escapeHtml(activeBufs || 'بدون بافر ثابت')}</b></div>` +
+      `<div>🌿 روتین‌های استراحت: <b style="color:#c084fc;">${escapeHtml(activeRRs || 'تعریف نشده')}</b></div>`;
   }
 
   function openLifestyleModal() {
     const ls = getActiveLifestyle();
     LS_DRAFT_PRESET = ls.preset || 'balanced';
     LS_DRAFT_BUFFERS = (ls.buffers || []).map(b => ({ ...b }));
+    LS_DRAFT_REST_ROUTINES = (ls.rest_routines && ls.rest_routines.length)
+      ? ls.rest_routines.map(r => ({ ...r }))
+      : (UI_LIFESTYLE_PRESETS[LS_DRAFT_PRESET] || UI_LIFESTYLE_PRESETS.balanced).rest_routines.map(r => ({ ...r }));
     document.getElementById('lsWake').value = ls.wake_hhmm || '08:30';
     document.getElementById('lsSleep').value = ls.sleep_hhmm || '23:30';
     document.getElementById('lsPeak').value = ls.peak || 'morning_evening';
@@ -4502,6 +4762,7 @@
     document.getElementById('lsBreakMin').value = String(ls.break_min || 15);
     document.querySelectorAll('#lsPresetsGrid .ls-preset-card').forEach(c => c.classList.toggle('active', c.dataset.preset === LS_DRAFT_PRESET));
     renderLifestyleBuffersList();
+    renderRestRoutinesList();
     openModal('lifestyleModal');
   }
 
@@ -4511,6 +4772,9 @@
     if (!p) return;
     LS_DRAFT_PRESET = presetKey;
     LS_DRAFT_BUFFERS = p.buffers.map(b => ({ ...b }));
+    if (!LS_DRAFT_REST_ROUTINES.some(r => r.enabled)) {
+      LS_DRAFT_REST_ROUTINES = (p.rest_routines || []).map(r => ({ ...r }));
+    }
     document.getElementById('lsWake').value = p.wake_hhmm;
     document.getElementById('lsSleep').value = p.sleep_hhmm;
     document.getElementById('lsPeak').value = p.peak;
@@ -4518,6 +4782,7 @@
     document.getElementById('lsBreakMin').value = String(p.break_min);
     document.querySelectorAll('#lsPresetsGrid .ls-preset-card').forEach(c => c.classList.toggle('active', c.dataset.preset === presetKey));
     renderLifestyleBuffersList();
+    renderRestRoutinesList();
   }
 
   function renderLifestyleBuffersList() {
@@ -4542,6 +4807,51 @@
     renderLifestyleBuffersList();
   }
 
+  function renderRestRoutinesList() {
+    const box = document.getElementById('lsRestRoutinesList');
+    if (!box) return;
+    if (!LS_DRAFT_REST_ROUTINES.length) {
+      box.innerHTML = '<div style="font-size:11.5px; color:var(--muted); text-align:center; padding:8px;">بازه استراحتی نداری؛ با «+ بازه استراحت» مثلاً مطالعه کتاب شبانه را تعریف کن.</div>';
+      return;
+    }
+    const activeItems = getAllWorkItems().filter(isItemActive);
+    box.innerHTML = LS_DRAFT_REST_ROUTINES.map((r, i) => {
+      const opts = `<option value="">-- متن دلخواه پایین --</option>` + activeItems.map(w =>
+        `<option value="${w.item_id}" ${r.item_id === w.item_id ? 'selected' : ''}>${escapeHtml(w.title)} (${escapeHtml(w.goal_title)})</option>`
+      ).join('');
+      return `
+        <div class="ls-rr-card">
+          <div class="ls-rr-top">
+            <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="LS_DRAFT_REST_ROUTINES[${i}].enabled=this.checked" style="width:16px; height:16px; accent-color:#c084fc;" />
+            <input type="text" dir="rtl" value="${escapeHtml(r.label)}" oninput="LS_DRAFT_REST_ROUTINES[${i}].label=this.value" placeholder="مثلاً استراحت شب" />
+            <input id="lsRrS_${i}" type="text" readonly class="picker-field" dir="ltr" value="${escapeHtml(r.start)}" onclick="openTimePicker('lsRrS_${i}', function(){ LS_DRAFT_REST_ROUTINES[${i}].start=document.getElementById('lsRrS_${i}').value; })" />
+            <input id="lsRrE_${i}" type="text" readonly class="picker-field" dir="ltr" value="${escapeHtml(r.end)}" onclick="openTimePicker('lsRrE_${i}', function(){ LS_DRAFT_REST_ROUTINES[${i}].end=document.getElementById('lsRrE_${i}').value; })" />
+            <button class="mini-btn del" style="padding:4px 6px;" onclick="LS_DRAFT_REST_ROUTINES.splice(${i},1); renderRestRoutinesList();">✕</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <select onchange="onRestRoutineItemChange(${i}, this.value)">${opts}</select>
+            <input type="text" dir="rtl" value="${escapeHtml(r.task_title || '')}" oninput="LS_DRAFT_REST_ROUTINES[${i}].task_title=this.value" placeholder="یا نام فعالیت (مثلاً کتاب‌خوانی)" />
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function onRestRoutineItemChange(idx, itemId) {
+    LS_DRAFT_REST_ROUTINES[idx].item_id = itemId;
+    if (itemId) {
+      const w = getAllWorkItems().find(x => x.item_id === itemId);
+      if (w) LS_DRAFT_REST_ROUTINES[idx].task_title = w.title;
+      LS_DRAFT_REST_ROUTINES[idx].enabled = true;
+      renderRestRoutinesList();
+    }
+  }
+
+  function addRestRoutineDraft() {
+    if (LS_DRAFT_REST_ROUTINES.length >= 4) return toast('حداکثر ۴ روتین استراحت قابل تعریف است');
+    LS_DRAFT_REST_ROUTINES.push({ id: 'rr_' + Date.now().toString().slice(-4), label: 'روتین استراحت', start: '22:00', end: '22:45', enabled: true, item_id: '', task_title: 'مطالعه کتاب آزاد' });
+    renderRestRoutinesList();
+  }
+
   function saveLifestyleUi(andPlanToday) {
     haptic('medium');
     const payload = {
@@ -4552,25 +4862,24 @@
       peak: document.getElementById('lsPeak').value || 'morning_evening',
       block_min: Number(document.getElementById('lsBlockMin').value) || 75,
       break_min: Number(document.getElementById('lsBreakMin').value) || 15,
-      buffers: LS_DRAFT_BUFFERS.map(b => ({ ...b }))
+      buffers: LS_DRAFT_BUFFERS.map(b => ({ ...b })),
+      rest_routines: LS_DRAFT_REST_ROUTINES.map(r => ({ ...r }))
     };
     STATE.lifestyle = payload;
+    saveLifestyleLocal(payload);
     closeModal('lifestyleModal');
     renderProfileLifestyleSummary();
     enqueueSyncOp('save_lifestyle_profile', { payload });
     if (andPlanToday) {
       executeClientDayPlanNow();
     } else {
-      toast('🧭 ریتم روزانه ذخیره شد ✓');
+      toast('🧭 ریتم روزانه و روتین استراحت ذخیره شد ✓');
     }
   }
 
+  // دکمه «✨ چیدمان امروز» همیشه ۱-کلیکی و ۲ میلی‌ثانیه‌ای اجرا می‌شود (هرگز مودال ریتم را خودکار باز نمی‌کند!)
   function runAutoPlanToday() {
     if (!STATE) return;
-    if (!STATE.lifestyle || !STATE.lifestyle.configured) {
-      openLifestyleModal();
-      return;
-    }
     executeClientDayPlanNow();
   }
 
@@ -4647,60 +4956,68 @@
       freeSlots = subtractSlotsUi(freeSlots, bS, bE);
     });
 
-    // ۳) گردآوری کاندیداها + عادت‌های زمان‌دار
+    // ۳) زمان‌بندی «روتین استراحت» طراحی‌شده توسط کاربر (سر ساعت خودش، مستقل از فشار کارها و ظرفیت مطالعه)
     const scheduled = [];
-    const activeCandidates = [], timeBoundHabits = [];
+    const itemById = {};
+    getAllWorkItems().forEach(w => { itemById[w.item_id] = w; });
+
+    (ls.rest_routines || []).forEach(rr => {
+      if (!rr || !rr.enabled) return;
+      let rS = hhmmToMin(rr.start), rE = hhmmToMin(rr.end);
+      if (rE <= rS) rE += 1440;
+      if (crossesMid && rS < wakePref && rS < nightEndMin) { rS += 1440; rE += 1440; }
+      if (rE <= dayStartAbs) return;
+      const linked = rr.item_id ? itemById[rr.item_id] : null;
+      const rrTitle = linked ? `${linked.title} (${linked.item_id})` : (rr.task_title || rr.label || 'روتین استراحت');
+      scheduled.push({ s: Math.max(dayStartAbs, rS), e: rE, title: rrTitle, notes: rr.label || 'روتین استراحت', isRest: true });
+      freeSlots = subtractSlotsUi(freeSlots, rS - 5, rE + 5);
+    });
+
+    // ۴) دسته‌بندی ترکیبی ۳-قاعده‌ای (فوری‌ها + تغذیه غول‌های سنگین >= 0.5h/روز + بستن یک‌ضرب کارهای کوچک + آبشاری سررسید)
+    const tier1Urgent = [], tier2Giants = [], tier3NearSmall = [], tier4Waterfall = [], tier5Flexible = [];
     (STATE.goals || []).filter(g => g.status === 'فعال').forEach(g => {
       const subs = (g.work_items || []).filter(w => w.status === 'فعال');
+      const isMilestone = (g.goal_type === 'آزمون ماک' || g.goal_type === 'درس / امتحان پایان‌ترم');
       const entries = subs.length
-        ? subs.map(w => ({
-            title: `${w.title} (${w.item_id})`, rawTitle: w.title, goalTitle: g.title, prio: g.priority,
-            notes: (g.notes || '') + ' ' + w.title, daysLeft: w.days_left !== null ? w.days_left : g.days_left,
-            inGrace: Boolean(w.in_grace), graceDays: w.grace_days || 0, reqDaily: w.required_daily_hrs || 0,
-            trackMode: w.track_mode || g.track_mode, weeklyTarget: w.weekly_target_hrs || 0, weeklyDone: w.weekly_done_hrs || 0
-          }))
+        ? subs.map(w => {
+            const dLeft = w.days_left !== null && w.days_left !== undefined ? w.days_left : g.days_left;
+            const remH = (w.est_remaining_calendar_hrs !== null && w.est_remaining_calendar_hrs !== undefined)
+              ? Math.max(0.5, Number(w.est_remaining_calendar_hrs))
+              : Math.max(0.5, (Number(w.est_hours) || 3) - (Number(w.focused_hours) || 0));
+            return {
+              title: `${w.title} (${w.item_id})`, remHrs: +remH.toFixed(1), daysLeft: dLeft,
+              inGrace: Boolean(w.in_grace), trackMode: w.track_mode || g.track_mode,
+              weeklyTarget: w.weekly_target_hrs || 0, weeklyDone: w.weekly_done_hrs || 0, isEmptyMilestone: false
+            };
+          })
         : [{
-            title: g.title, rawTitle: g.title, goalTitle: g.title, prio: g.priority, notes: g.notes || '',
-            daysLeft: g.days_left, inGrace: Boolean(g.in_grace), graceDays: g.grace_days || 0,
-            reqDaily: g.required_daily_hrs || 0, trackMode: g.track_mode,
-            weeklyTarget: g.weekly_target_hrs || 0, weeklyDone: g.weekly_done_hrs || 0
+            title: g.title, remHrs: +Math.max(1, (Number(g.est_hours) || 10) - (Number(g.done_hours) || 0)).toFixed(1),
+            daysLeft: g.days_left, inGrace: Boolean(g.in_grace), trackMode: g.track_mode,
+            weeklyTarget: g.weekly_target_hrs || 0, weeklyDone: g.weekly_done_hrs || 0, isEmptyMilestone: isMilestone
           }];
 
       entries.forEach(en => {
-        const txt = en.rawTitle + ' ' + en.goalTitle + ' ' + en.notes;
-        if (/کتاب|رمان|مطالعه شب/.test(txt) && /شب|رمان/.test(txt)) {
-          timeBoundHabits.push({ ...en, prefStart: Math.max(dayStartAbs, sleepAbs - 60), prefDur: 45, habitNote: 'عادت پیش از خواب' });
-          return;
-        }
-        let score = 10;
-        if (en.inGrace) score += 120;
-        if (en.daysLeft !== null && en.daysLeft >= 0) {
-          if (en.daysLeft <= 2) score += 100;
-          else if (en.daysLeft <= 6) score += 75;
-          else if (en.daysLeft <= 14) score += 45;
-          else score += 20;
-          if (en.graceDays === 0) score += 12;
-        }
-        if (en.trackMode === 'weekly' && en.weeklyTarget > en.weeklyDone) score += 30;
-        if (en.prio === 'بسیار بالا') score += 22;
-        else if (en.prio === 'بالا') score += 14;
-        else if (en.prio === 'شناور' || en.prio === 'عادت') score -= 8;
-        score += Math.min(35, Math.round((en.reqDaily || 0) * 12));
-        activeCandidates.push({ ...en, score });
+        const share = (en.daysLeft !== null && en.daysLeft !== undefined && en.daysLeft >= 0) ? +(en.remHrs / Math.max(1, en.daysLeft)).toFixed(2) : 0;
+        // حذف آزمون‌ها و رویدادهای خالیِ دور (>۲۱ روز با سهم ناچیز) از برنامه امروز
+        if (en.isEmptyMilestone && en.daysLeft !== null && en.daysLeft > 21 && share < 0.5) return;
+
+        const cand = { ...en, dailyShare: share, isHeavy: share >= 0.5 && en.remHrs > 3, isSmall: en.remHrs <= 3 };
+        if (cand.inGrace || (cand.daysLeft !== null && cand.daysLeft !== undefined && cand.daysLeft <= 7)) tier1Urgent.push(cand);
+        else if (cand.daysLeft !== null && cand.daysLeft !== undefined && cand.daysLeft > 7) {
+          if (cand.isHeavy) tier2Giants.push(cand);
+          else if (cand.isSmall && cand.daysLeft <= 14) tier3NearSmall.push(cand);
+          else if (cand.daysLeft <= 35 || share >= 0.25) tier4Waterfall.push(cand);
+        } else tier5Flexible.push(cand);
       });
     });
-    activeCandidates.sort((a, b) => b.score - a.score);
 
-    // ۴) رزرو عادت پیش از خواب
-    if (timeBoundHabits.length > 0) {
-      const hb = timeBoundHabits[0];
-      if (freeSlots.some(sl => sl.s <= hb.prefStart && sl.e >= hb.prefStart + hb.prefDur)) {
-        scheduled.push({ s: hb.prefStart, e: hb.prefStart + hb.prefDur, title: hb.title, notes: hb.habitNote, isHabit: true });
-        freeSlots = subtractSlotsUi(freeSlots, hb.prefStart - 10, hb.prefStart + hb.prefDur + 10);
-      }
-    }
+    tier1Urgent.sort((a, b) => (a.daysLeft - b.daysLeft) || (b.dailyShare - a.dailyShare));
+    tier2Giants.sort((a, b) => (b.dailyShare - a.dailyShare) || (a.daysLeft - b.daysLeft));
+    tier3NearSmall.sort((a, b) => a.daysLeft - b.daysLeft);
+    tier4Waterfall.sort((a, b) => (a.daysLeft - b.daysLeft) || (b.dailyShare - a.dailyShare));
+    tier5Flexible.sort((a, b) => ((b.weeklyTarget - b.weeklyDone) - (a.weeklyTarget - a.weeklyDone)));
 
-    // ۵) برش به پارت‌های استاندارد کاربر + اولویت بازه اوج تمرکز (Peak) + پر کردن وقت آزاد با اولویت پایین‌تر
+    // ۵) برش به پارت‌های استاندارد کاربر
     const blockMin = Math.min(120, Math.max(30, Number(ls.block_min) || 75));
     const breakMin = Math.min(45, Math.max(5, Number(ls.break_min) || 15));
     const st = STATE.stats || {};
@@ -4736,34 +5053,41 @@
     }
 
     const usedCount = {};
-    let pickCursor = 0;
-    const pickCand = (preferLow) => {
-      if (!activeCandidates.length) return null;
-      const pool = preferLow
-        ? activeCandidates.slice().reverse().filter(c => (usedCount[c.title] || 0) === 0).concat(activeCandidates)
-        : activeCandidates;
-      for (let k = 0; k < pool.length; k++) {
-        const c = pool[(pickCursor + k) % pool.length];
-        const lim = c.score >= 80 ? 3 : (c.score >= 45 ? 2 : 1);
-        if ((usedCount[c.title] || 0) < lim) {
-          pickCursor = (pickCursor + k + 1) % pool.length;
-          usedCount[c.title] = (usedCount[c.title] || 0) + 1;
-          return c;
+    const pickFromPools = (pools) => {
+      for (let p = 0; p < pools.length; p++) {
+        const list = pools[p];
+        for (let i = 0; i < list.length; i++) {
+          const c = list[i];
+          const maxBlocks = c.isSmall ? 1 : Math.max(1, Math.min(3, Math.ceil((c.dailyShare * 60) / blockMin)));
+          if ((usedCount[c.title] || 0) < maxBlocks) {
+            usedCount[c.title] = (usedCount[c.title] || 0) + 1;
+            return c;
+          }
         }
       }
-      const fb = activeCandidates[pickCursor % activeCandidates.length];
-      pickCursor++;
+    const allOrdered = tier1Urgent.concat(tier2Giants, tier3NearSmall, tier4Waterfall, tier5Flexible);
+    const stillNeeded = allOrdered.filter(c => ((usedCount[c.title] || 0) * blockMin) < (c.remHrs * 60));
+    const fbPool = stillNeeded.length ? stillNeeded : allOrdered;
+    if (!fbPool.length) return null;
+    const minUsed = Math.min.apply(null, fbPool.map(c => usedCount[c.title] || 0));
+    const fb = fbPool.find(c => (usedCount[c.title] || 0) === minUsed) || fbPool[0];
+      usedCount[fb.title] = (usedCount[fb.title] || 0) + 1;
       return fb;
     };
 
-    chosenSlots.forEach((sl, idx) => {
-      const isSpare = (!sl.isPeak && idx >= Math.ceil(chosenSlots.length * 0.72));
-      const cand = pickCand(isSpare);
+    chosenSlots.forEach(sl => {
+      const cand = sl.isPeak
+        ? pickFromPools([tier1Urgent, tier2Giants, tier3NearSmall, tier4Waterfall, tier5Flexible])
+        : pickFromPools([tier1Urgent, tier3NearSmall, tier2Giants, tier4Waterfall, tier5Flexible]);
       if (!cand) return;
-      const dlNote = cand.daysLeft !== null && cand.daysLeft >= 0
-        ? `مانده تا ددلاین: ${cand.daysLeft} روز`
-        : (cand.trackMode === 'weekly' ? 'پیشبرد سهمیه هفتگی' : (sl.isPeak ? 'بازه اوج تمرکز' : 'پیشبرد هدف (وقت آزاد)'));
-      scheduled.push({ s: sl.s, e: sl.e, title: cand.title, notes: dlNote, isHabit: false });
+      let noteTxt = '';
+      if (cand.inGrace) noteTxt = 'دوره تاخیر مجاز (فوری)';
+      else if (cand.daysLeft !== null && cand.daysLeft <= 7) noteTxt = `سررسید نزدیک (${cand.daysLeft} روز مانده)`;
+      else if (cand.isHeavy) noteTxt = `پیشبرد تدریجی کار سنگین (سهم ${cand.dailyShare}h/روز)`;
+      else if (cand.isSmall && cand.daysLeft !== null) noteTxt = `بستن یک‌ضرب (${cand.daysLeft} روز تا سررسید)`;
+      else if (cand.daysLeft !== null) noteTxt = `مانده تا سررسید: ${cand.daysLeft} روز`;
+      else noteTxt = 'پیشبرد هدف';
+      scheduled.push({ s: sl.s, e: sl.e, title: cand.title, notes: noteTxt, isRest: false });
     });
 
     scheduled.sort((a, b) => a.s - b.s);
@@ -4777,13 +5101,13 @@
       const eStr = minToHHMMUi(isNext ? b.e - 1440 : Math.min(1439, b.e));
       return {
         event_id: baseId + String(idx) + Math.floor(Math.random() * 9),
-        source: 'AI Planner', layer: 'Study', color: '', title: b.title, notes: b.notes || '',
+        source: b.isRest ? 'Rest Routine' : 'AI Planner',
+        layer: 'Study', color: b.isRest ? 'rest' : '', title: b.title, notes: b.notes || '',
         done: false, date: dtIso, jalali: isoToJalaliUi(dtIso),
         start_time: sStr, end_time: eStr, start: dtIso + ' ' + sStr, end: dtIso + ' ' + eStr
       };
     });
 
-    // جایگزینی آنی در STATE (۰.۰۰۲ ثانیه!) و ارسال یکجای Batch در پس‌زمینه
     STATE.events = (STATE.events || []).filter(e => {
       if (e.layer === 'Fixed') return true;
       if (e.date === todayIso) return false;
@@ -4797,14 +5121,19 @@
       STATE.stats.todayRealizationPct = Math.round(((STATE.stats.todayActualHrs || 0) / plannedHrs) * 100);
     }
 
+    const studyCnt = newEvents.filter(x => x.source !== 'Rest Routine').length;
+    const restCnt = newEvents.length - studyCnt;
     renderWeeklyCalendar(false);
     renderWaterTank();
-    toast(`✨ برنامه امروز (${plannedHrs} ساعت در ${newEvents.length} پارت) آنی چیده شد!`);
+    toast(`✨ برنامه امروز (${plannedHrs} ساعت در ${studyCnt} پارت${restCnt ? ` + ${restCnt} استراحت` : ''}) آنی چیده شد!`);
     enqueueSyncOp('apply_day_plan', {
       payload: {
         date_iso: todayIso, next_day_iso: tomorrowIso, night_end_min: nightEndMin,
         total_planned_hrs: plannedHrs,
-        blocks: newEvents.map(ev => ({ event_id: ev.event_id, date: ev.date, start_time: ev.start_time, end_time: ev.end_time, title: ev.title, notes: ev.notes }))
+        blocks: newEvents.map(ev => ({
+          event_id: ev.event_id, date: ev.date, start_time: ev.start_time, end_time: ev.end_time,
+          title: ev.title, notes: ev.notes, source: ev.source, color: ev.color, is_rest: ev.source === 'Rest Routine'
+        }))
       }
     });
   }
@@ -4831,12 +5160,17 @@
     openModal('goalModal');
   }
 
-  async function submitGoal() {
+  function submitGoal() {
+    const editId = document.getElementById('gEditId').value;
     const dl = document.getElementById('gDeadline').value.trim();
+    const title = document.getElementById('gTitle').value.trim();
+    if (!title) return toast('عنوان هدف را بنویس');
+
+    const goalId = editId || ('GL' + String(Date.now()).slice(-6));
+    const megaId = document.getElementById('gMega').value;
+    const mObj = (STATE.megaGoals || []).find(m => m.mega_id === megaId) || { title: 'عمومی', icon: '🎯', domain: 'academic', color: '#10b981' };
     const payload = {
-      id: document.getElementById('gEditId').value || undefined,
-      mega_id: document.getElementById('gMega').value,
-      title: document.getElementById('gTitle').value.trim(),
+      id: goalId, mega_id: megaId, title,
       goal_type: document.getElementById('gType').value,
       deadline: dl,
       track_mode: dl ? document.getElementById('gTrackMode').value : (document.getElementById('gTrackMode').value === 'weekly' ? 'weekly' : 'flexible'),
@@ -4850,10 +5184,23 @@
       notes: document.getElementById('gNotes').value.trim(),
       status: 'فعال'
     };
-    if (!payload.title) return toast('عنوان هدف را بنویس');
-    closeModal('goalModal'); showLoader('در حال ذخیره هدف...');
-    try { await apiPost('upsert_goal', { payload }); toast('هدف ذخیره شد ✓'); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+
+    closeModal('goalModal');
+    haptic('light');
+    if (!STATE.goals) STATE.goals = [];
+    const existing = STATE.goals.find(x => x.id === goalId);
+    if (existing) {
+      Object.assign(existing, payload, { category: mObj.title, mega_title: mObj.title, mega_icon: mObj.icon, mega_domain: mObj.domain, mega_color: mObj.color });
+    } else {
+      STATE.goals.push({
+        ...payload, category: mObj.title, mega_title: mObj.title, mega_icon: mObj.icon, mega_domain: mObj.domain, mega_color: mObj.color,
+        done_hours: 0, work_items: [], days_left: calcDaysLeftLocal(dl), deadline_pressure: dl ? '🟢 عادی' : '⚪ شناور'
+      });
+    }
+    rebuildLocalDerivedExamsAndDeadlines();
+    renderRoadmap(); renderExams(); renderWeeklyCalendar(false); populateSelects();
+    toast('هدف ذخیره شد ✓');
+    enqueueSyncOp('upsert_goal', { payload });
   }
 
   const UI_MEGA_COLORS = ['#06b6d4', '#10b981', '#a855f7', '#f97316', '#f43f5e', '#eab308', '#3b82f6', '#ec4899'];
@@ -4876,18 +5223,28 @@
     openModal('megaGoalModal');
   }
 
-  async function submitMegaGoal() {
+  function submitMegaGoal() {
     const title = document.getElementById('mgTitle').value.trim();
     if (!title) return toast('عنوان حوزه را بنویس');
+    const editId = document.getElementById('mgEditId').value;
+    const megaId = editId || ('MGL' + String(Date.now()).slice(-5));
     const payload = {
-      mega_id: document.getElementById('mgEditId').value || undefined,
-      title, icon: document.getElementById('mgIcon').value,
-      domain: document.getElementById('mgDomain').value,
-      color: document.getElementById('mgColor').value
+      mega_id: megaId, title, icon: document.getElementById('mgIcon').value,
+      domain: document.getElementById('mgDomain').value, color: document.getElementById('mgColor').value
     };
-    closeModal('megaGoalModal'); showLoader('در حال ذخیره حوزه...');
-    try { await apiPost('upsert_mega_goal', { payload }); toast('حوزه ذخیره شد ✓'); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+    closeModal('megaGoalModal');
+    haptic('light');
+    if (!STATE.megaGoals) STATE.megaGoals = [];
+    const ex = STATE.megaGoals.find(x => x.mega_id === megaId);
+    if (ex) {
+      Object.assign(ex, payload);
+      (STATE.goals || []).forEach(g => { if (g.mega_id === megaId) { g.mega_title = title; g.mega_icon = payload.icon; g.mega_color = payload.color; g.mega_domain = payload.domain; } });
+    } else {
+      STATE.megaGoals.push({ ...payload, status: 'فعال', total_hours: 0, week_hours: 0, week_share_pct: 0, active_goals_count: 0 });
+    }
+    renderRoadmap(); populateSelects(); renderWaterTank();
+    toast('حوزه ذخیره شد ✓');
+    enqueueSyncOp('upsert_mega_goal', { payload });
   }
 
   function openArchiveGoalModal(goalId) {
@@ -4895,7 +5252,7 @@
     if (!g) return;
     document.getElementById('arcGoalId').value = g.id;
     document.getElementById('arcGoalDesc').innerHTML =
-      `هدف <b>«${escapeHtml(g.title)}»</b> و تمام بخش‌های زیرمجموعه‌اش با <b>همین درصد پیشرفت واقعی</b> فریز و بایگانی می‌شوند (تمام ساعاتت در آمار کل و تگ‌های درسی حفظ می‌ماند).`;
+      `هدف <b>«${escapeHtml(g.title)}»</b> و تمام بخش‌های زیرمجموعه‌اش با <b>همین درصد پیشرفت واقعی</b> فریز و بایگانی می‌شوند (تمام ساعاتت در آمار کل و تگ‌های موضوعی حفظ می‌ماند).`;
     const incomplete = (g.work_items || []).filter(w => w.status === 'فعال' && (w.progress_pct === null || w.progress_pct < 100));
     const wrap = document.getElementById('arcRolloverWrap');
     if (incomplete.length) {
@@ -4907,7 +5264,7 @@
         </label>`).join('');
       const otherActive = (STATE.goals || []).filter(x => x.status === 'فعال' && x.id !== g.id);
       document.getElementById('arcTargetGoal').innerHTML =
-        `<option value="__new__">➕ ساخت هدف بعدی (مثلاً ماک بعدی)</option>` +
+        `<option value="__new__">➕ ساخت هدف بعدی (مثلاً مرحله بعدی)</option>` +
         otherActive.map(x => `<option value="${x.id}">${escapeHtml(x.mega_icon || '')} ${escapeHtml(x.title)}</option>`).join('');
       document.getElementById('arcNewGoalTitle').value = '';
       document.getElementById('arcNewGoalDl').value = '';
@@ -4920,28 +5277,50 @@
     document.getElementById('arcNewGoalWrap').style.display = document.getElementById('arcTargetGoal').value === '__new__' ? 'grid' : 'none';
   }
 
-  async function confirmArchiveGoal() {
+  function confirmArchiveGoal() {
     const gid = document.getElementById('arcGoalId').value;
     const chks = Array.from(document.querySelectorAll('.arc-roll-chk:checked')).map(c => c.value);
     const tVal = document.getElementById('arcTargetGoal').value;
+    const newGoalId = (chks.length && tVal === '__new__') ? ('GL' + String(Date.now()).slice(-6)) : '';
+    const newGoalTitle = (chks.length && tVal === '__new__') ? (document.getElementById('arcNewGoalTitle').value.trim() || 'ادامه / جبرانی') : '';
+    const newGoalDl = (chks.length && tVal === '__new__') ? document.getElementById('arcNewGoalDl').value.trim() : '';
+
     const payload = {
       goal_id: gid, rollover_item_ids: chks,
       target_goal_id: (chks.length && tVal !== '__new__') ? tVal : '',
-      new_target_goal_title: (chks.length && tVal === '__new__') ? (document.getElementById('arcNewGoalTitle').value.trim() || 'ادامه / جبرانی') : '',
-      new_target_goal_deadline: (chks.length && tVal === '__new__') ? document.getElementById('arcNewGoalDl').value.trim() : ''
+      new_target_goal_id: newGoalId,
+      new_target_goal_title: newGoalTitle,
+      new_target_goal_deadline: newGoalDl
     };
-    closeModal('archiveGoalModal'); showLoader('در حال بایگانی هدف و ذخیره کارنامه...');
-    try { const r = await apiPost('archive_goal', { payload }); toast(r.message); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+    closeModal('archiveGoalModal');
+    haptic('medium');
+    const g = (STATE.goals || []).find(x => x.id === gid);
+    if (g) {
+      g.status = 'بایگانی';
+      (g.work_items || []).forEach(w => {
+        if (w.status === 'فعال') {
+          w.status = 'بایگانی';
+          w.close_note = w.progress_pct !== null ? `بسته‌شده همراه با ${g.title} (${w.progress_pct}٪)` : `بسته‌شده همراه با ${g.title}`;
+        }
+      });
+    }
+    rebuildLocalDerivedExamsAndDeadlines();
+    renderRoadmap(); renderExams(); renderWeeklyCalendar(false); renderHotTimerQuickChips(); populateSelects();
+    toast('🏁 هدف بایگانی شد ✓');
+    enqueueSyncOp('archive_goal', { payload, want_dashboard: chks.length > 0 });
   }
 
-  async function reopenGoalUi(goalId) {
-    showLoader('در حال بازگشایی هدف...');
-    try { await apiPost('reopen_goal', { goal_id: goalId }); toast('هدف دوباره فعال شد ✓'); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+  function reopenGoalUi(goalId) {
+    haptic('light');
+    const g = (STATE.goals || []).find(x => x.id === goalId);
+    if (g) g.status = 'فعال';
+    rebuildLocalDerivedExamsAndDeadlines();
+    renderRoadmap(); renderExams(); renderWeeklyCalendar(false); populateSelects();
+    toast('هدف دوباره فعال شد ✓');
+    enqueueSyncOp('reopen_goal', { goal_id: goalId });
   }
 
-  // 30-Second Quick Tree Re-org Wizard
+  // 30-Second Quick Tree Re-org Wizard (Instant Local-First!)
   let WIZ_MEGAS = [];
   function openTreeWizard() {
     WIZ_MEGAS = (STATE.megaGoals || []).map(m => ({ ...m }));
@@ -4961,34 +5340,49 @@
         </select>
       </div>`).join('') : '<div class="empty">هنوز هدفی نداری؛ می‌تونی از چت نبض بخوای برات بسازه!</div>';
   }
-  async function wizQuickAddMega() {
+  function wizQuickAddMega() {
     const title = document.getElementById('wizNewMegaTitle').value.trim();
     if (!title) return toast('نام حوزه را بنویس');
     document.getElementById('wizNewMegaTitle').value = '';
-    const icon = /ورزش/.test(title) ? '🏃' : (/کنکور/.test(title) ? '🚀' : (/دانشگاه/.test(title) ? '🎓' : '🌱'));
-    const domain = /ورزش/.test(title) ? 'sport' : (/دانشگاه|کنکور/.test(title) ? 'academic' : 'free_study');
-    showLoader('در حال افزودن حوزه...');
-    try {
-      const r = await apiPost('upsert_mega_goal', { payload: { title, icon, domain } });
-      WIZ_MEGAS = (STATE.megaGoals || []).map(m => ({ ...m }));
-      renderWizardUi();
-      toast('اضافه شد ✓');
-    } catch(e){ toast(e.message); } finally { hideLoader(); }
+    const icon = /ورزش/.test(title) ? '🏃' : (/کنکور|آزمون/.test(title) ? '🚀' : (/دانشگاه|تحصیل/.test(title) ? '🎓' : '🌱'));
+    const domain = /ورزش/.test(title) ? 'sport' : (/دانشگاه|کنکور|تحصیل/.test(title) ? 'academic' : 'free_study');
+    const used = new Set((STATE.megaGoals || []).map(x => String(x.color || '').toLowerCase()));
+    const color = UI_MEGA_COLORS.find(c => !used.has(c)) || '#f97316';
+    const megaId = 'MGL' + String(Date.now()).slice(-5);
+    const obj = { mega_id: megaId, title, icon, domain, color, status: 'فعال', total_hours: 0, week_hours: 0, week_share_pct: 0, active_goals_count: 0 };
+    STATE.megaGoals.push(obj);
+    WIZ_MEGAS = STATE.megaGoals.map(m => ({ ...m }));
+    renderWizardUi();
+    toast('حوزه اضافه شد ✓');
+    enqueueSyncOp('upsert_mega_goal', { payload: { mega_id: megaId, title, icon, domain, color } });
   }
-  async function submitTreeWizard() {
+  function submitTreeWizard() {
     const rows = Array.from(document.querySelectorAll('#wizGoalsList .wiz-row'));
     const goal_updates = rows.map(r => ({
       goal_id: r.dataset.gid,
       mega_id: r.querySelector('.wiz-mega-sel').value,
       goal_type: r.querySelector('.wiz-type-sel').value
     }));
-    closeModal('treeWizardModal'); showLoader('در حال مرتب‌سازی درخت اهدافت...');
-    try { const r = await apiPost('batch_reorganize_tree', { payload: { goal_updates } }); toast(r.message); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+    closeModal('treeWizardModal');
+    haptic('medium');
+    goal_updates.forEach(u => {
+      const g = (STATE.goals || []).find(x => x.id === u.goal_id);
+      const m = (STATE.megaGoals || []).find(x => x.mega_id === u.mega_id);
+      if (g && m) {
+        g.mega_id = m.mega_id; g.mega_title = m.title; g.mega_icon = m.icon; g.mega_color = m.color; g.mega_domain = m.domain;
+        g.category = m.title; g.goal_type = u.goal_type;
+      }
+    });
+    STATE.needsTreeSetup = false;
+    rebuildLocalDerivedExamsAndDeadlines();
+    renderRoadmap(); renderExams(); populateSelects();
+    toast('🌳 چیدمان حوزه‌ها و اهداف ذخیره شد ✓');
+    enqueueSyncOp('batch_reorganize_tree', { payload: { goal_updates } });
   }
-  async function dismissTreeBannerUi() {
+  function dismissTreeBannerUi() {
     document.getElementById('treeSetupBanner').classList.remove('show');
-    try { await apiPost('dismiss_tree_banner'); STATE.needsTreeSetup = false; } catch(e){}
+    STATE.needsTreeSetup = false;
+    enqueueSyncOp('dismiss_tree_banner');
   }
   function askNabzToBuildTree() {
     switchTab('chat');
@@ -5060,7 +5454,7 @@
     if (!ev) return;
     closeModal('eventModal');
     // تلاش هوشمند برای پیدا کردن بخش مرتبط (مثل (W33) داخل عنوان رویداد)
-    const mId = String(ev.title || '').match(/\b(W\d+)\b/i);
+    const mId = String(ev.title || '').match(/\b(WL?\d+)\b/i);
     if (mId) {
       const wi = getAllWorkItems().find(x => x.item_id.toUpperCase() === mId[1].toUpperCase());
       if (wi) {
@@ -5085,7 +5479,7 @@
     const nonStudyRe = /نماز|ناهار|شام|استراحت|خواب|روتین|حمام|صبحانه|تنفس|سرویس|مسیر|رمان|سریال/;
     let sum = 0;
     (STATE.events || []).forEach(ev => {
-      if (ev.date === todayIso && ev.layer === 'Study' && !nonStudyRe.test(ev.title)) {
+      if (ev.date === todayIso && ev.layer === 'Study' && ev.source !== 'Rest Routine' && ev.color !== 'rest' && !nonStudyRe.test(ev.title)) {
         const dMin = hhmmToMin(ev.end_time) - hhmmToMin(ev.start_time);
         if (dMin > 0) sum += dMin / 60;
       }
