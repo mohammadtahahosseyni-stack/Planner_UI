@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>نبض | دستیار هوشمند مطالعه و رقابت</title>
+  <title>نبض | دستیار هوشمند برنامه‌ریزی و رقابت</title>
   <!-- async تا اگر telegram.org بدون فیلترشکن کند/فیلتر بود صفحه هرگز قفل نشود -->
   <script async src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -283,9 +283,6 @@
     .seg-group { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .seg-btn { font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); cursor: pointer; }
     .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .eng-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
-    .eng-btn.active { background: var(--violet); color: #fff; border-color: var(--violet); }
-
     .load-banner { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 15px; margin-bottom: 13px; }
     .load-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; font-size: 12.5px; }
     .load-track { height: 8px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; }
@@ -293,24 +290,11 @@
     .load-fill.warn { background: linear-gradient(90deg, var(--amber), #fb923c); }
     .load-fill.over { background: linear-gradient(90deg, var(--rose), #fb7185); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 13px; }
     .bento-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .card { background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); min-width: 0; }
     .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .card-head h3 { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .card-sub { font-size: 11px; color: var(--muted); }
-
-    .kpi { position: relative; overflow: hidden; padding: 12px 14px; }
-    .kpi-label { font-size: 11.5px; color: var(--muted); }
-    .kpi-value { font-size: 20px; font-weight: 800; margin: 4px 0 2px; }
-    .kpi-foot { font-size: 10.5px; color: var(--muted); }
-    .kpi-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-
-    .timeline { display: flex; flex-direction: column; gap: 8px; }
-    .event-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; background: var(--bg-soft); border: 1px solid var(--border); border-right: 4px solid var(--cyan); }
-    .event-item.ai-src { border-right-color: var(--primary); }
-    .event-time { min-width: 88px; font-size: 11px; font-weight: 700; color: var(--cyan); text-align: center; background: rgba(6, 182, 212, 0.11); padding: 5px 7px; border-radius: 9px; flex-shrink: 0; }
-    .event-item.ai-src .event-time { color: var(--primary); background: var(--primary-glow); }
 
     .pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill { padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -412,7 +396,6 @@
       .sidebar { display: flex; }
       .bottom-dock { display: none; }
       .main { padding: 18px 24px 36px; }
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
       .bento-grid { grid-template-columns: 1.15fr 1fr; }
       .goals-grid { grid-template-columns: repeat(2, 1fr); }
       .clock-digits { font-size: 24px; }
@@ -463,16 +446,6 @@
     }
     .hm-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
     .hm-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; vertical-align: middle; margin-left: 3px; }
-
-  
-    .event-item.done { opacity: 0.62; }
-    .event-item.done .ev-title-txt { text-decoration: line-through; color: var(--muted); }
-    .ev-chk-btn {
-      width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--border);
-      background: var(--card-solid); color: var(--primary); display: grid; place-items: center;
-      cursor: pointer; font-size: 14px; flex-shrink: 0; transition: all 0.15s ease;
-    }
-    .event-item.done .ev-chk-btn { background: var(--primary); color: #fff; border-color: var(--primary); }
 
   
     /* v5.0 Live Studying Presence Corner Dock (Timer Studio) */
@@ -607,7 +580,7 @@
     }
     body.light .tank-card { background: linear-gradient(155deg, #ffffff, #f0fdfa); }
 
-    .tank-svg-wrap { position: relative; width: 102px; height: 126px; flex-shrink: 0; }
+    .tank-svg-wrap { position: relative; width: 108px; height: 136px; flex-shrink: 0; }
     .tank-svg { width: 100%; height: 100%; overflow: visible; }
     .tank-wave-anim { animation: waveDrift 3.6s ease-in-out infinite alternate; }
     @keyframes waveDrift { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
@@ -662,8 +635,8 @@
       background: var(--bg-soft);
     }
     .wcal-header-row {
-      display: grid; background: var(--card-solid); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 8;
+      display: grid; background: var(--card-solid); border-bottom: 1.5px solid var(--border);
+      position: sticky; top: 0; z-index: 14;
     }
     .wcal-time-corner {
       width: 44px; flex-shrink: 0; border-left: 1px solid var(--border);
@@ -687,10 +660,10 @@
     .wcal-occ.hol { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
 
     .wcal-scroll {
-      height: 500px; overflow-y: auto; overflow-x: auto; position: relative;
+      height: 520px; overflow-y: auto; overflow-x: auto; position: relative;
       scroll-behavior: smooth;
     }
-    @media (min-width: 768px) { .wcal-scroll { height: 570px; } }
+    @media (min-width: 768px) { .wcal-scroll { height: 590px; } }
 
     .wcal-body-grid {
       display: grid; position: relative; height: 1152px; /* 24h * 48px */
@@ -723,7 +696,7 @@
     /* Current time red indicator line */
     .wcal-now-line {
       position: absolute; left: 0; right: 0; height: 2px; background: var(--rose);
-      z-index: 6; pointer-events: none; box-shadow: 0 0 8px rgba(244, 63, 94, 0.75);
+      z-index: 2; pointer-events: none; box-shadow: 0 0 8px rgba(244, 63, 94, 0.75);
     }
     .wcal-now-dot {
       position: absolute; right: -4px; top: -4px; width: 10px; height: 10px;
@@ -789,7 +762,7 @@
        ============================================================ */
     .tank-card { cursor: pointer; transition: border-color 0.2s ease, transform 0.15s ease; }
     .tank-card:hover { border-color: rgba(16, 185, 129, 0.45); }
-    .tank-svg-wrap { width: 108px; height: 136px; }
+    
     .pour-stream-line {
       stroke-dasharray: 8 6;
       animation: pourFlow 0.55s linear infinite;
@@ -809,14 +782,7 @@
     }
 
     /* Sticky Header INSIDE Scroll Container (ZERO scrollbar misalignment on Windows!) */
-    .wcal-scroll {
-      height: 520px; overflow-y: auto; overflow-x: auto; position: relative; scroll-behavior: smooth;
-    }
-    @media (min-width: 768px) { .wcal-scroll { height: 590px; } }
-    .wcal-header-row {
-      display: grid; background: var(--card-solid); border-bottom: 1.5px solid var(--border);
-      position: sticky; top: 0; z-index: 14;
-    }
+    
     .wcal-allday-strip {
       display: flex; flex-direction: column; gap: 2px; margin-top: 4px; text-align: right;
     }
@@ -833,7 +799,6 @@
       border-right: 3.5px solid #f43f5e; color: #fff; z-index: 4;
     }
     /* Put red "now" line behind event text so it never strikes through live timer text! */
-    .wcal-now-line { z-index: 2; }
     .wcal-now-dot { z-index: 7; }
 
     /* Interactive Touch Pickers (Jalali Calendar, Time Grid, 7-Day Weekday Picker) */
@@ -962,9 +927,9 @@
   <div class="modal">
     <div class="card-head"><h3 id="sessModalTitle">⏱️ ثبت پارت دستی</h3><button class="icon-btn" onclick="closeModal('sessionModal')">✕</button></div>
     <input id="editSessId" type="hidden" value="" />
-    <div class="form-group" id="sessItemGroup"><label>درس و زیرکار</label><select id="sessItem"></select></div>
+    <div class="form-group" id="sessItemGroup"><label>هدف و گام</label><select id="sessItem"></select></div>
     <div class="form-row">
-      <div class="form-group"><label>مکان</label><select id="sessLoc"><option value="خانه">🏠 خانه</option><option value="خوابگاه">🛏️ خوابگاه</option><option value="دانشگاه">🏛️ دانشگاه</option></select></div>
+      <div class="form-group"><label>مکان</label><select id="sessLoc"><option value="خانه">🏠 خانه</option><option value="محل کار">💼 محل کار</option><option value="کتابخانه">📚 کتابخانه</option></select></div>
       <div class="form-group"><label>پیشرفت این پارت (<span id="sessUnitLbl">واحد</span>)</label><input id="sessUnits" type="number" step="0.1" /></div>
     </div>
     <div class="form-group" id="sessNewTotalGroup"><label>یا عدد کل جدید (سیستم خودش تفاضل می‌گیرد)</label><input id="sessNewTotal" type="number" step="0.1" /></div>
@@ -979,10 +944,10 @@
     <div class="form-row">
       <div class="form-group"><label>زمینه فعالیت</label>
         <select id="sessDomain">
-          <option value="academic">📚 مطالعه تحصیلی</option>
-          <option value="free_study">📖 مطالعه آزاد</option>
+          <option value="academic">📚 مطالعه و آموزش</option>
+          <option value="free_study">📖 رشد و فعالیت آزاد</option>
           <option value="sport">🏃 ورزش</option>
-          <option value="specific">🎯 مطالعه موردی</option>
+          <option value="specific">🎯 چالش موردی</option>
         </select>
       </div>
       <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:4px;">
@@ -997,22 +962,22 @@
 <!-- 5. WorkItem / Goal / Exam / Mock / Event / Competition Modals -->
 <div id="workItemModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3 id="wiModalTitle">🧩 بخش جدید</h3><button class="icon-btn" onclick="closeModal('workItemModal')">✕</button></div>
+    <div class="card-head"><h3 id="wiModalTitle">🧩 گام جدید</h3><button class="icon-btn" onclick="closeModal('workItemModal')">✕</button></div>
     <input id="wiEditId" type="hidden" value="" />
     <div class="pills" style="margin-bottom:10px;">
       <button class="pill" onclick="applySectionPreset('مطالعه', 0)">📖 مطالعه</button>
       <button class="pill" onclick="applySectionPreset('تمرین / پروژه', 3)">📝 تمرین (با تاخیر مجاز)</button>
-      <button class="pill" onclick="applySectionPreset('بودجه‌بندی ماک', 0)">🎯 بودجه‌بندی ماک</button>
+      <button class="pill" onclick="applySectionPreset('بودجه‌بندی ماک', 0)">🎯 سرفصل آزمون</button>
       <button class="pill" onclick="applySectionPreset('کوییز', 0)">🎓 کوییز</button>
     </div>
-    <div class="form-group"><label>زیرمجموعه هدف / درس / ماک</label><select id="wiGoal"></select></div>
-    <div class="form-group"><label>عنوان بخش (مثلاً تمرین ۳، فصل ۱ استاتیک، کوییز)</label><input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="عنوان کوتاه و شفاف..." /></div>
+    <div class="form-group"><label>زیرمجموعه هدف / پروژه</label><select id="wiGoal"></select></div>
+    <div class="form-group"><label>عنوان گام (مثلاً فصل ۱، طراحی اولیه، تمرین هفتگی)</label><input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="عنوان کوتاه و شفاف..." /></div>
     <div class="form-row">
       <div class="form-group"><label>نوع بخش</label>
         <select id="wiSecType">
           <option value="مطالعه">📖 مطالعه</option>
           <option value="تمرین / پروژه">📝 تمرین / پروژه</option>
-          <option value="بودجه‌بندی ماک">🎯 بودجه‌بندی ماک</option>
+          <option value="بودجه‌بندی ماک">🎯 سرفصل آزمون</option>
           <option value="کوییز">🎓 کوییز</option>
           <option value="امتحان">🎓 امتحان</option>
           <option value="عادت">🔄 عادت / روتین</option>
@@ -1029,7 +994,7 @@
       </div>
       <div class="form-row">
         <div class="form-group"><label>تخمین ساعت کل</label><input id="wiEstHrs" type="number" step="0.5" dir="ltr" /></div>
-        <div class="form-group"><label>🏷️ تگ موضوعی (مثلاً #جامدات)</label><input id="wiTopicTag" type="text" dir="rtl" placeholder="#جامدات" /></div>
+        <div class="form-group"><label>🏷️ تگ موضوعی (مثلاً #تخصصی)</label><input id="wiTopicTag" type="text" dir="rtl" placeholder="#تخصصی" /></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>⏳ تاخیر مجاز (روز — ۰ = سخت)</label><input id="wiGraceDays" type="number" min="0" max="60" value="0" dir="ltr" /></div>
@@ -1050,21 +1015,21 @@
         <div class="form-group"><label>گام افزایش</label><input id="wiRecStep" type="number" step="1" value="0" dir="ltr" /></div>
       </div>
     </details>
-    <button class="btn-primary" style="width:100%;" onclick="submitWorkItem()">✅ ذخیره بخش</button>
+    <button class="btn-primary" style="width:100%;" onclick="submitWorkItem()">✅ ذخیره گام</button>
   </div>
 </div>
 
 <div id="goalModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3 id="goalModalTitle">🎯 هدف / درس / ماک جدید</h3><button class="icon-btn" onclick="closeModal('goalModal')">✕</button></div>
+    <div class="card-head"><h3 id="goalModalTitle">🎯 هدف / پروژه جدید</h3><button class="icon-btn" onclick="closeModal('goalModal')">✕</button></div>
     <input id="gEditId" type="hidden" value="" />
-    <div class="form-group"><label>🌳 زیرمجموعه هدف فوق‌کلان</label><select id="gMega"></select></div>
-    <div class="form-group"><label>عنوان (مثلاً دینامیک ماشین، ماک ۴، زبان)</label><input id="gTitle" type="text" dir="rtl" lang="fa" /></div>
+    <div class="form-group"><label>🌳 زیرمجموعه حوزه</label><select id="gMega"></select></div>
+    <div class="form-group"><label>عنوان (مثلاً یادگیری زبان، پروژه طراحی، آزمون مرحله ۱)</label><input id="gTitle" type="text" dir="rtl" lang="fa" /></div>
     <div class="form-row">
       <div class="form-group"><label>نوع هدف</label>
         <select id="gType">
-          <option value="درس / امتحان پایان‌ترم">🎓 درس / امتحان پایان‌ترم</option>
-          <option value="آزمون ماک">📝 آزمون ماک</option>
+          <option value="درس / امتحان پایان‌ترم">🎓 دوره / آزمون اصلی</option>
+          <option value="آزمون ماک">📝 آزمون آزمایشی</option>
           <option value="پروژه">🛠️ پروژه</option>
           <option value="مسیر رشد">🌱 مسیر رشد / مهارت</option>
         </select>
@@ -1105,9 +1070,9 @@
 <!-- Mega-Goal Modal (Level 1 — 3 seconds!) -->
 <div id="megaGoalModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>🌳 هدف فوق‌کلان جدید</h3><button class="icon-btn" onclick="closeModal('megaGoalModal')">✕</button></div>
+    <div class="card-head"><h3>🌳 حوزه جدید</h3><button class="icon-btn" onclick="closeModal('megaGoalModal')">✕</button></div>
     <input id="mgEditId" type="hidden" value="" />
-    <div class="form-group"><label>عنوان ستون اصلی (مثلاً دانشگاه، کنکور، ارتقای شخصی، ورزش)</label><input id="mgTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً کنکور ارشد" /></div>
+    <div class="form-group"><label>عنوان حوزه اصلی (مثلاً تحصیل، کار، رشد شخصی، ورزش)</label><input id="mgTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً تحصیل، کار، ورزش یا رشد شخصی" /></div>
     <div class="form-row">
       <div class="form-group"><label>آیکون</label>
         <select id="mgIcon">
@@ -1121,25 +1086,25 @@
       </div>
       <div class="form-group"><label>زمینه خودکار برای مسابقات</label>
         <select id="mgDomain">
-          <option value="academic">📚 مطالعه تحصیلی</option>
-          <option value="free_study">📖 مطالعه آزاد</option>
+          <option value="academic">📚 مطالعه و آموزش</option>
+          <option value="free_study">📖 رشد و فعالیت آزاد</option>
           <option value="sport">🏃 ورزش</option>
         </select>
       </div>
     </div>
     <div class="form-group">
-      <label>🎨 رنگ متمایز (در تنگ آب، تقویم و نمودارها)</label>
+      <label>🎨 رنگ متمایز (در نمودار پیشرفت، تقویم و آمار)</label>
       <input id="mgColor" type="hidden" value="#06b6d4" />
       <div id="mgColorSwatches" class="color-swatches"></div>
     </div>
-    <button class="btn-primary" style="width:100%;" onclick="submitMegaGoal()">✅ ذخیره هدف فوق‌کلان</button>
+    <button class="btn-primary" style="width:100%;" onclick="submitMegaGoal()">✅ ذخیره حوزه</button>
   </div>
 </div>
 
 <!-- Archive Goal / Mock Modal (1-click freeze + Optional Rollover!) -->
 <div id="archiveGoalModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>🏁 بستن و بایگانی هدف / ماک</h3><button class="icon-btn" onclick="closeModal('archiveGoalModal')">✕</button></div>
+    <div class="card-head"><h3>🏁 بستن و بایگانی هدف</h3><button class="icon-btn" onclick="closeModal('archiveGoalModal')">✕</button></div>
     <input id="arcGoalId" type="hidden" value="" />
     <p id="arcGoalDesc" style="font-size:12px; color:var(--muted); line-height:1.8; margin-bottom:10px;"></p>
     <div id="arcRolloverWrap" style="display:none; background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
@@ -1147,7 +1112,7 @@
       <div id="arcIncompleteList" style="display:flex; flex-direction:column; gap:5px; margin-bottom:9px;"></div>
       <div class="form-group" style="margin-bottom:6px;"><label>مقصد انتقال موارد تیک‌خورده:</label><select id="arcTargetGoal" onchange="onArcTargetChange()"></select></div>
       <div id="arcNewGoalWrap" style="display:none;" class="form-row">
-        <div class="form-group" style="margin-bottom:0;"><label>نام هدف بعدی</label><input id="arcNewGoalTitle" type="text" dir="rtl" placeholder="مثلاً ماک ۴" /></div>
+        <div class="form-group" style="margin-bottom:0;"><label>نام هدف بعدی</label><input id="arcNewGoalTitle" type="text" dir="rtl" placeholder="مثلاً فاز ۲ یا مرحله بعدی" /></div>
         <div class="form-group" style="margin-bottom:0;"><label>تاریخ هدف بعدی</label><input id="arcNewGoalDl" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب تاریخ" onclick="openJalaliPicker('arcNewGoalDl')" /></div>
       </div>
     </div>
@@ -1161,15 +1126,15 @@
 <!-- Quick 30-Second Tree Re-org Wizard Modal -->
 <div id="treeWizardModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>🪄 چیدمان سریع درخت ۴ سطحی</h3><button class="icon-btn" onclick="closeModal('treeWizardModal')">✕</button></div>
+    <div class="card-head"><h3>🪄 چیدمان سریع حوزه‌ها و اهداف</h3><button class="icon-btn" onclick="closeModal('treeWizardModal')">✕</button></div>
     <p style="font-size:12px; color:var(--muted); line-height:1.7; margin-bottom:10px;">
-      خیلی سریع مشخص کن هر درس یا هدفت زیرمجموعه کدوم «هدف فوق‌کلان» باشه (هیچ پارت یا سابقه‌ای تغییر نمی‌کنه):
+      سریع مشخص کن هر هدف زیرمجموعه کدام «حوزه» باشد (تمام سوابق تو کاملاً حفظ می‌شوند):
     </p>
     <div style="background:var(--bg-soft); padding:9px 11px; border-radius:12px; margin-bottom:11px;">
-      <div style="font-size:11.5px; font-weight:800; margin-bottom:6px;">🌳 اهداف فوق‌کلان فعلی تو:</div>
+      <div style="font-size:11.5px; font-weight:800; margin-bottom:6px;">🌳 حوزه‌های فعلی تو:</div>
       <div id="wizMegaChips" class="pills" style="margin-bottom:8px;"></div>
       <div style="display:flex; gap:6px;">
-        <input id="wizNewMegaTitle" type="text" dir="rtl" placeholder="+ افزودن فوق‌کلان جدید (مثلاً کنکور یا ورزش)" style="flex:1; padding:6px 9px; border-radius:9px; border:1px solid var(--border); background:var(--card-solid); color:var(--text); font-size:12px;" />
+        <input id="wizNewMegaTitle" type="text" dir="rtl" placeholder="+ افزودن حوزه جدید (مثلاً کار، ورزش یا زبان)" style="flex:1; padding:6px 9px; border-radius:9px; border:1px solid var(--border); background:var(--card-solid); color:var(--text); font-size:12px;" />
         <button class="mini-btn" onclick="wizQuickAddMega()">+ اضافه</button>
       </div>
     </div>
@@ -1178,35 +1143,11 @@
   </div>
 </div>
 
-<div id="mockModal" class="modal-backdrop">
-  <div class="modal">
-    <div class="card-head"><h3>📝 ثبت کارنامه آزمون</h3><button class="icon-btn" onclick="closeModal('mockModal')">✕</button></div>
-    <div class="form-row">
-      <div class="form-group"><label>عنوان آزمون</label><input id="mkName" type="text" dir="rtl" placeholder="آزمون سوم" /></div>
-      <div class="form-group"><label>تاریخ شمسی</label><input id="mkDate" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب تاریخ" onclick="openJalaliPicker('mkDate')" /></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>جامدات (%)</label><input id="mkJam" type="number" /></div>
-      <div class="form-group"><label>ارتعاشات (%)</label><input id="mkVib" type="number" /></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>ساخت (%)</label><input id="mkMfg" type="number" /></div>
-      <div class="form-group"><label>ریاضی (%)</label><input id="mkMath" type="number" /></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>زبان (%)</label><input id="mkLang" type="number" /></div>
-      <div class="form-group"><label>تراز / رتبه</label><input id="mkTraz" type="text" dir="ltr" /></div>
-    </div>
-    <div class="form-group"><label>نقاط ضعف</label><textarea id="mkWeak" rows="2" dir="rtl" lang="fa"></textarea></div>
-    <button class="btn-primary" style="width:100%;" onclick="submitMockExam()">ذخیره کارنامه</button>
-  </div>
-</div>
-
 <div id="eventModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head"><h3 id="evModalTitle">📅 افزودن به تقویم</h3><button class="icon-btn" onclick="closeModal('eventModal')">✕</button></div>
     <input id="evEditId" type="hidden" value="" />
-    <div class="form-group"><label>عنوان کار / کلاس / رویداد</label><input id="evTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً کلاس دینامیک یا پارت مطالعه جامدات" /></div>
+    <div class="form-group"><label>عنوان کار / کلاس / رویداد</label><input id="evTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً جلسه تیم، مطالعه زبان یا کار روی پروژه" /></div>
     <div class="form-group"><label>سطح رویداد</label>
       <select id="evLayer">
         <option value="Study">📚 برنامه مطالعه / فعالیت روزانه (قابل تیک زدن)</option>
@@ -1222,7 +1163,7 @@
       <label>🔄 تکرار هفتگی (۱ = فقط همین روز، مثلاً ۸ = تا ۸ هفته آینده)</label>
       <input id="evRepeatWeeks" type="number" min="1" max="20" value="1" dir="ltr" />
     </div>
-    <div class="form-group"><label>یادداشت (اختیاری)</label><input id="evNotes" type="text" dir="rtl" lang="fa" placeholder="مثلاً ساختمان ۲۰۷..." /></div>
+    <div class="form-group"><label>یادداشت (اختیاری)</label><input id="evNotes" type="text" dir="rtl" lang="fa" placeholder="مثلاً لینک جلسه یا توضیح کوتاه..." /></div>
     <div id="evEditExtraBtns" style="display:none; flex-direction:column; gap:7px; margin-bottom:9px;">
       <button id="evStartTimerBtn" class="btn-amber" style="width:100%;" onclick="startTimerFromEditingEvent()">▶️ شروع تایمر همین کار</button>
       <div style="display:flex; gap:8px;">
@@ -1238,7 +1179,7 @@
 <div id="locationsModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head"><h3>📍 مدیریت مکان‌های مطالعه من</h3><button class="icon-btn" onclick="closeModal('locationsModal')">✕</button></div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">مکان‌هایی که در آن‌ها درس می‌خوانی یا کار می‌کنی را تعریف کن (مثلاً خانه، خوابگاه، کتابخانه، کافه...):</p>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">مکان‌هایی که در آن‌ها درس می‌خوانی یا کار می‌کنی را تعریف کن (مثلاً خانه، محل کار، کتابخانه، کافه...):</p>
     <div style="display:flex; gap:7px; margin-bottom:11px;">
       <input id="newLocInput" type="text" dir="rtl" lang="fa" placeholder="نام مکان جدید (مثلاً کتابخانه)" style="flex:1; background:var(--bg-soft); border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:11px; font-family:inherit; font-size:13.5px;" />
       <button class="btn-primary" onclick="addLocDraft()">+ افزودن</button>
@@ -1258,14 +1199,14 @@
     </div>
 
     <div id="compStep1">
-      <div class="form-group"><label>نام مسابقه</label><input id="cpTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً ماراتن دی‌ماه یا چالش کتاب ویچر" /></div>
+      <div class="form-group"><label>نام مسابقه</label><input id="cpTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً چالش مطالعه هفتگی یا ماراتن پاییز" /></div>
 
       <div class="form-row">
         <div class="form-group"><label>📂 زمینه مسابقه</label>
           <select id="cpDomain" onchange="onCompFormChange()">
-            <option value="academic">📚 مطالعه تحصیلی</option>
-            <option value="free_study">📖 مطالعه آزاد</option>
-            <option value="specific">🎯 مطالعه موردی (ریزکار مشترک)</option>
+            <option value="academic">📚 مطالعه و آموزش</option>
+            <option value="free_study">📖 رشد و فعالیت آزاد</option>
+            <option value="specific">🎯 چالش موردی (گام مشترک)</option>
             <option value="sport">🏃 ورزش</option>
           </select>
         </div>
@@ -1279,20 +1220,20 @@
 
       <!-- Shared WorkItem Config (Shown when Domain === 'specific') -->
       <div id="cpSpecificBox" style="display:none; background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.32); border-radius:13px; padding:11px; margin-bottom:10px;">
-        <div style="font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:7px;">🎯 تنظیمات ریزکار مشترک (برای بقیه از صفر ساخته می‌شود):</div>
+        <div style="font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:7px;">🎯 تنظیمات گام مشترک (برای بقیه از صفر ساخته می‌شود):</div>
         <div id="cpSpecificCreateFields">
-          <div class="form-group"><label>منبع ریزکار مشترک</label>
+          <div class="form-group"><label>منبع گام مشترک</label>
             <select id="cpShSource" onchange="onCompFormChange()">
-              <option value="new">➕ ساخت ریزکار مشترک جدید</option>
-              <option value="existing">📎 اشتراک یکی از ریزکارهای موجود من</option>
+              <option value="new">➕ ساخت گام مشترک جدید</option>
+              <option value="existing">📎 اشتراک یکی از گامهای موجود من</option>
             </select>
           </div>
           <div id="cpShExistWrap" style="display:none;" class="form-group">
-            <label>انتخاب ریزکار از لیست من (پیشرفت خودم حفظ می‌شود، برای بقیه از ۰ است)</label>
+            <label>انتخاب گام از لیست من (پیشرفت خودم حفظ می‌شود، برای بقیه از ۰ است)</label>
             <select id="cpExistingItem"></select>
           </div>
           <div id="cpShNewWrap">
-            <div class="form-group"><label>عنوان ریزکار مشترک</label><input id="cpShTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً کتاب ویچر" /></div>
+            <div class="form-group"><label>عنوان گام مشترک</label><input id="cpShTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً کتاب عادت‌های اتمی" /></div>
             <div class="form-row">
               <div class="form-group"><label>واحد سنجش</label><input id="cpShUnit" type="text" dir="rtl" value="صفحه" placeholder="صفحه / فصل / کیلومتر" /></div>
               <div class="form-group"><label>حجم کل (مثلاً 886)</label><input id="cpShTotal" type="number" min="0" value="0" dir="ltr" /></div>
@@ -1421,9 +1362,9 @@
 <!-- 8. Water Tank Details & Quick Target Editor Modal -->
 <div id="waterTankModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-head"><h3>🏺 جزئیات تنگ آب و هدف امروز</h3><button class="icon-btn" onclick="closeModal('waterTankModal')">✕</button></div>
+    <div class="card-head"><h3>🏺 جزئیات پیشرفت امروز و هدف روز</h3><button class="icon-btn" onclick="closeModal('waterTankModal')">✕</button></div>
     <div id="wtModalSummary" style="font-size:12.5px; background:var(--bg-soft); padding:10px 12px; border-radius:12px; margin-bottom:11px; line-height:1.85;"></div>
-    <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:7px;">🎨 سهم امروز هر ابرهدف:</div>
+    <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:7px;">🎨 سهم امروز هر حوزه:</div>
     <div id="wtMegaBreakdown" style="display:flex; flex-direction:column; gap:8px; margin-bottom:13px;"></div>
     <div style="border-top:1px dashed var(--border); padding-top:11px;">
       <label style="display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">🎯 تغییر سریع هدف ساعت امروز (فقط برای امروز):</label>
@@ -1486,16 +1427,16 @@
     <div>
       <div class="brand">
         <div class="brand-icon">⚡</div>
-        <div><h1>نبض</h1><span>دستیار هوشمند مطالعه و رقابت • v7.1</span></div>
+        <div><h1>نبض</h1><span>دستیار هوشمند برنامه‌ریزی و رقابت • v8.0</span></div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
         <button class="nav-btn" data-tab="timer" onclick="switchTab('timer')">⏱️ تایمر ۳-زمانه</button>
         <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">💬 گفتگو با نبض <span id="sidePropBadge" class="badge" style="display:none;">0</span></button>
         <button class="nav-btn" data-tab="competitions" onclick="switchTab('competitions')">🏆 مسابقات <span id="sideCompBadge" class="badge" style="display:none;">0</span></button>
-        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'roadmap')">🌳 درخت اهداف</button>
-        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'insights')">📈 شبیه‌ساز و پارت‌ها</button>
-        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'archive')">🗓️ آرشیو ۵ ماهه</button>
+        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'roadmap')">🌳 حوزه‌ها و اهداف</button>
+        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'insights')">📈 آمار و پیش‌بینی</button>
+        <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'archive')">🗓️ آرشیو عملکرد</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'profile')">👤 پروفایل و تنظیمات</button>
         <button class="nav-btn" data-tab="more" onclick="switchTab('more', 'support')">🛠️ پشتیبانی</button>
         <button class="nav-btn" id="sideAdminBtn" style="display:none; color:#fbbf24;" data-tab="more" onclick="switchTab('more', 'admin')">👑 پنل ادمین</button>
@@ -1545,7 +1486,7 @@
 
       <!-- 2. Slim Portfolio Load Banner -->
       <div class="load-banner" style="padding:10px 13px;">
-        <div class="load-head" style="margin-bottom:5px;"><span><b>⚖️ بار پورتفولیو:</b> <span id="loadTxt">--</span></span><span id="loadBadge" class="tag ok">--</span></div>
+        <div class="load-head" style="margin-bottom:5px;"><span><b>⚖️ فشار برنامه:</b> <span id="loadTxt">--</span></span><span id="loadBadge" class="tag ok">--</span></div>
         <div class="load-track"><div id="loadFill" class="load-fill" style="width:0%"></div></div>
       </div>
 
@@ -1594,7 +1535,7 @@
           </div>
           <div class="tank-info">
             <div style="font-size:11.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; justify-content:space-between;">
-              <span>🏺 تحقق برنامه امروز</span>
+              <span>🏺 پیشرفت امروز</span>
               <span style="font-size:10px; color:var(--cyan);">جزئیات ◂</span>
             </div>
             <div id="tankPctBig" class="tank-pct ltr">0%</div>
@@ -1644,6 +1585,7 @@
             <button class="mini-btn" onclick="shiftCalWindow(-1)" title="روز قبل">‹ قبل</button>
             <button class="mini-btn edit" onclick="jumpCalToday()">امروز</button>
             <button class="mini-btn" onclick="shiftCalWindow(1)" title="روز بعد">بعد ›</button>
+            <button class="mini-btn" style="color:var(--amber); border-color:rgba(245,158,11,0.4);" onclick="runAutoPlanToday()" title="چیدمان خودکار پارت‌های ۶۰-۹۰ دقیقه‌ای امروز">✨ چیدمان امروز</button>
             <button class="btn-primary" style="padding:6px 11px; font-size:11.5px;" onclick="openEventModal()">+ افزودن کار</button>
           </div>
         </div>
@@ -1673,8 +1615,8 @@
           <span id="timerPeersText" style="font-size:11px; font-weight:800; color:var(--primary);"></span>
         </div>
         <div id="swStatusPill" class="status-pill-big"><span class="pulse-dot"></span><span id="swStatusTxt">آماده شروع پارت جدید</span></div>
-        <h2 id="swActiveTitle" style="font-size:16.5px; font-weight:800; margin-top:8px; position:relative; z-index:2;">درس یا ریزکار را انتخاب کن و استارت بزن</h2>
-        <p id="swActiveSub" style="font-size:11.5px; color:var(--muted); margin-top:3px; position:relative; z-index:2;">شروع آنی (۰ ثانیه تاخیر) + ذخیره موقت تا تایید نهایی تو</p>
+        <h2 id="swActiveTitle" style="font-size:16.5px; font-weight:800; margin-top:8px; position:relative; z-index:2;">فعالیت مورد نظرت را انتخاب کن و شروع بزن</h2>
+        <p id="swActiveSub" style="font-size:11.5px; color:var(--muted); margin-top:3px; position:relative; z-index:2;">شروع آنی و ثبت نهایی فقط پس از تایید خودت</p>
 
         <!-- Animated Orbital Ring -->
         <div class="orbital-wrap">
@@ -1720,21 +1662,21 @@
         <!-- Setup Box (shown only when idle) -->
         <div id="swSetupBox" style="max-width:460px; margin:8px auto 0; text-align:right; position:relative; z-index:2;">
           <div id="swQuickChipsWrap" style="display:none; margin-bottom:9px; text-align:center;">
-            <div style="font-size:11px; color:var(--muted); margin-bottom:5px;">⚡ شروع سریع ۱-کلیکی بخش‌های داغ:</div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:5px;">⚡ شروع سریع گام‌های اولویت‌دار:</div>
             <div id="swQuickChips" class="quick-timer-chips"></div>
           </div>
-          <div class="form-group"><label>یا انتخاب بخش / هدف</label><select id="swItemSelect" onchange="syncTimerDomainFromSelect()"></select></div>
+          <div class="form-group"><label>یا انتخاب گام / هدف</label><select id="swItemSelect" onchange="syncTimerDomainFromSelect()"></select></div>
           <div class="form-row">
             <div class="form-group"><label>یا عنوان فعالیت آزاد</label><input id="swCustomTitle" type="text" dir="rtl" lang="fa" placeholder="مثلاً مطالعه آزاد یا دویدن" /></div>
-            <div class="form-group"><label>مکان</label><select id="swLocSelect"><option value="خانه">🏠 خانه</option><option value="خوابگاه">🛏️ خوابگاه</option><option value="دانشگاه">🏛️ دانشگاه</option></select></div>
+            <div class="form-group"><label>مکان</label><select id="swLocSelect"><option value="خانه">🏠 خانه</option><option value="محل کار">💼 محل کار</option><option value="کتابخانه">📚 کتابخانه</option></select></div>
           </div>
           <div class="form-row">
             <div class="form-group"><label>زمینه فعالیت (برای مسابقات)</label>
               <select id="swDomainSelect">
-                <option value="academic">📚 مطالعه تحصیلی</option>
-                <option value="free_study">📖 مطالعه آزاد</option>
+                <option value="academic">📚 مطالعه و آموزش</option>
+                <option value="free_study">📖 رشد و فعالیت آزاد</option>
                 <option value="sport">🏃 ورزش</option>
-                <option value="specific">🎯 مطالعه موردی</option>
+                <option value="specific">🎯 چالش موردی</option>
               </select>
             </div>
             <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:4px;">
@@ -1774,7 +1716,7 @@
         <div class="chat-header">
           <div>
             <b style="font-size:13.5px;">⚡ گفتگو با نبض</b>
-            <div style="font-size:10.5px; color:var(--muted);">تمام پیام‌ها رمزنگاری‌شده ذخیره و با تلگرام همگام می‌شوند</div>
+            <div style="font-size:10.5px; color:var(--muted);">گفتگوها به‌صورت خصوصی ذخیره و با ربات همگام می‌شوند</div>
           </div>
           <button class="mini-btn" onclick="loadChatHistory(true)">🔄 تاریخچه</button>
         </div>
@@ -1785,8 +1727,8 @@
 
         <div class="chat-shortcuts">
           <button class="pill" onclick="sendChatPreset('برنامه امروز رو با توجه به مکان فعلیم و ددلاین‌ها بچین و ثبت کن')">📅 چیدن برنامه امروز</button>
-          <button class="pill" onclick="sendChatPreset('ظرفیت اهدافم و فشار ددلاین‌ها رو ممیزی کن')">⚖️ ممیزی ظرفیت</button>
-          <button class="pill" onclick="sendChatPreset('برنامه امتحاناتم و تداخل‌ها رو تحلیل کن')">🎓 تحلیل امتحانات</button>
+          <button class="pill" onclick="sendChatPreset('فشار برنامه و ظرفیت اهدافم رو ارزیابی کن')">⚖️ ممیزی ظرفیت</button>
+          <button class="pill" onclick="sendChatPreset('آزمون‌ها و ددلاین‌های پیش‌روم رو تحلیل کن')">🎓 تحلیل آزمون‌ها</button>
           <button class="pill" onclick="sendChatPreset('وضعیت بازدهی و خستگی چند روز اخیرم چطوره؟')">🩺 چک خستگی</button>
         </div>
 
@@ -1819,9 +1761,9 @@
     <!-- ==================== TAB 5: MORE (6M Roadmap, Insights, Archive, Profile, Support, Admin) ==================== -->
     <section id="tab-more" class="tab-pane">
       <div class="subtab-bar">
-        <button class="pill active" data-sub="roadmap" onclick="switchSubTab('roadmap')">🌳 درخت اهداف</button>
-        <button class="pill" data-sub="insights" onclick="switchSubTab('insights')">📈 شبیه‌ساز و پارت‌ها</button>
-        <button class="pill" data-sub="archive" onclick="switchSubTab('archive')">🗓️ آرشیو ۵ ماهه</button>
+        <button class="pill active" data-sub="roadmap" onclick="switchSubTab('roadmap')">🌳 حوزه‌ها و اهداف</button>
+        <button class="pill" data-sub="insights" onclick="switchSubTab('insights')">📈 آمار و پیش‌بینی</button>
+        <button class="pill" data-sub="archive" onclick="switchSubTab('archive')">🗓️ آرشیو عملکرد</button>
         <button class="pill" data-sub="profile" onclick="switchSubTab('profile')">👤 پروفایل و تنظیمات</button>
         <button class="pill" data-sub="support" onclick="switchSubTab('support')">🛠️ پشتیبانی</button>
         <button class="pill" id="subAdminBtn" style="display:none; border-color:var(--amber); color:var(--amber);" data-sub="admin" onclick="switchSubTab('admin')">👑 پنل ادمین</button>
@@ -1832,7 +1774,7 @@
         <!-- 30-Second Quick Re-org Reminder Banner -->
         <div id="treeSetupBanner" class="tree-banner">
           <div style="font-size:12.5px; line-height:1.7;">
-            🌳 <b>ساختار درختی ۴ سطحی فعال شد!</b> همه کارهات حفظ شدن؛ در ۳۰ ثانیه مشخص کن هر کدوم زیرمجموعه کدوم هدف فوق‌کلان باشه:
+            🌳 <b>چیدمان حوزه‌ها و اهداف آماده است!</b> همه کارهات حفظ شدن؛ در ۳۰ ثانیه مشخص کن هر هدف زیرمجموعه کدام حوزه باشد:
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:7px;">
             <button class="btn-primary" style="padding:7px 12px;" onclick="openTreeWizard()">🪄 مرتب‌سازی سریع (۳۰ ثانیه)</button>
@@ -1844,7 +1786,7 @@
         <!-- Weekly Time-Share Bar by Mega-Goal -->
         <div id="megaShareBox" class="mega-share-bar" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-            <b>📊 سهم زمان ۷ روز اخیر به تفکیک هدف فوق‌کلان</b>
+            <b>📊 سهم زمان ۷ روز اخیر به تفکیک حوزه</b>
             <button class="mini-btn edit" onclick="openTreeWizard()">🪄 مرتب‌سازی</button>
           </div>
           <div id="megaShareTrack" class="share-track"></div>
@@ -1854,24 +1796,22 @@
         <!-- Unified Exams & Deadlines Card -->
         <div class="card" style="margin-bottom:14px;">
           <div class="card-head">
-            <h3>🎓 امتحانات، ماک‌ها و کوییزهای پیش‌رو</h3>
+            <h3>🎓 آزمون‌ها و رویدادهای مهم پیش‌رو</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="mini-btn" onclick="openGoalModalForExam()">+ درس / ماک / امتحان</button>
+              <button class="mini-btn" onclick="openGoalModalForExam()">+ آزمون / رویداد</button>
               <button class="mini-btn" onclick="openWorkItemModalForQuiz()">+ کوییز</button>
-              <button class="mini-btn edit" onclick="openModal('mockModal')">+ کارنامه ماک</button>
-            </div>
+                          </div>
           </div>
           <div id="examsGrid" class="exams-grid"></div>
-          <div id="mockScoresWrap" style="margin-top:11px;"></div>
-        </div>
+                  </div>
 
         <!-- Level 1 Mega-Goal Filter Bar + Quick Add Actions -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div id="catPills" class="pills"></div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button class="btn-ghost" style="padding:7px 11px;" onclick="openMegaGoalModal()">🌳 + فوق‌کلان</button>
-            <button class="btn-ghost" style="padding:7px 11px;" onclick="openGoalModal()">🎯 + هدف / ماک</button>
-            <button class="btn-primary" style="padding:7px 11px;" onclick="openWorkItemModal()">🧩 + بخش جدید</button>
+            <button class="btn-ghost" style="padding:7px 11px;" onclick="openMegaGoalModal()">🌳 + حوزه</button>
+            <button class="btn-ghost" style="padding:7px 11px;" onclick="openGoalModal()">🎯 + هدف / پروژه</button>
+            <button class="btn-primary" style="padding:7px 11px;" onclick="openWorkItemModal()">🧩 + گام جدید</button>
           </div>
         </div>
 
@@ -1879,7 +1819,7 @@
 
         <!-- Cross-Mock Topic Tag Analytics -->
         <details id="topicTagsAccordion" class="acc" style="display:none;">
-          <summary><span>🏷️ آمار تجمیعی تگ‌های درسی در کل دوره (<span id="tagCount">0</span>)</span><span>مشاهده ▾</span></summary>
+          <summary><span>🏷️ آمار تجمیعی تگ‌های موضوعی (<span id="tagCount">0</span>)</span><span>مشاهده ▾</span></summary>
           <div id="topicTagsList" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
         </details>
 
@@ -1896,9 +1836,9 @@
         <div class="bento-grid">
           <div class="card">
             <div class="card-head"><h3>🧮 شبیه‌ساز پیش‌بینی</h3></div>
-            <div class="form-group"><label>ریزکار</label><select id="simItem" onchange="updateSimulator()"></select></div>
+            <div class="form-group"><label>گام</label><select id="simItem" onchange="updateSimulator()"></select></div>
             <div class="form-row">
-              <div class="form-group"><label>مکان</label><select id="simLoc" onchange="updateSimulator()"><option value="home">🏠 خانه</option><option value="dorm">🛏️ خوابگاه</option><option value="uni">🏛️ دانشگاه</option></select></div>
+              <div class="form-group"><label>مکان</label><select id="simLoc" onchange="updateSimulator()"><option value="خانه">🏠 خانه</option><option value="محل کار">💼 محل کار</option><option value="کتابخانه">📚 کتابخانه</option></select></div>
               <div class="form-group"><label>تایم آزاد: <b id="simHrsLbl">۴ ساعت</b></label><input id="simRange" type="range" min="1" max="14" step="0.5" value="4" oninput="updateSimulator()" style="width:100%; margin-top:7px;" /></div>
             </div>
             <div class="sim-result">
@@ -2214,8 +2154,39 @@
     return json.data;
   }
 
+  const DASH_CACHE_KEY = 'nabz_dash_v8_cache';
+  function saveDashboardCache(dataObj) {
+    try {
+      if (!dataObj || SUPPORT_SESSION) return;
+      // ذخیره سبک بدون آواتارهای خیلی سنگین اگر حجم زیاد بود
+      localStorage.setItem(DASH_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: dataObj }));
+    } catch (e) {}
+  }
+  function loadDashboardCacheInstant() {
+    try {
+      const raw = localStorage.getItem(DASH_CACHE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.data || (Date.now() - (parsed.ts || 0)) > 86400000) return false;
+      STATE = parsed.data;
+      loadLocalOrServerTimer();
+      renderAll();
+      document.getElementById('syncTime').textContent = 'در حال به‌روزرسانی پس‌زمینه...';
+      return true;
+    } catch (e) { return false; }
+  }
+  function applyFreshDashboard(dashObj) {
+    if (!dashObj) return;
+    STATE = dashObj;
+    ARCHIVE = null;
+    saveDashboardCache(dashObj);
+    loadLocalOrServerTimer();
+    renderAll();
+  }
+
   async function apiPost(action, extra = {}, retries = 3) {
     const json = await fetchWithRetry(buildAuthPayload({ action, ...extra }), retries);
+    if (json.dashboard) applyFreshDashboard(json.dashboard);
     return json.result;
   }
 
@@ -2287,9 +2258,9 @@
 
     // همگام‌سازی غیرمسدودکننده در پس‌زمینه (فقط روی حافظه موقت سرور؛ ۰ تاخیر برای کاربر!)
     const badge = document.getElementById('swSyncBadge');
-    badge.textContent = '☁️ در حال ذخیره موقت در پس‌زمینه...';
+    badge.textContent = '☁️ در حال همگام‌سازی...';
     apiPost('sync_timer_state', { payload: timerObj || { active: false } }, 2)
-      .then(() => { badge.textContent = timerObj && timerObj.active ? '☁️ وضعیت تایمر روی سرور موقت همگام شد ✓' : ''; })
+      .then(() => { badge.textContent = timerObj && timerObj.active ? '☁️ همگام‌سازی شد ✓' : ''; })
       .catch(() => { badge.textContent = '📱 ذخیره محلی فعال است (با وصل شدن نت همگام می‌شود)'; });
   }
 
@@ -2315,8 +2286,8 @@
 
     if (!t || !t.active) {
       document.getElementById('swStatusTxt').textContent = 'آماده شروع پارت جدید';
-      document.getElementById('swActiveTitle').textContent = 'درس یا ریزکار را انتخاب کن و استارت بزن';
-      document.getElementById('swActiveSub').textContent = 'شروع آنی (۰ ثانیه تاخیر) + ذخیره موقت تا تایید نهایی تو';
+      document.getElementById('swActiveTitle').textContent = 'فعالیت مورد نظرت را انتخاب کن و شروع بزن';
+      document.getElementById('swActiveSub').textContent = 'شروع آنی و ثبت نهایی فقط پس از تایید خودت';
       document.getElementById('swSetupBox').style.display = 'block';
       document.getElementById('swBtnStart').style.display = 'inline-flex';
       document.getElementById('swBtnWaste').style.display = 'none';
@@ -2524,7 +2495,6 @@
         CHAT_MSGS = null;
         switchTab('chat');
       }
-      await loadData(true);
     } catch (e) { toast(e.message); }
     finally { hideLoader(); }
   }
@@ -2749,13 +2719,11 @@
   async function loadData(silent = false) {
     if (!silent) {
       document.getElementById('syncTime').textContent = 'در حال همگام‌سازی...';
-      showLoader('در حال بارگذاری داشبورد نبض...');
+      if (!STATE) showLoader('در حال بارگذاری داشبورد نبض...');
     }
     try {
-      STATE = await apiGetView('dashboard');
-      ARCHIVE = null;
-      loadLocalOrServerTimer();
-      renderAll();
+      const fresh = await apiGetView('dashboard');
+      applyFreshDashboard(fresh);
       if (!silent) toast('به‌روز شد ✓');
     } catch (err) {
       document.getElementById('syncTime').textContent = 'خطا: ' + err.message;
@@ -2811,7 +2779,7 @@
   }
 
   function renderTodayLocationPills() {
-    const locs = (STATE.userLocations && STATE.userLocations.length) ? STATE.userLocations : ['خانه', 'خوابگاه', 'دانشگاه'];
+    const locs = (STATE.userLocations && STATE.userLocations.length) ? STATE.userLocations : ['خانه', 'محل کار', 'کتابخانه'];
     const cur = STATE.todayLocation || locs[0];
     const iconOf = (l) => /خانه/.test(l) ? '🏠' : (/خوابگاه/.test(l) ? '🛏️' : (/دانشگاه/.test(l) ? '🏛️' : (/کتابخانه/.test(l) ? '📚' : (/کافه/.test(l) ? '☕' : '📍'))));
     document.getElementById('todayLocPills').innerHTML = locs.map(l =>
@@ -2895,7 +2863,7 @@
     const miniBadge = document.getElementById('miniTankBadge');
     const outline = document.getElementById('tankOutline');
     if (fullJugs > 0) {
-      miniBadge.textContent = fullJugs === 1 ? '🏺 تنگ ۱ پر شد ✓' : `🏺 ×${fullJugs} تنگ پر ✓`;
+      miniBadge.textContent = fullJugs === 1 ? '🏆 هدف امروز کامل شد ✓' : `🏆 ×${fullJugs} برابر هدف ✓`;
       miniBadge.classList.add('show');
       outline.setAttribute('stroke', '#fbbf24');
     } else {
@@ -2957,7 +2925,7 @@
     const dotsBox = document.getElementById('tankMegaDots');
     dotsBox.innerHTML = layers.length
       ? layers.map(l => `<span class="tank-dot-pill"><i class="tank-dot-c" style="background:${l.color || '#10b981'};"></i>${escapeHtml(l.title)} <b class="ltr">${l.hours}h</b></span>`).join('')
-      : '<span style="font-size:11px; color:var(--muted);">اولین پارتت رو بزن تا تنگ پر بشه 💧</span>';
+      : '<span style="font-size:11px; color:var(--muted);">اولین پارتت را ثبت کن تا ظرف پیشرفتت پر شود 💧</span>';
   }
 
   function openWaterTankModal() {
@@ -2991,7 +2959,7 @@
     if (!hrs || hrs < 0.5 || hrs > 18) return toast('مقدار معتبر بین ۰.۵ تا ۱۸ وارد کن');
     closeModal('waterTankModal');
     showLoader('در حال ذخیره هدف امروز...');
-    try { const r = await apiPost('set_today_planned_hours', { planned_hours: hrs }); toast(r.message); await loadData(true); }
+    try { const r = await apiPost('set_today_planned_hours', { planned_hours: hrs }); toast(r.message); }
     catch (e) { toast(e.message); } finally { hideLoader(); }
   }
 
@@ -3049,7 +3017,7 @@
   }, 60000);
 
   function domainBadgeFa(dom) {
-    return { academic: '📚 تحصیلی', free_study: '📖 مطالعه آزاد', specific: '🎯 مطالعه موردی', sport: '🏃 ورزش' }[dom] || '📚 تحصیلی';
+    return { academic: '📚 تحصیلی', free_study: '📖 رشد و فعالیت آزاد', specific: '🎯 چالش موردی', sport: '🏃 ورزش' }[dom] || '📚 تحصیلی';
   }
   function scoringBadgeFa(c) {
     if (c.scoring_mode === 'binary') return '✅ فقط انجام';
@@ -3078,7 +3046,7 @@
             <span>نمایش: <b>${iv.visibility_mode === 'blind' ? '🙈 مخفی' : '👀 زنده'}</b></span>
             <span>اعلام: <b class="ltr">${iv.announce_hhmm}</b></span>
           </div>
-          ${iv.shared_item ? `<div style="font-size:11.5px; color:var(--cyan); margin-top:4px;">🎯 ریزکار مشترک: <b>${escapeHtml(iv.shared_item.title)}</b> (${iv.shared_item.total_units || '?'} ${escapeHtml(iv.shared_item.unit)} — برایت از صفر ساخته می‌شود)</div>` : ''}
+          ${iv.shared_item ? `<div style="font-size:11.5px; color:var(--cyan); margin-top:4px;">🎯 گام مشترک: <b>${escapeHtml(iv.shared_item.title)}</b> (${iv.shared_item.total_units || '?'} ${escapeHtml(iv.shared_item.unit)} — برایت از صفر ساخته می‌شود)</div>` : ''}
           ${iv.prize_text ? `<div style="font-size:11.5px; color:#fbbf24; margin-top:3px;">🎁 شرط/جایزه: ${escapeHtml(iv.prize_text)}</div>` : ''}
           <div class="wi-actions">
             <button class="btn-primary" style="padding:6px 12px;" onclick="acceptInviteFlow('${iv.comp_id}')">✅ قبول عضویت</button>
@@ -3265,11 +3233,11 @@
     document.getElementById('cpCreatorBase').value = '0';
     document.getElementById('cpSpecCmp').value = 'delta';
 
-    // پر کردن لیست ریزکارهای موجود سازنده برای اشتراک‌گذاری در مطالعه موردی
+    // پر کردن لیست گامهای موجود سازنده برای اشتراک‌گذاری در مطالعه موردی
     const myItems = getAllWorkItems();
     document.getElementById('cpExistingItem').innerHTML = myItems.length
       ? myItems.map(w => `<option value="${w.item_id}">${escapeHtml(w.title)} (${w.done_units}/${w.total_units || '?'} ${escapeHtml(w.unit)})</option>`).join('')
-      : '<option value="">ریزکاری موجود نیست</option>';
+      : '<option value="">گامی موجود نیست</option>';
 
     onCompFormChange();
     switchCompModalTab(1); openModal('compModal');
@@ -3409,7 +3377,6 @@
       haptic('medium');
       const r = await apiPost(editId ? 'edit_competition' : 'create_competition', { payload });
       toast(r.message);
-      await loadData(true);
     } catch (e) { toast(e.message); }
     finally { hideLoader(); }
   }
@@ -3430,8 +3397,8 @@
     document.getElementById('baseUnitLbl').textContent = unitLbl || 'صفحه';
     document.getElementById('baseValInput').value = curBase || 0;
     document.getElementById('baseModalDesc').textContent = isAcceptFlow
-      ? 'این یک مسابقه «مطالعه موردی» است و ریزکار مشترک برایت از صفر ساخته می‌شود. اگر قبلاً بخشی از آن را خوانده‌ای، مقدارش را پایین بنویس (یا صفر بگذار):'
-      : 'مقدار مطالعه پیشین خودت برای این ریزکار مشترک را وارد کن تا پیشرفت کل‌ت دقیق محاسبه شود:';
+      ? 'این یک مسابقه «مطالعه موردی» است و گام مشترک برایت از صفر ساخته می‌شود. اگر قبلاً بخشی از آن را خوانده‌ای، مقدارش را پایین بنویس (یا صفر بگذار):'
+      : 'مقدار مطالعه پیشین خودت برای این گام مشترک را وارد کن تا پیشرفت کل‌ت دقیق محاسبه شود:';
     openModal('baselineModal');
   }
 
@@ -3444,20 +3411,20 @@
       await respondCompUi(compId, true, val);
     } else {
       showLoader('در حال ذخیره پیشینه قبلی...');
-      try { const r = await apiPost('set_comp_baseline', { comp_id: compId, baseline_units: val }); toast(r.message); await loadData(true); }
+      try { const r = await apiPost('set_comp_baseline', { comp_id: compId, baseline_units: val }); toast(r.message); }
       catch (e) { toast(e.message); } finally { hideLoader(); }
     }
   }
 
   async function respondCompUi(compId, accept, baselineVal = 0) {
     showLoader(accept ? 'در حال عضویت در مسابقه...' : 'در حال رد دعوت...');
-    try { haptic('medium'); const r = await apiPost('respond_competition', { comp_id: compId, accept, baseline_units: baselineVal }); toast(r.message); await loadData(true); }
+    try { haptic('medium'); const r = await apiPost('respond_competition', { comp_id: compId, accept, baseline_units: baselineVal }); toast(r.message); }
     catch (e) { toast(e.message); } finally { hideLoader(); }
   }
 
   async function logBinaryCompUi(compId) {
     showLoader('در حال ثبت انجام کار...');
-    try { haptic('medium'); const r = await apiPost('log_binary_comp', { comp_id: compId }); toast(r.message); await loadData(true); }
+    try { haptic('medium'); const r = await apiPost('log_binary_comp', { comp_id: compId }); toast(r.message); }
     catch (e) { toast(e.message); } finally { hideLoader(); }
   }
 
@@ -3508,7 +3475,7 @@
       evening_hhmm: document.getElementById('prEveH').value + ':' + document.getElementById('prEveM').value
     };
     showLoader('در حال ذخیره پروفایل و تنظیمات...');
-    try { haptic('medium'); const r = await apiPost('update_profile', { payload }); toast(r.message); await loadData(true); }
+    try { haptic('medium'); const r = await apiPost('update_profile', { payload }); toast(r.message); }
     catch (e) { toast(e.message); }
     finally { hideLoader(); }
   }
@@ -3529,9 +3496,9 @@
       </div>`).join('');
   }
 
-  async function sendSupportTicket() { const m = document.getElementById('supMsg').value.trim(); if (!m) return toast('پیام را بنویس'); try { const r = await apiPost('create_support_ticket', { message: m }); document.getElementById('supMsg').value = ''; toast(r.message); loadData(); } catch (e) { toast(e.message); } }
-  async function generateOtpUi() { try { await apiPost('generate_support_otp'); toast('🔑 رمز ۶ رقمی ساخته شد'); loadData(); } catch (e) { toast(e.message); } }
-  async function revokeOtpUi() { try { await apiPost('revoke_support_otp'); toast('🔒 لغو شد'); loadData(); } catch (e) { toast(e.message); } }
+  async function sendSupportTicket() { const m = document.getElementById('supMsg').value.trim(); if (!m) return toast('پیام را بنویس'); try { const r = await apiPost('create_support_ticket', { message: m }); document.getElementById('supMsg').value = ''; toast(r.message); } catch (e) { toast(e.message); } }
+  async function generateOtpUi() { try { await apiPost('generate_support_otp'); toast('🔑 رمز ۶ رقمی ساخته شد'); } catch (e) { toast(e.message); } }
+  async function revokeOtpUi() { try { await apiPost('revoke_support_otp'); toast('🔒 لغو شد'); } catch (e) { toast(e.message); } }
 
   async function loadAdminOverview() {
     try {
@@ -3925,9 +3892,7 @@
         <div style="font-size:11px; color:var(--muted); margin-top:4px;"><span class="ltr">${escapeHtml(ex.date)} ${escapeHtml(ex.time)}</span> • ${escapeHtml(ex.type || '')}</div>
         ${ex.same_day_clash ? `<div style="font-size:10.5px; color:#fb7185; font-weight:700; margin-top:3px;">⚠️ تداخل هم‌روزی!</div>` : ''}
       </div>`).join('') : '<div class="empty">امتحان یا ماکی ثبت نشده.</div>';
-    document.getElementById('mockScoresWrap').innerHTML = (STATE.mockExams || []).slice().reverse().map(m => `
-      <div class="wi-row" style="margin-top:6px;"><div class="wi-head"><span>${escapeHtml(m.name)} (<span class="ltr">${escapeHtml(m.date)}</span>)</span><span class="tag ok">تراز: ${escapeHtml(m.traz || '--')}</span></div>
-      <div class="wi-metrics"><span>جامدات: <b>${m.jamdat}%</b></span><span>ارتعاشات: <b>${m.vibrations}%</b></span><span>ساخت: <b>${m.mfg}%</b></span><span>ریاضی: <b>${m.math}%</b></span><span>زبان: <b>${m.lang}%</b></span></div></div>`).join('');
+
   }
 
   function renderRoadmap() {
@@ -3954,7 +3919,7 @@
       + megas.map(m => `<button class="pill ${ACTIVE_CAT === m.mega_id ? 'active' : ''}" onclick="ACTIVE_CAT='${m.mega_id}'; renderRoadmap();">${escapeHtml(m.icon)} ${escapeHtml(m.title)}</button>`).join('');
     document.getElementById('catPills').innerHTML = pillsHtml;
 
-    // ۴) تگ‌های موضوعی تجمیعی (#جامدات، #ساخت و...)
+    // ۴) تگ‌های موضوعی تجمیعی
     const tags = STATE.topicTagTotals || [];
     const tagAcc = document.getElementById('topicTagsAccordion');
     if (tagAcc) {
@@ -4012,12 +3977,12 @@
           </div>
           <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin:8px 0;">
-            <button class="mini-btn" onclick="openWorkItemModal('${g.id}')">+ بخش جدید</button>
+            <button class="mini-btn" onclick="openWorkItemModal('${g.id}')">+ گام جدید</button>
             <button class="mini-btn edit" onclick="openGoalModal('${g.id}')">✏️ ویرایش</button>
             <button class="mini-btn" style="color:var(--amber);" onclick="openArchiveGoalModal('${g.id}')">🏁 بستن و بایگانی</button>
           </div>
           <div style="display:flex; flex-direction:column; gap:7px; margin-top:7px;">
-            ${sub.length ? sub.map(w => renderWorkItemHtml(w, false)).join('') : '<div style="font-size:11.5px; color:var(--muted); text-align:center; padding:6px;">بخش فعالی زیر این هدف نیست — با «+ بخش جدید» اضافه کن</div>'}
+            ${sub.length ? sub.map(w => renderWorkItemHtml(w, false)).join('') : '<div style="font-size:11.5px; color:var(--muted); text-align:center; padding:6px;">گام فعالی زیر این هدف نیست — با «+ گام جدید» اضافه کن</div>'}
           </div>
         </div>`;
     }).join('') : '<div class="card empty">هنوز هدفی در این دسته ثبت نشده.</div>';
@@ -4044,7 +4009,7 @@
     // جدول مقایسه همه مکان‌های کاربر (تمرکز + درصد تحقق گذشته)
     const locsGrid = document.getElementById('allLocationsGrid');
     if (locsGrid) {
-      const locs = (STATE.userLocations && STATE.userLocations.length) ? STATE.userLocations : ['خانه', 'خوابگاه', 'دانشگاه'];
+      const locs = (STATE.userLocations && STATE.userLocations.length) ? STATE.userLocations : ['خانه', 'محل کار', 'کتابخانه'];
       const lsMap = STATE.locationStats || {};
       locsGrid.innerHTML = locs.map(l => {
         const s = lsMap[l] || { focus_pct: null, realization_pct: null, sessions_count: 0, days_count: 0 };
@@ -4098,7 +4063,7 @@
     const gOpts = (activeGoals.length ? activeGoals : (STATE.goals || [])).map(g => `<option value="${g.id}">${escapeHtml(g.mega_icon || '')} ${escapeHtml(g.title)}</option>`).join('');
     document.getElementById('wiGoal').innerHTML = gOpts;
     document.getElementById('gMega').innerHTML = (STATE.megaGoals || []).map(m => `<option value="${m.mega_id}">${escapeHtml(m.icon)} ${escapeHtml(m.title)}</option>`).join('');
-    const locs = (STATE.userLocations && STATE.userLocations.length) ? STATE.userLocations : ['خانه', 'خوابگاه', 'دانشگاه'];
+    const locs = (STATE.userLocations && STATE.userLocations.length) ? STATE.userLocations : ['خانه', 'محل کار', 'کتابخانه'];
     const locOptsHtml = locs.map(l => `<option value="${escapeHtml(l)}">📍 ${escapeHtml(l)}</option>`).join('');
     ['swLocSelect', 'sessLoc', 'simLoc'].forEach(id => {
       const el = document.getElementById(id);
@@ -4140,7 +4105,7 @@
 
   let LOC_DRAFT = [];
   function openLocationsModal() {
-    LOC_DRAFT = [...((STATE && STATE.userLocations) || ['خانه', 'خوابگاه', 'دانشگاه'])];
+    LOC_DRAFT = [...((STATE && STATE.userLocations) || ['خانه', 'محل کار', 'کتابخانه'])];
     document.getElementById('newLocInput').value = '';
     renderLocDraftList();
     openModal('locationsModal');
@@ -4165,19 +4130,19 @@
   async function saveUserLocationsUi() {
     closeModal('locationsModal');
     showLoader('در حال ذخیره مکان‌های تو...');
-    try { const r = await apiPost('save_user_locations', { locations: LOC_DRAFT }); toast(r.message); await loadData(true); }
+    try { const r = await apiPost('save_user_locations', { locations: LOC_DRAFT }); toast(r.message); }
     catch (e) { toast(e.message); } finally { hideLoader(); }
   }
   function openSessionModal(preId) { document.getElementById('sessModalTitle').textContent = '⏱️ ثبت پارت دستی'; document.getElementById('editSessId').value = ''; document.getElementById('sessItemGroup').style.display = 'block'; document.getElementById('sessNewTotalGroup').style.display = 'block'; document.getElementById('sessLoc').value = (STATE && STATE.todayLocation) || 'خانه'; ['sessUnits', 'sessNewTotal', 'sessNotes'].forEach(id => document.getElementById(id).value = ''); if (preId) document.getElementById('sessItem').value = preId; const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex]; if (opt) { document.getElementById('sessUnitLbl').textContent = opt.dataset.unit || 'واحد'; if (opt.dataset.domain) document.getElementById('sessDomain').value = opt.dataset.domain; } document.getElementById('sessIsExam').checked = false; document.getElementById('sessStart').value = ''; document.getElementById('sessEnd').value = ''; openModal('sessionModal'); }
   function openEditSession(sid) { const s = (STATE.sessions || []).find(x => x.session_id === sid); if (!s) return; document.getElementById('sessModalTitle').textContent = '✏️ ویرایش پارت ' + sid; document.getElementById('editSessId').value = sid; document.getElementById('sessItemGroup').style.display = 'none'; document.getElementById('sessNewTotalGroup').style.display = 'none'; document.getElementById('sessLoc').value = s.mode || 'خانه'; document.getElementById('sessUnits').value = s.units_done; document.getElementById('sessCal').value = s.cal_hrs; document.getElementById('sessFoc').value = s.foc_hrs; document.getElementById('sessNotes').value = s.notes || ''; document.getElementById('sessDomain').value = s.domain || 'academic'; document.getElementById('sessIsExam').checked = Boolean(s.is_exam); document.getElementById('sessStart').value = s.start_hhmm || ''; document.getElementById('sessEnd').value = s.end_hhmm || ''; openModal('sessionModal'); }
-  async function deleteSessionUi(sid) { if (!confirm(`پارت ${sid} حذف شود؟`)) return; showLoader('در حال حذف و بازمحاسبه...'); try { await apiPost('delete_session', { session_id: sid }); await loadData(true); toast('حذف شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
+  async function deleteSessionUi(sid) { if (!confirm(`پارت ${sid} حذف شود؟`)) return; showLoader('در حال حذف و بازمحاسبه...'); try { await apiPost('delete_session', { session_id: sid }); toast('حذف شد ✓'); } catch(e){ toast(e.message); } finally { hideLoader(); } }
   async function submitSession() {
     const eid = document.getElementById('editSessId').value; closeModal('sessionModal');
     showLoader('در حال ذخیره پارت و بازمحاسبه...');
     try {
       if (eid) await apiPost('edit_session', { payload: { session_id: eid, location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value), start_hhmm: document.getElementById('sessStart').value.trim(), end_hhmm: document.getElementById('sessEnd').value.trim(), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } });
       else { const sel = document.getElementById('sessItem'), opt = sel.options[sel.selectedIndex], nt = document.getElementById('sessNewTotal').value; await apiPost('log_work_session', { payload: { item_id: (opt && opt.value && !opt.value.startsWith('__goal__:')) ? opt.value : '', goal_id: (opt && opt.dataset.goal) || '', unit: (opt && opt.dataset.unit) || 'ساعت', location_mode: document.getElementById('sessLoc').value, calendar_hours: Number(document.getElementById('sessCal').value), focused_hours: Number(document.getElementById('sessFoc').value), units_done: Number(document.getElementById('sessUnits').value) || 0, new_total_done: nt !== '' ? Number(nt) : null, start_hhmm: document.getElementById('sessStart').value.trim(), end_hhmm: document.getElementById('sessEnd').value.trim(), domain: document.getElementById('sessDomain').value, is_exam: document.getElementById('sessIsExam').checked, notes: document.getElementById('sessNotes').value.trim() } }); }
-      await loadData(true); toast('پارت ذخیره شد ✓');
+      toast('پارت ذخیره شد ✓');
     } catch(e){ toast(e.message); } finally { hideLoader(); }
   }
   function applySectionPreset(secType, defGrace) {
@@ -4193,7 +4158,7 @@
   }
 
   function openWorkItemModal(preGoalId) {
-    document.getElementById('wiModalTitle').textContent = '🧩 بخش جدید';
+    document.getElementById('wiModalTitle').textContent = '🧩 گام جدید';
     document.getElementById('wiEditId').value = '';
     if (preGoalId) document.getElementById('wiGoal').value = preGoalId;
     ['wiTitle', 'wiUnit', 'wiTotal', 'wiEstHrs', 'wiDeadline', 'wiRecDays', 'wiGracePen', 'wiTopicTag'].forEach(id => document.getElementById(id).value = '');
@@ -4208,7 +4173,7 @@
 
   function openEditWorkItem(id) {
     const w = getAllWorkItems().find(x => x.item_id === id); if (!w) return;
-    document.getElementById('wiModalTitle').textContent = '✏️ ویرایش بخش';
+    document.getElementById('wiModalTitle').textContent = '✏️ ویرایش گام';
     document.getElementById('wiEditId').value = id;
     document.getElementById('wiGoal').value = w.goal_id;
     document.getElementById('wiTitle').value = w.title;
@@ -4247,21 +4212,32 @@
       recurring_days: document.getElementById('wiRecDays').value.trim(),
       recurring_step: Number(document.getElementById('wiRecStep').value) || 0
     };
-    if (!payload.title) return toast('عنوان بخش را بنویس');
-    closeModal('workItemModal'); showLoader('در حال ذخیره بخش...');
-    try { await apiPost('upsert_work_item', { payload }); await loadData(true); toast('بخش ذخیره شد ✓'); }
+    if (!payload.title) return toast('عنوان گام را بنویس');
+    closeModal('workItemModal'); showLoader('در حال ذخیره گام...');
+    try { await apiPost('upsert_work_item', { payload }); toast('گام ذخیره شد ✓'); }
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
 
   async function completeWorkItemUi(itemId) {
-    showLoader('در حال تکمیل بخش...');
-    try { await apiPost('complete_work_item', { item_id: itemId }); await loadData(true); toast('تکمیل شد ✅'); }
-    catch(e){ toast(e.message); } finally { hideLoader(); }
+    haptic('medium');
+    toast('گام تکمیل شد ✅');
+    try { await apiPost('complete_work_item', { item_id: itemId }); }
+    catch(e){ toast(e.message); }
+  }
+
+  async function runAutoPlanToday() {
+    haptic('medium');
+    showLoader('در حال چیدمان هوشمند برنامه امروز...');
+    try {
+      const r = await apiPost('run_auto_plan');
+      toast(r.message || 'برنامه امروز چیده شد ✓');
+    } catch (e) { toast(e.message); }
+    finally { hideLoader(); }
   }
 
   function openGoalModal(editId) {
     const g = editId ? (STATE.goals || []).find(x => x.id === editId) : null;
-    document.getElementById('goalModalTitle').textContent = g ? '✏️ ویرایش هدف / درس / ماک' : '🎯 هدف / درس / ماک جدید';
+    document.getElementById('goalModalTitle').textContent = g ? '✏️ ویرایش هدف / پروژه' : '🎯 هدف / پروژه جدید';
     document.getElementById('gEditId').value = g ? g.id : '';
     if (g && g.mega_id) document.getElementById('gMega').value = g.mega_id;
     else if (ACTIVE_CAT && ACTIVE_CAT !== 'همه') document.getElementById('gMega').value = ACTIVE_CAT;
@@ -4302,7 +4278,7 @@
     };
     if (!payload.title) return toast('عنوان هدف را بنویس');
     closeModal('goalModal'); showLoader('در حال ذخیره هدف...');
-    try { await apiPost('upsert_goal', { payload }); await loadData(true); toast('هدف ذخیره شد ✓'); }
+    try { await apiPost('upsert_goal', { payload }); toast('هدف ذخیره شد ✓'); }
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
 
@@ -4328,15 +4304,15 @@
 
   async function submitMegaGoal() {
     const title = document.getElementById('mgTitle').value.trim();
-    if (!title) return toast('عنوان هدف فوق‌کلان را بنویس');
+    if (!title) return toast('عنوان حوزه را بنویس');
     const payload = {
       mega_id: document.getElementById('mgEditId').value || undefined,
       title, icon: document.getElementById('mgIcon').value,
       domain: document.getElementById('mgDomain').value,
       color: document.getElementById('mgColor').value
     };
-    closeModal('megaGoalModal'); showLoader('در حال ذخیره هدف فوق‌کلان...');
-    try { await apiPost('upsert_mega_goal', { payload }); await loadData(true); toast('هدف فوق‌کلان ذخیره شد ✓'); }
+    closeModal('megaGoalModal'); showLoader('در حال ذخیره حوزه...');
+    try { await apiPost('upsert_mega_goal', { payload }); toast('حوزه ذخیره شد ✓'); }
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
 
@@ -4381,13 +4357,13 @@
       new_target_goal_deadline: (chks.length && tVal === '__new__') ? document.getElementById('arcNewGoalDl').value.trim() : ''
     };
     closeModal('archiveGoalModal'); showLoader('در حال بایگانی هدف و ذخیره کارنامه...');
-    try { const r = await apiPost('archive_goal', { payload }); toast(r.message); await loadData(true); }
+    try { const r = await apiPost('archive_goal', { payload }); toast(r.message); }
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
 
   async function reopenGoalUi(goalId) {
     showLoader('در حال بازگشایی هدف...');
-    try { await apiPost('reopen_goal', { goal_id: goalId }); await loadData(true); toast('هدف دوباره فعال شد ✓'); }
+    try { await apiPost('reopen_goal', { goal_id: goalId }); toast('هدف دوباره فعال شد ✓'); }
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
 
@@ -4413,14 +4389,13 @@
   }
   async function wizQuickAddMega() {
     const title = document.getElementById('wizNewMegaTitle').value.trim();
-    if (!title) return toast('نام هدف فوق‌کلان را بنویس');
+    if (!title) return toast('نام حوزه را بنویس');
     document.getElementById('wizNewMegaTitle').value = '';
     const icon = /ورزش/.test(title) ? '🏃' : (/کنکور/.test(title) ? '🚀' : (/دانشگاه/.test(title) ? '🎓' : '🌱'));
     const domain = /ورزش/.test(title) ? 'sport' : (/دانشگاه|کنکور/.test(title) ? 'academic' : 'free_study');
-    showLoader('در حال افزودن فوق‌کلان...');
+    showLoader('در حال افزودن حوزه...');
     try {
       const r = await apiPost('upsert_mega_goal', { payload: { title, icon, domain } });
-      await loadData(true);
       WIZ_MEGAS = (STATE.megaGoals || []).map(m => ({ ...m }));
       renderWizardUi();
       toast('اضافه شد ✓');
@@ -4434,7 +4409,7 @@
       goal_type: r.querySelector('.wiz-type-sel').value
     }));
     closeModal('treeWizardModal'); showLoader('در حال مرتب‌سازی درخت اهدافت...');
-    try { const r = await apiPost('batch_reorganize_tree', { payload: { goal_updates } }); toast(r.message); await loadData(true); }
+    try { const r = await apiPost('batch_reorganize_tree', { payload: { goal_updates } }); toast(r.message); }
     catch(e){ toast(e.message); } finally { hideLoader(); }
   }
   async function dismissTreeBannerUi() {
@@ -4443,7 +4418,7 @@
   }
   function askNabzToBuildTree() {
     switchTab('chat');
-    sendChatPreset('می‌خوام اهدافت و فعالیت‌هام رو توی ساختار درختی ۴ سطحی جدید (اهداف فوق‌کلان ← اهداف/ماک‌ها/دروس ← بخش‌ها) خیلی سریع و مرتب برام دسته‌بندی کنی. وضعیت فعلیم رو ببین و چیدمان پیشنهادی رو سریع و خلاصه بگو تا تایید کنم.');
+    sendChatPreset('می‌خوام اهداف و فعالیت‌هام رو توی حوزه‌ها، اهداف و گام‌ها خیلی سریع و مرتب برام دسته‌بندی کنی. وضعیت فعلیم رو ببین و چیدمان پیشنهادی رو کوتاه بگو تا تایید کنم.');
   }
 
   function openGoalModalForExam() {
@@ -4457,14 +4432,8 @@
   }
 
   async function reopenWorkItemUi(itemId) {
-    showLoader('در حال بازگشایی بخش...');
-    try { await apiPost('reopen_work_item', { item_id: itemId }); await loadData(true); toast('دوباره فعال شد ✓'); }
-    catch (e) { toast(e.message); } finally { hideLoader(); }
-  }
-  async function submitMockExam() {
-    const payload = { exam_name: document.getElementById('mkName').value.trim(), exam_date: document.getElementById('mkDate').value.trim(), jamdat: Number(document.getElementById('mkJam').value) || 0, vibrations: Number(document.getElementById('mkVib').value) || 0, mfg: Number(document.getElementById('mkMfg').value) || 0, math: Number(document.getElementById('mkMath').value) || 0, lang: Number(document.getElementById('mkLang').value) || 0, traz: document.getElementById('mkTraz').value.trim(), weaknesses: document.getElementById('mkWeak').value.trim() };
-    closeModal('mockModal'); showLoader('در حال ذخیره کارنامه...');
-    try { await apiPost('log_mock_exam', { payload }); await loadData(true); toast('کارنامه ذخیره شد ✓'); }
+    showLoader('در حال بازگشایی گام...');
+    try { await apiPost('reopen_work_item', { item_id: itemId }); toast('دوباره فعال شد ✓'); }
     catch (e) { toast(e.message); } finally { hideLoader(); }
   }
 
@@ -4546,7 +4515,6 @@
         const r = await apiPost('add_internal_event', { payload: { title: t, date: d, start_time: s, end_time: e, layer, repeat_weeks, notes } });
         toast(r.message || 'ثبت شد ✓');
       }
-      await loadData(true);
     } catch (err) { toast('خطا: ' + err.message); }
     finally { hideLoader(); }
   }
@@ -4562,7 +4530,7 @@
     if (!editId || !confirm('این رویداد از تقویم حذف شود؟')) return;
     closeModal('eventModal');
     showLoader('در حال حذف رویداد...');
-    try { await apiPost('delete_internal_event', { event_id: editId }); await loadData(true); toast('حذف شد ✓'); }
+    try { await apiPost('delete_internal_event', { event_id: editId }); toast('حذف شد ✓'); }
     catch (err) { toast(err.message); } finally { hideLoader(); }
   }
 
@@ -4751,14 +4719,14 @@
 
   async function resolveProp(id, approve) {
     showLoader('در حال اجرا...');
-    try { await apiPost('resolve_proposal', { proposal_id: id, approve }); await loadData(true); toast('انجام شد ✓'); }
+    try { await apiPost('resolve_proposal', { proposal_id: id, approve }); toast('انجام شد ✓'); }
     catch (err) { toast(err.message); } finally { hideLoader(); }
   }
 
   function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
   function escapeJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
-  loadData();
+  if (loadDashboardCacheInstant()) { loadData(true); } else { loadData(false); }
 </script>
 </body>
 </html>
