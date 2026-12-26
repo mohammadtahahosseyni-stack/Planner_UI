@@ -888,6 +888,27 @@
       font-family: inherit; font-size: 11.5px; padding: 5px 7px; border-radius: 8px; width: 100%; min-width: 0;
     }
 
+
+    .ls-rr-sched-row { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 6px; align-items: center; }
+    .ls-rr-tasks-wrap {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 4px;
+      padding-top: 6px; border-top: 1px dashed var(--border);
+    }
+    .ls-rr-task-item {
+      background: var(--card-solid); border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 7px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .ls-rr-task-r1 { display: grid; grid-template-columns: 1fr 1fr auto auto auto; gap: 4px; align-items: center; }
+    .ls-rr-task-r2 { display: grid; grid-template-columns: 1.1fr 0.95fr 0.95fr; gap: 5px; align-items: center; }
+    .ls-rr-task-item input, .ls-rr-task-item select {
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; font-size: 11px; padding: 4px 6px; border-radius: 7px; width: 100%; min-width: 0;
+    }
+    .exam-time-box {
+      background: rgba(244, 63, 94, 0.08); border: 1px dashed rgba(244, 63, 94, 0.42);
+      border-radius: 12px; padding: 9px 10px 3px; margin-bottom: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -1014,22 +1035,29 @@
       <button class="pill" onclick="applySectionPreset('مطالعه', 0)">📖 مطالعه</button>
       <button class="pill" onclick="applySectionPreset('تمرین / پروژه', 3)">📝 تمرین (با تاخیر مجاز)</button>
       <button class="pill" onclick="applySectionPreset('بودجه‌بندی ماک', 0)">🎯 سرفصل آزمون</button>
-      <button class="pill" onclick="applySectionPreset('کوییز', 0)">🎓 کوییز</button>
+      <button class="pill" onclick="applySectionPreset('امتحان', 0)">🎓 امتحان</button>
+      <button class="pill" onclick="applySectionPreset('کوییز', 0)">📝 کوییز</button>
     </div>
     <div class="form-group"><label>زیرمجموعه هدف / پروژه</label><select id="wiGoal"></select></div>
-    <div class="form-group"><label>عنوان گام (مثلاً فصل ۱، طراحی اولیه، تمرین هفتگی)</label><input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="عنوان کوتاه و شفاف..." /></div>
+    <div class="form-group"><label>عنوان گام (مثلاً فصل ۱، پایان‌ترم آزمایشگاه، کوییز ۳)</label><input id="wiTitle" type="text" dir="rtl" lang="fa" placeholder="عنوان کوتاه و شفاف..." /></div>
     <div class="form-row">
       <div class="form-group"><label>نوع بخش</label>
-        <select id="wiSecType">
+        <select id="wiSecType" onchange="onWorkItemSecTypeChange()">
           <option value="مطالعه">📖 مطالعه</option>
           <option value="تمرین / پروژه">📝 تمرین / پروژه</option>
           <option value="بودجه‌بندی ماک">🎯 سرفصل آزمون</option>
-          <option value="کوییز">🎓 کوییز</option>
+          <option value="کوییز">📝 کوییز</option>
           <option value="امتحان">🎓 امتحان</option>
           <option value="عادت">🔄 عادت / روتین</option>
         </select>
       </div>
-      <div class="form-group"><label>ددلاین شمسی (اختیاری)</label><input id="wiDeadline" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب از تقویم شمسی" onclick="openJalaliPicker('wiDeadline')" /></div>
+      <div class="form-group"><label>ددلاین / تاریخ امتحان (شمسی)</label><input id="wiDeadline" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب از تقویم شمسی" onclick="openJalaliPicker('wiDeadline')" /></div>
+    </div>
+    <div id="wiExamTimeRow" class="exam-time-box" style="display:none;">
+      <div class="form-row">
+        <div class="form-group"><label>⏰ ساعت شروع امتحان / کوییز</label><input id="wiExamStart" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب ساعت شروع" onclick="openTimePicker('wiExamStart')" /></div>
+        <div class="form-group"><label>⏰ ساعت پایان امتحان / کوییز</label><input id="wiExamEnd" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب ساعت پایان" onclick="openTimePicker('wiExamEnd')" /></div>
+      </div>
     </div>
 
     <details id="wiAdvDetails" class="adv-box">
@@ -1073,18 +1101,24 @@
     <div class="form-group"><label>عنوان (مثلاً یادگیری زبان، پروژه طراحی، آزمون مرحله ۱)</label><input id="gTitle" type="text" dir="rtl" lang="fa" /></div>
     <div class="form-row">
       <div class="form-group"><label>نوع هدف</label>
-        <select id="gType">
-          <option value="درس / امتحان پایان‌ترم">🎓 دوره / آزمون اصلی</option>
-          <option value="آزمون ماک">📝 آزمون آزمایشی</option>
+        <select id="gType" onchange="onGoalTypeChange()">
+          <option value="درس / امتحان پایان‌ترم">🎓 درس / امتحان پایان‌ترم</option>
+          <option value="آزمون ماک">📝 آزمون آزمایشی / ماک</option>
           <option value="پروژه">🛠️ پروژه</option>
           <option value="مسیر رشد">🌱 مسیر رشد / مهارت</option>
         </select>
       </div>
       <div class="form-group"><label>ددلاین / تاریخ امتحان (شمسی)</label><input id="gDeadline" type="text" readonly class="picker-field" dir="ltr" placeholder="📅 انتخاب از تقویم شمسی" onclick="openJalaliPicker('gDeadline')" /></div>
     </div>
+    <div id="gExamTimeRow" class="exam-time-box" style="display:none;">
+      <div class="form-row">
+        <div class="form-group"><label>⏰ ساعت شروع امتحان / آزمون</label><input id="gExamStart" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب ساعت شروع" onclick="openTimePicker('gExamStart')" /></div>
+        <div class="form-group"><label>⏰ ساعت پایان امتحان / آزمون</label><input id="gExamEnd" type="text" readonly class="picker-field" dir="ltr" placeholder="انتخاب ساعت پایان" onclick="openTimePicker('gExamEnd')" /></div>
+      </div>
+    </div>
 
     <details id="gAdvDetails" class="adv-box">
-      <summary><span>⚙️ تنظیمات بیشتر (سهمیه هفتگی، تاخیر مجاز، ساعت امتحان...)</span><span>▾</span></summary>
+      <summary><span>⚙️ تنظیمات بیشتر (سهمیه هفتگی، تاخیر مجاز، اولویت...)</span><span>▾</span></summary>
       <div class="form-row">
         <div class="form-group"><label>مدل پیگیری</label>
           <select id="gTrackMode">
@@ -1095,10 +1129,7 @@
         </div>
         <div class="form-group"><label>سهمیه هفتگی (ساعت)</label><input id="gWeeklyHrs" type="number" step="0.5" min="0" value="0" dir="ltr" /></div>
       </div>
-      <div class="form-row">
-        <div class="form-group"><label>تخمین ساعت کل</label><input id="gEst" type="number" step="1" value="20" dir="ltr" /></div>
-        <div class="form-group"><label>ساعت امتحان (اختیاری)</label><input id="gExamTime" type="text" readonly class="picker-field" dir="ltr" placeholder="⏰ انتخاب ساعت" onclick="openTimePicker('gExamTime')" /></div>
-      </div>
+      <div class="form-group"><label>تخمین ساعت کل مطالعه</label><input id="gEst" type="number" step="1" value="20" dir="ltr" /></div>
       <div class="form-row">
         <div class="form-group"><label>⏳ تاخیر مجاز (روز)</label><input id="gGraceDays" type="number" min="0" value="0" dir="ltr" /></div>
         <div class="form-group"><label>توضیح جریمه تاخیر</label><input id="gGracePen" type="text" dir="rtl" lang="fa" /></div>
@@ -1555,7 +1586,7 @@
     <div>
       <div class="brand">
         <div class="brand-icon">⚡</div>
-        <div><h1>نبض</h1><span>دستیار هوشمند برنامه‌ریزی و رقابت • v8.2</span></div>
+        <div><h1>نبض</h1><span>دستیار هوشمند برنامه‌ریزی و رقابت • v8.3</span></div>
       </div>
       <nav class="nav-list">
         <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">📅 نمای امروز</button>
@@ -1929,8 +1960,8 @@
           <div class="card-head">
             <h3>🎓 آزمون‌ها و رویدادهای مهم پیش‌رو</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="mini-btn" onclick="openGoalModalForExam()">+ آزمون / رویداد</button>
-              <button class="mini-btn" onclick="openWorkItemModalForQuiz()">+ کوییز</button>
+              <button class="mini-btn" onclick="openGoalModalForExam()">+ درس / آزمون</button>
+              <button class="mini-btn" onclick="openWorkItemModalForQuiz()">+ امتحان / کوییز زیر درس</button>
                           </div>
           </div>
           <div id="examsGrid" class="exams-grid"></div>
@@ -2052,8 +2083,6 @@
             <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="saveProfileSettings()">💾 ذخیره پروفایل و تنظیمات</button>
           </div>
         </div>
-      </div>
-
 
         <div class="card" style="margin-top:14px;">
           <div class="card-head">
@@ -2062,6 +2091,7 @@
           </div>
           <div id="profLifestyleSummary" style="font-size:12.5px; color:var(--muted); line-height:1.9;"></div>
         </div>
+      </div>
 
       <!-- Sub 5: Support Center -->
       <div id="sub-support" class="subtab-pane">
@@ -2388,12 +2418,40 @@
       return true;
     } catch (e) { return false; }
   }
-  const LIFESTYLE_LOCAL_KEY = 'nabz_lifestyle_v82';
+  const LIFESTYLE_LOCAL_KEY = 'nabz_lifestyle_v83';
   function saveLifestyleLocal(lsObj) {
     try { if (lsObj && !SUPPORT_SESSION) localStorage.setItem(LIFESTYLE_LOCAL_KEY, JSON.stringify(lsObj)); } catch (e) {}
   }
   function loadLifestyleLocal() {
-    try { return JSON.parse(localStorage.getItem(LIFESTYLE_LOCAL_KEY) || 'null'); } catch (e) { return null; }
+    try {
+      const raw = localStorage.getItem(LIFESTYLE_LOCAL_KEY) || localStorage.getItem('nabz_lifestyle_v82');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function parseExamTimeRangeUi(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { start: '', end: '', startMin: null, endMin: null, display: '' };
+    const m = s.match(/(\d{1,2}):(\d{2})/g);
+    if (!m || !m.length) return { start: '', end: '', startMin: null, endMin: null, display: '' };
+    const clean = (hm) => {
+      const p = hm.split(':');
+      const hh = Math.min(23, Math.max(0, Number(p[0]))), mm = Math.min(59, Math.max(0, Number(p[1])));
+      return { str: String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), min: hh * 60 + mm };
+    };
+    const t1 = clean(m[0]);
+    if (m.length >= 2) {
+      const t2 = clean(m[1]);
+      if (t2.min > t1.min) return { start: t1.str, end: t2.str, startMin: t1.min, endMin: t2.min, display: `${t1.str} تا ${t2.str}` };
+    }
+    const defE = Math.min(1439, t1.min + 120);
+    return { start: t1.str, end: minToHHMMUi(defE), startMin: t1.min, endMin: defE, display: t1.str };
+  }
+  function formatExamTimeRangeUi(startStr, endStr) {
+    const s = parseExamTimeRangeUi(startStr);
+    if (!s.start) return '';
+    const e = parseExamTimeRangeUi(endStr);
+    if (e.start && e.startMin > s.startMin) return `${s.start}-${e.start}`;
+    return s.start;
   }
 
   function applyFreshDashboard(dashObj) {
@@ -3938,7 +3996,7 @@
     const dayColsHtml = days.map(d => {
       const dayEvs = allEvs.filter(e => e.date === d.date);
       const daySess = allCalSess.filter(s => s.date === d.date);
-      const dayTimedExams = allDeadlines.filter(x => x.date === d.date && x.kind === 'exam' && x.time);
+      const dayTimedExams = allDeadlines.filter(x => x.date === d.date && x.kind === 'exam' && (x.start_time || x.time));
       const hasLiveOnDay = d.is_today && LOCAL_TIMER && LOCAL_TIMER.active;
 
       let slotsHtml = '';
@@ -3958,7 +4016,9 @@
         planBlocks.push({ kind: 'plan', sMin, eMin, ev });
       });
       dayTimedExams.forEach(ex => {
-        const sMin = hhmmToMin(ex.time), eMin = Math.min(1440, sMin + 120);
+        const rng = parseExamTimeRangeUi(ex.time_raw || (ex.start_time ? (ex.start_time + (ex.end_time ? '-' + ex.end_time : '')) : ex.time));
+        if (rng.startMin === null) return;
+        const sMin = rng.startMin, eMin = Math.min(1440, rng.endMin || (sMin + 120));
         const dup = dayEvs.some(ev => Math.abs(hhmmToMin(ev.start_time) - sMin) <= 15 && ev.title.includes(ex.title.slice(0, 6)));
         if (!dup) planBlocks.push({ kind: 'exam', sMin, eMin, ex });
       });
@@ -3999,9 +4059,10 @@
         }
         if (b.kind === 'exam') {
           const ex = b.ex;
+          const clickAct = ex.item_id ? `openEditWorkItem('${ex.item_id}')` : `openGoalModal('${ex.goal_id}')`;
           return `
             <div class="wcal-ev layer-exam" style="top:${top}px; height:${hPx}px; ${posStyle}"
-                 onclick="openGoalModal('${ex.goal_id}')">
+                 onclick="${clickAct}">
               <div class="wcal-ev-t">🎓 ${escapeHtml(ex.title)}</div>
               ${hPx >= 34 ? `<div class="wcal-ev-sub ltr">${escapeHtml(ex.time)} • ${escapeHtml(ex.sub)}</div>` : ''}
             </div>`;
@@ -4115,6 +4176,7 @@
           ${!isClosed && w.total_units > 0 ? `<span>سرعت: <b>${velTxt}</b></span>` : ''}
           ${remTxt ? `<span>مانده: <b>${remTxt}</b></span>` : ''}
           ${daysTxt ? `<span>ددلاین: <b class="ltr">${escapeHtml(w.deadline)}</b> (${daysTxt})</span>` : ''}
+          ${w.exam_time_display ? `<span>⏰ <b class="ltr" style="color:#fb7185;">${escapeHtml(w.exam_time_display)}</b></span>` : ''}
           ${!w.in_grace && w.grace_days > 0 ? `<span>تاخیر مجاز: <b>+${w.grace_days} روز</b></span>` : ''}
         </div>
         ${closeNoteHtml}
@@ -4128,20 +4190,23 @@
   }
 
   function renderExams() {
-    const exams = (STATE.exams || []).slice(0, 10);
-    document.getElementById('examsGrid').innerHTML = exams.length ? exams.map(ex => `
-      <div class="exam-card ${String(ex.type).includes('دانشگاه') || String(ex.type).includes('پایان‌ترم') ? 'uni' : ''} ${ex.same_day_clash ? 'clash' : ''}">
+    const exams = (STATE.exams || []).slice(0, 12);
+    document.getElementById('examsGrid').innerHTML = exams.length ? exams.map(ex => {
+      const editFn = ex.source === 'section' && ex.item_id ? `openEditWorkItem('${ex.item_id}')` : `openGoalModal('${ex.goal_id}')`;
+      const timeTxt = ex.time ? ` • ⏰ ${escapeHtml(ex.time)}` : '';
+      return `
+      <div class="exam-card ${String(ex.type).includes('دانشگاه') || String(ex.type).includes('پایان‌ترم') || String(ex.type).includes('امتحان') ? 'uni' : ''} ${ex.same_day_clash ? 'clash' : ''}" style="cursor:pointer;" onclick="${editFn}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:5px;">
-          <b style="font-size:12px;">${escapeHtml(ex.title)}</b>
-          <div style="display:flex; align-items:center; gap:4px;">
+          <b style="font-size:12px;">${escapeHtml(ex.mega_icon || '🎓')} ${escapeHtml(ex.title)}</b>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
             <span class="tag ${ex.days_left <= 7 ? 'crit' : (ex.days_left <= 20 ? 'med' : 'ok')}">${ex.days_left !== null ? ex.days_left + ' روز' : '--'}</span>
-            
+            <button class="mini-btn edit" style="padding:3px 6px;" title="ویرایش تاریخ و ساعت" onclick="event.stopPropagation(); ${editFn}">✏️</button>
           </div>
         </div>
-        <div style="font-size:11px; color:var(--muted); margin-top:4px;"><span class="ltr">${escapeHtml(ex.date)} ${escapeHtml(ex.time)}</span> • ${escapeHtml(ex.type || '')}</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;"><span class="ltr">${escapeHtml(ex.date)}</span>${timeTxt} • ${escapeHtml(ex.mega_title || '')} (${escapeHtml(ex.type || '')})</div>
         ${ex.same_day_clash ? `<div style="font-size:10.5px; color:#fb7185; font-weight:700; margin-top:3px;">⚠️ تداخل هم‌روزی!</div>` : ''}
-      </div>`).join('') : '<div class="empty">امتحان یا ماکی ثبت نشده.</div>';
-
+      </div>`;
+    }).join('') : '<div class="empty">امتحان یا کوییزی زیر اهداف ثبت نشده.</div>';
   }
 
   function renderRoadmap() {
@@ -4217,7 +4282,7 @@
             <div>
               <div style="font-size:11px; color:var(--muted); margin-bottom:2px;">${escapeHtml(g.mega_icon || '🌳')} ${escapeHtml(g.mega_title || g.category)} • ${escapeHtml(g.goal_type || '')}</div>
               <div style="font-size:14.5px; font-weight:800;">${escapeHtml(g.title)}</div>
-              <div class="card-sub">${g.deadline ? `ددلاین: <span class="ltr">${escapeHtml(g.deadline)}</span>` : 'بدون ددلاین ثابت'}${g.grace_days > 0 ? ` (+${g.grace_days} روز تاخیر مجاز)` : ''}</div>
+              <div class="card-sub">${g.deadline ? `ددلاین: <span class="ltr">${escapeHtml(g.deadline)}</span>` : 'بدون ددلاین ثابت'}${g.exam_time_display ? ` • <span style="color:#fb7185; font-weight:700;">⏰ <span class="ltr">${escapeHtml(g.exam_time_display)}</span></span>` : ''}${g.grace_days > 0 ? ` (+${g.grace_days} روز تاخیر مجاز)` : ''}</div>
             </div>
             ${trackBadge}
           </div>
@@ -4507,9 +4572,24 @@
     }
   }
 
+  function onWorkItemSecTypeChange() {
+    const st = document.getElementById('wiSecType').value;
+    const isEx = (st === 'امتحان' || st === 'کوییز');
+    const row = document.getElementById('wiExamTimeRow');
+    if (row) row.style.display = isEx ? 'block' : 'none';
+  }
+
+  function onGoalTypeChange() {
+    const gt = document.getElementById('gType').value;
+    const isEx = (gt === 'درس / امتحان پایان‌ترم' || gt === 'آزمون ماک');
+    const row = document.getElementById('gExamTimeRow');
+    if (row) row.style.display = isEx ? 'block' : 'none';
+  }
+
   function applySectionPreset(secType, defGrace) {
     document.getElementById('wiSecType').value = secType;
     document.getElementById('wiGraceDays').value = String(defGrace || 0);
+    onWorkItemSecTypeChange();
     if (defGrace > 0) {
       document.getElementById('wiAdvDetails').open = true;
       document.getElementById('wiGraceDays').focus();
@@ -4523,13 +4603,14 @@
     document.getElementById('wiModalTitle').textContent = '🧩 گام جدید';
     document.getElementById('wiEditId').value = '';
     if (preGoalId) document.getElementById('wiGoal').value = preGoalId;
-    ['wiTitle', 'wiUnit', 'wiTotal', 'wiEstHrs', 'wiDeadline', 'wiRecDays', 'wiGracePen', 'wiTopicTag'].forEach(id => document.getElementById(id).value = '');
+    ['wiTitle', 'wiUnit', 'wiTotal', 'wiEstHrs', 'wiDeadline', 'wiRecDays', 'wiGracePen', 'wiTopicTag', 'wiExamStart', 'wiExamEnd'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('wiSecType').value = 'مطالعه';
     document.getElementById('wiGraceDays').value = '0';
     document.getElementById('wiTrackMode').value = 'deadline';
     document.getElementById('wiWeeklyHrs').value = '0';
     document.getElementById('wiRecStep').value = '0';
     document.getElementById('wiAdvDetails').open = false;
+    onWorkItemSecTypeChange();
     openModal('workItemModal');
   }
 
@@ -4544,6 +4625,9 @@
     document.getElementById('wiTotal').value = w.total_units || '';
     document.getElementById('wiEstHrs').value = w.est_hours || '';
     document.getElementById('wiDeadline').value = w.deadline || '';
+    const rng = parseExamTimeRangeUi(w.exam_time || (w.exam_start ? `${w.exam_start}-${w.exam_end || ''}` : ''));
+    document.getElementById('wiExamStart').value = w.exam_start || rng.start || '';
+    document.getElementById('wiExamEnd').value = (w.exam_end || (w.exam_time && w.exam_time.includes('-') ? rng.end : '')) || '';
     document.getElementById('wiGraceDays').value = w.grace_days || 0;
     document.getElementById('wiGracePen').value = w.grace_penalty || '';
     document.getElementById('wiTopicTag').value = w.topic_tag || '';
@@ -4552,6 +4636,7 @@
     document.getElementById('wiRecDays').value = w.recurring_days || '';
     document.getElementById('wiRecStep').value = w.recurring_step || 0;
     document.getElementById('wiAdvDetails').open = Boolean(w.grace_days || w.topic_tag || w.total_units);
+    onWorkItemSecTypeChange();
     openModal('workItemModal');
   }
 
@@ -4571,28 +4656,57 @@
     const treeExams = [], weekDeadlines = [];
     (STATE.goals || []).forEach(g => {
       g.days_left = calcDaysLeftLocal(g.deadline);
-      (g.work_items || []).forEach(w => { w.days_left = calcDaysLeftLocal(w.deadline); });
+      const gRng = parseExamTimeRangeUi(g.exam_time);
+      g.exam_start = gRng.start; g.exam_end = gRng.end; g.exam_time_display = gRng.display;
+      (g.work_items || []).forEach(w => {
+        w.days_left = calcDaysLeftLocal(w.deadline);
+        const wRng = parseExamTimeRangeUi(w.exam_time);
+        w.exam_start = wRng.start; w.exam_end = wRng.end; w.exam_time_display = wRng.display;
+      });
       if (g.status !== 'فعال') return;
       if (g.deadline && (g.goal_type === 'درس / امتحان پایان‌ترم' || g.goal_type === 'آزمون ماک')) {
         if (g.days_left === null || g.days_left >= -1) {
-          treeExams.push({ id: 'GOAL_' + g.id, source: 'goal', title: g.title, type: g.goal_type, goal_id: g.id, mega_icon: g.mega_icon, mega_title: g.mega_title, date: g.deadline, time: g.exam_time || '09:00', notes: g.notes, days_left: g.days_left });
+          treeExams.push({
+            id: 'GOAL_' + g.id, source: 'goal', title: g.title, type: g.goal_type,
+            goal_id: g.id, mega_icon: g.mega_icon, mega_title: g.mega_title,
+            date: g.deadline, time: gRng.display || '', start_time: gRng.start, end_time: gRng.end, time_raw: g.exam_time || '',
+            notes: g.notes, days_left: g.days_left
+          });
         }
-        if (weekDateMap[g.deadline]) weekDeadlines.push({ kind: 'exam', date: weekDateMap[g.deadline], jalali: g.deadline, time: g.exam_time || '', title: g.title, sub: g.goal_type, goal_id: g.id, color: '#f43f5e' });
+        if (weekDateMap[g.deadline]) {
+          weekDeadlines.push({
+            kind: 'exam', date: weekDateMap[g.deadline], jalali: g.deadline,
+            time: gRng.display || '', start_time: gRng.start, end_time: gRng.end, time_raw: g.exam_time || '',
+            title: g.title, sub: g.goal_type, goal_id: g.id, color: '#f43f5e'
+          });
+        }
       } else if (g.deadline && weekDateMap[g.deadline]) {
-        weekDeadlines.push({ kind: 'deadline', date: weekDateMap[g.deadline], jalali: g.deadline, time: '', title: g.title, sub: 'ددلاین هدف', goal_id: g.id, color: g.mega_color });
+        weekDeadlines.push({ kind: 'deadline', date: weekDateMap[g.deadline], jalali: g.deadline, time: '', start_time: '', end_time: '', time_raw: '', title: g.title, sub: 'ددلاین هدف', goal_id: g.id, color: g.mega_color });
       }
       (g.work_items || []).forEach(w => {
         if (w.status !== 'فعال' || !w.deadline) return;
-        if (w.section_type === 'کوییز' || w.section_type === 'امتحان') {
+        const isExSec = (w.section_type === 'کوییز' || w.section_type === 'امتحان');
+        const wRng = parseExamTimeRangeUi(w.exam_time);
+        if (isExSec) {
           if (w.days_left === null || w.days_left >= -1) {
-            treeExams.push({ id: 'SEC_' + w.item_id, source: 'section', title: `${g.title}: ${w.title}`, type: w.section_type, goal_id: g.id, item_id: w.item_id, mega_icon: g.mega_icon, mega_title: g.mega_title, date: w.deadline, time: '', notes: '', days_left: w.days_left });
+            treeExams.push({
+              id: 'SEC_' + w.item_id, source: 'section', title: `${g.title}: ${w.title}`, type: w.section_type,
+              goal_id: g.id, item_id: w.item_id, mega_icon: g.mega_icon, mega_title: g.mega_title,
+              date: w.deadline, time: wRng.display || '', start_time: wRng.start, end_time: wRng.end, time_raw: w.exam_time || '',
+              notes: '', days_left: w.days_left
+            });
           }
         }
         if (weekDateMap[w.deadline]) {
           weekDeadlines.push({
-            kind: (w.section_type === 'کوییز' || w.section_type === 'امتحان') ? 'exam' : 'deadline',
-            date: weekDateMap[w.deadline], jalali: w.deadline, time: '', title: w.title, sub: g.title,
-            goal_id: g.id, item_id: w.item_id, color: (w.section_type === 'کوییز' || w.section_type === 'امتحان') ? '#f43f5e' : '#f59e0b'
+            kind: isExSec ? 'exam' : 'deadline',
+            date: weekDateMap[w.deadline], jalali: w.deadline,
+            time: isExSec ? (wRng.display || '') : '',
+            start_time: isExSec ? wRng.start : '',
+            end_time: isExSec ? wRng.end : '',
+            time_raw: isExSec ? (w.exam_time || '') : '',
+            title: w.title, sub: g.title,
+            goal_id: g.id, item_id: w.item_id, color: isExSec ? '#f43f5e' : '#f59e0b'
           });
         }
       });
@@ -4610,16 +4724,25 @@
     const title = document.getElementById('wiTitle').value.trim();
     if (!title) return toast('عنوان گام را بنویس');
 
+    const secType = document.getElementById('wiSecType').value;
+    const exStart = document.getElementById('wiExamStart').value.trim();
+    const exEnd = document.getElementById('wiExamEnd').value.trim();
+    if (exStart && exEnd && exEnd <= exStart) return toast('ساعت پایان امتحان باید بعد از ساعت شروع باشد!');
+    const examTimeStr = (secType === 'امتحان' || secType === 'کوییز') ? formatExamTimeRangeUi(exStart, exEnd) : '';
+
     const itemId = editId || ('WL' + String(Date.now()).slice(-6));
     const goalId = document.getElementById('wiGoal').value;
     const rawTag = document.getElementById('wiTopicTag').value.trim().replace(/^#+/, '').replace(/\s+/g, '_');
     const payload = {
       item_id: itemId, goal_id: goalId, title,
-      section_type: document.getElementById('wiSecType').value,
+      section_type: secType,
       unit: document.getElementById('wiUnit').value.trim() || 'ساعت',
       total_units: Number(document.getElementById('wiTotal').value) || 0,
       est_hours: Number(document.getElementById('wiEstHrs').value) || 0,
       deadline: dl,
+      exam_time: examTimeStr,
+      exam_start: (secType === 'امتحان' || secType === 'کوییز') ? exStart : '',
+      exam_end: (secType === 'امتحان' || secType === 'کوییز') ? exEnd : '',
       grace_days: Number(document.getElementById('wiGraceDays').value) || 0,
       grace_penalty: document.getElementById('wiGracePen').value.trim(),
       topic_tag: rawTag ? ('#' + rawTag) : '',
@@ -4669,7 +4792,7 @@
   }
 
   // ============================================================
-  // 🧭 موتور سبک زندگی + روتین استراحت + چیدمان ۲ میلی‌ثانیه‌ای ترکیبی ۳-قاعده‌ای (v8.2)
+  // 🧭 موتور سبک زندگی + روتین استراحت چندتسکه (اولویت/حداقل-حداکثر/تکرار/چرخش) + چیدمان ۲ms (v8.3)
   // ============================================================
   const UI_LIFESTYLE_PRESETS = {
     early_bird: {
@@ -4680,9 +4803,11 @@
         { id: 'dinner', label: 'شام و استراحت شب', start: '19:00', end: '20:00', enabled: true },
         { id: 'nap', label: 'چرت کوتاه عصر', start: '15:30', end: '16:15', enabled: false }
       ],
-      rest_routines: [
-        { id: 'rr_1', label: 'روتین استراحت شب', start: '21:15', end: '21:55', enabled: false, item_id: '', task_title: 'مطالعه آزاد / کتاب' }
-      ]
+      rest_routines: [{
+        id: 'rr_1', label: 'روتین استراحت شب', start: '21:15', end: '21:55', enabled: false,
+        schedule_type: 'daily', weekdays: [], interval_days: 2, anchor_date: '', month_days: [1], rotate_same_priority: false,
+        tasks: [{ id: 'rt_1', item_id: '', title: 'مطالعه آزاد / کتاب', priority: 'high', min_min: 15, max_min: 40 }]
+      }]
     },
     balanced: {
       preset: 'balanced', label: '☀️ ریتم عادی روزانه',
@@ -4692,9 +4817,11 @@
         { id: 'dinner', label: 'شام و استراحت شب', start: '20:00', end: '21:00', enabled: true },
         { id: 'nap', label: 'چرت کوتاه عصر', start: '16:00', end: '16:45', enabled: false }
       ],
-      rest_routines: [
-        { id: 'rr_1', label: 'روتین استراحت شب', start: '22:30', end: '23:15', enabled: false, item_id: '', task_title: 'مطالعه آزاد / کتاب' }
-      ]
+      rest_routines: [{
+        id: 'rr_1', label: 'روتین استراحت شب', start: '22:30', end: '23:15', enabled: false,
+        schedule_type: 'daily', weekdays: [], interval_days: 2, anchor_date: '', month_days: [1], rotate_same_priority: false,
+        tasks: [{ id: 'rt_1', item_id: '', title: 'مطالعه آزاد / کتاب', priority: 'high', min_min: 15, max_min: 45 }]
+      }]
     },
     night_owl: {
       preset: 'night_owl', label: '🦉 شب‌زنده‌دار / شب‌کار',
@@ -4704,9 +4831,11 @@
         { id: 'dinner', label: 'شام و استراحت', start: '21:00', end: '22:00', enabled: true },
         { id: 'nap', label: 'استراحت عصر', start: '17:30', end: '18:15', enabled: false }
       ],
-      rest_routines: [
-        { id: 'rr_1', label: 'روتین آرامش پیش از خواب', start: '01:15', end: '01:55', enabled: false, item_id: '', task_title: 'مطالعه آزاد / پادکست' }
-      ]
+      rest_routines: [{
+        id: 'rr_1', label: 'روتین آرامش پیش از خواب', start: '01:15', end: '01:55', enabled: false,
+        schedule_type: 'daily', weekdays: [], interval_days: 2, anchor_date: '', month_days: [1], rotate_same_priority: false,
+        tasks: [{ id: 'rt_1', item_id: '', title: 'مطالعه آزاد / پادکست', priority: 'high', min_min: 15, max_min: 40 }]
+      }]
     },
     worker: {
       preset: 'worker', label: '💼 شاغل / کارمند',
@@ -4716,22 +4845,85 @@
         { id: 'dinner', label: 'شام و استراحت', start: '20:00', end: '21:00', enabled: true },
         { id: 'lunch', label: 'ناهار', start: '13:00', end: '14:00', enabled: false }
       ],
-      rest_routines: [
-        { id: 'rr_1', label: 'روتین استراحت شب', start: '22:30', end: '23:15', enabled: false, item_id: '', task_title: 'مطالعه آزاد / کتاب' }
-      ]
+      rest_routines: [{
+        id: 'rr_1', label: 'روتین استراحت شب', start: '22:30', end: '23:15', enabled: false,
+        schedule_type: 'daily', weekdays: [], interval_days: 2, anchor_date: '', month_days: [1], rotate_same_priority: false,
+        tasks: [{ id: 'rt_1', item_id: '', title: 'مطالعه آزاد / کتاب', priority: 'high', min_min: 15, max_min: 45 }]
+      }]
     }
   };
   const PEAK_LABELS_FA = { morning: '🌅 صبح', afternoon: '☀️ ظهر و عصر', evening: '🌆 عصر و شب', night: '🦉 شب‌کاری', morning_evening: '⚖️ صبح و عصر' };
+  const RR_SCHED_LABELS = { daily: 'روزانه', weekly: 'هفتگی', interval: 'چندروزه', monthly: 'ماهانه' };
 
   let LS_DRAFT_BUFFERS = [];
   let LS_DRAFT_REST_ROUTINES = [];
   let LS_DRAFT_PRESET = 'balanced';
 
+  function normalizeRestRoutineUi(r, idx) {
+    const rr = r || {};
+    let tasks = [];
+    if (Array.isArray(rr.tasks)) {
+      tasks = rr.tasks.map((t, ti) => ({
+        id: t.id || ('rt_' + ti),
+        item_id: t.item_id || '',
+        title: t.title || '',
+        priority: ['high', 'medium', 'low'].includes(t.priority) ? t.priority : 'medium',
+        min_min: Math.max(5, Number(t.min_min) || 10),
+        max_min: Math.max(Math.max(5, Number(t.min_min) || 10), Number(t.max_min) || 45)
+      }));
+    } else if (rr.item_id || rr.task_title) {
+      tasks = [{ id: 'rt_0', item_id: rr.item_id || '', title: rr.task_title || rr.label || 'مطالعه آزاد', priority: 'high', min_min: 10, max_min: 60 }];
+    }
+    const mDays = Array.isArray(rr.month_days) && rr.month_days.length ? rr.month_days : [1];
+    return {
+      id: rr.id || ('rr_' + (idx || 0)),
+      label: rr.label || 'روتین استراحت',
+      start: rr.start || '22:00',
+      end: rr.end || '22:45',
+      enabled: Boolean(rr.enabled),
+      schedule_type: ['daily', 'weekly', 'interval', 'monthly'].includes(rr.schedule_type) ? rr.schedule_type : 'daily',
+      weekdays: Array.isArray(rr.weekdays) ? rr.weekdays.slice() : [],
+      interval_days: Math.min(30, Math.max(2, Number(rr.interval_days) || 2)),
+      anchor_date: rr.anchor_date || '',
+      month_days: mDays,
+      rotate_same_priority: Boolean(rr.rotate_same_priority),
+      tasks
+    };
+  }
+
   function getActiveLifestyle() {
-    if (STATE && STATE.lifestyle) return STATE.lifestyle;
-    const localLs = loadLifestyleLocal();
-    if (localLs) return localLs;
-    return { ...UI_LIFESTYLE_PRESETS.balanced, configured: false };
+    const raw = (STATE && STATE.lifestyle) || loadLifestyleLocal() || { ...UI_LIFESTYLE_PRESETS.balanced, configured: false };
+    return {
+      ...raw,
+      rest_routines: (raw.rest_routines || []).map((r, i) => normalizeRestRoutineUi(r, i))
+    };
+  }
+
+  function jalaliToDayNumUi(jy, jm, jd) {
+    const doy = jm <= 6 ? ((jm - 1) * 31 + jd) : (186 + (jm - 7) * 30 + jd);
+    let days = 0;
+    for (let y = 1400; y < jy; y++) days += isJLeap(y) ? 366 : 365;
+    return days + doy;
+  }
+
+  function isRestRoutineActiveTodayUi(rr, todayJObj, todayWeekday) {
+    if (!rr || !rr.enabled) return false;
+    const st = rr.schedule_type || 'daily';
+    if (st === 'daily') return true;
+    if (st === 'weekly') return !rr.weekdays.length || rr.weekdays.includes(todayWeekday);
+    if (st === 'monthly') return (rr.month_days || [1]).includes(todayJObj.jd);
+    if (st === 'interval') {
+      const step = Math.max(2, Number(rr.interval_days) || 2);
+      const tNum = jalaliToDayNumUi(todayJObj.jy, todayJObj.jm, todayJObj.jd);
+      const m = String(rr.anchor_date || '').match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if (m) {
+        const aNum = jalaliToDayNumUi(Number(m[1]), Number(m[2]), Number(m[3]));
+        const diff = tNum - aNum;
+        return diff >= 0 && (diff % step === 0);
+      }
+      return (tNum % step) === 0;
+    }
+    return true;
   }
 
   function renderProfileLifestyleSummary() {
@@ -4740,7 +4932,7 @@
     const ls = getActiveLifestyle();
     const prObj = UI_LIFESTYLE_PRESETS[ls.preset] || UI_LIFESTYLE_PRESETS.balanced;
     const activeBufs = (ls.buffers || []).filter(b => b.enabled).map(b => `${b.label} (${b.start}-${b.end})`).join(' • ');
-    const activeRRs = (ls.rest_routines || []).filter(r => r.enabled).map(r => `${r.task_title || r.label} (${r.start}-${r.end})`).join(' • ');
+    const activeRRs = (ls.rest_routines || []).filter(r => r.enabled).map(r => `${r.label} [${RR_SCHED_LABELS[r.schedule_type] || 'روزانه'} • ${r.start}-${r.end} • ${(r.tasks || []).length} کار]`).join(' • ');
     el.innerHTML =
       `<div>الگو: <b style="color:var(--text);">${escapeHtml(prObj.label)}</b> | بیداری: <b class="ltr" style="color:var(--primary);">${escapeHtml(ls.wake_hhmm)} → ${escapeHtml(ls.sleep_hhmm)}</b></div>` +
       `<div>اوج تمرکز: <b style="color:var(--cyan);">${PEAK_LABELS_FA[ls.peak] || ls.peak}</b> | پارت <b>${ls.block_min}د</b> + استراحت <b>${ls.break_min}د</b></div>` +
@@ -4753,8 +4945,8 @@
     LS_DRAFT_PRESET = ls.preset || 'balanced';
     LS_DRAFT_BUFFERS = (ls.buffers || []).map(b => ({ ...b }));
     LS_DRAFT_REST_ROUTINES = (ls.rest_routines && ls.rest_routines.length)
-      ? ls.rest_routines.map(r => ({ ...r }))
-      : (UI_LIFESTYLE_PRESETS[LS_DRAFT_PRESET] || UI_LIFESTYLE_PRESETS.balanced).rest_routines.map(r => ({ ...r }));
+      ? ls.rest_routines.map((r, i) => normalizeRestRoutineUi(r, i))
+      : (UI_LIFESTYLE_PRESETS[LS_DRAFT_PRESET] || UI_LIFESTYLE_PRESETS.balanced).rest_routines.map((r, i) => normalizeRestRoutineUi(r, i));
     document.getElementById('lsWake').value = ls.wake_hhmm || '08:30';
     document.getElementById('lsSleep').value = ls.sleep_hhmm || '23:30';
     document.getElementById('lsPeak').value = ls.peak || 'morning_evening';
@@ -4773,7 +4965,7 @@
     LS_DRAFT_PRESET = presetKey;
     LS_DRAFT_BUFFERS = p.buffers.map(b => ({ ...b }));
     if (!LS_DRAFT_REST_ROUTINES.some(r => r.enabled)) {
-      LS_DRAFT_REST_ROUTINES = (p.rest_routines || []).map(r => ({ ...r }));
+      LS_DRAFT_REST_ROUTINES = (p.rest_routines || []).map((r, i) => normalizeRestRoutineUi(r, i));
     }
     document.getElementById('lsWake').value = p.wake_hhmm;
     document.getElementById('lsSleep').value = p.sleep_hhmm;
@@ -4811,49 +5003,139 @@
     const box = document.getElementById('lsRestRoutinesList');
     if (!box) return;
     if (!LS_DRAFT_REST_ROUTINES.length) {
-      box.innerHTML = '<div style="font-size:11.5px; color:var(--muted); text-align:center; padding:8px;">بازه استراحتی نداری؛ با «+ بازه استراحت» مثلاً مطالعه کتاب شبانه را تعریف کن.</div>';
+      box.innerHTML = '<div style="font-size:11.5px; color:var(--muted); text-align:center; padding:8px;">بازه استراحتی نداری؛ با «+ بازه استراحت» مثلاً استراحت شب یا استراحت آخر هفته را بساز.</div>';
       return;
     }
     const activeItems = getAllWorkItems().filter(isItemActive);
     box.innerHTML = LS_DRAFT_REST_ROUTINES.map((r, i) => {
-      const opts = `<option value="">-- متن دلخواه پایین --</option>` + activeItems.map(w =>
-        `<option value="${w.item_id}" ${r.item_id === w.item_id ? 'selected' : ''}>${escapeHtml(w.title)} (${escapeHtml(w.goal_title)})</option>`
-      ).join('');
+      let schedExtraHtml = '';
+      if (r.schedule_type === 'weekly') {
+        schedExtraHtml = `<input id="lsRrWd_${i}" type="text" readonly class="picker-field" dir="rtl" value="${escapeHtml((r.weekdays || []).join(','))}" placeholder="انتخاب روزهای هفته..." onclick="openRestRoutineWeekdayPicker(${i})" />`;
+      } else if (r.schedule_type === 'interval') {
+        schedExtraHtml = `<div style="display:grid; grid-template-columns:0.75fr 1.25fr; gap:4px;">
+          <input type="number" min="2" max="30" dir="ltr" value="${r.interval_days || 2}" oninput="LS_DRAFT_REST_ROUTINES[${i}].interval_days=Math.max(2,Number(this.value)||2)" title="هر چند روز؟" placeholder="هر N روز" />
+          <input id="lsRrAnc_${i}" type="text" readonly class="picker-field" dir="ltr" value="${escapeHtml(r.anchor_date || '')}" placeholder="از تاریخ (اختیاری)" onclick="openRestRoutineAnchorPicker(${i})" />
+        </div>`;
+      } else if (r.schedule_type === 'monthly') {
+        schedExtraHtml = `<input type="text" dir="ltr" value="${escapeHtml((r.month_days || [1]).join(','))}" oninput="onRestMonthDaysInput(${i}, this.value)" placeholder="روز ماه (مثلاً 1,15)" />`;
+      } else {
+        schedExtraHtml = `<div style="font-size:10.5px; color:var(--muted); padding-right:4px;">همه روزهای هفته</div>`;
+      }
+
+      const tasksHtml = (r.tasks || []).map((t, ti) => {
+        const opts = `<option value="">-- فعالیت آزاد --</option>` + activeItems.map(w =>
+          `<option value="${w.item_id}" ${t.item_id === w.item_id ? 'selected' : ''}>${escapeHtml(w.title)} (${escapeHtml(w.goal_title)})</option>`
+        ).join('');
+        return `
+          <div class="ls-rr-task-item">
+            <div class="ls-rr-task-r1">
+              <select onchange="onRestTaskItemChange(${i}, ${ti}, this.value)">${opts}</select>
+              <input type="text" dir="rtl" value="${escapeHtml(t.title || '')}" oninput="LS_DRAFT_REST_ROUTINES[${i}].tasks[${ti}].title=this.value" placeholder="عنوان کار (مثلاً کتاب)" />
+              <button class="mini-btn" style="padding:3px 5px; ${ti === 0 ? 'opacity:0.35;' : ''}" title="بالا" ${ti === 0 ? 'disabled' : ''} onclick="moveRestTask(${i}, ${ti}, -1)">↑</button>
+              <button class="mini-btn" style="padding:3px 5px; ${ti === r.tasks.length - 1 ? 'opacity:0.35;' : ''}" title="پایین" ${ti === r.tasks.length - 1 ? 'disabled' : ''} onclick="moveRestTask(${i}, ${ti}, 1)">↓</button>
+              <button class="mini-btn del" style="padding:3px 5px;" onclick="removeRestTask(${i}, ${ti})">✕</button>
+            </div>
+            <div class="ls-rr-task-r2">
+              <select onchange="LS_DRAFT_REST_ROUTINES[${i}].tasks[${ti}].priority=this.value">
+                <option value="high" ${t.priority === 'high' ? 'selected' : ''}>🔴 اولویت بالا</option>
+                <option value="medium" ${t.priority === 'medium' ? 'selected' : ''}>🟠 اولویت متوسط</option>
+                <option value="low" ${t.priority === 'low' ? 'selected' : ''}>🟢 اولویت پایین</option>
+              </select>
+              <input type="number" min="5" max="240" step="5" dir="ltr" value="${t.min_min || 10}" oninput="LS_DRAFT_REST_ROUTINES[${i}].tasks[${ti}].min_min=Math.max(5,Number(this.value)||10)" placeholder="حداقل (دقیقه)" title="حداقل دقیقه (کمتر از این نمی‌گذارد)" />
+              <input type="number" min="5" max="240" step="5" dir="ltr" value="${t.max_min || 45}" oninput="LS_DRAFT_REST_ROUTINES[${i}].tasks[${ti}].max_min=Math.max(5,Number(this.value)||45)" placeholder="حداکثر (دقیقه)" title="حداکثر دقیقه در این بازه" />
+            </div>
+          </div>`;
+      }).join('');
+
       return `
         <div class="ls-rr-card">
           <div class="ls-rr-top">
             <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="LS_DRAFT_REST_ROUTINES[${i}].enabled=this.checked" style="width:16px; height:16px; accent-color:#c084fc;" />
-            <input type="text" dir="rtl" value="${escapeHtml(r.label)}" oninput="LS_DRAFT_REST_ROUTINES[${i}].label=this.value" placeholder="مثلاً استراحت شب" />
+            <input type="text" dir="rtl" value="${escapeHtml(r.label)}" oninput="LS_DRAFT_REST_ROUTINES[${i}].label=this.value" placeholder="نام بازه استراحت" />
             <input id="lsRrS_${i}" type="text" readonly class="picker-field" dir="ltr" value="${escapeHtml(r.start)}" onclick="openTimePicker('lsRrS_${i}', function(){ LS_DRAFT_REST_ROUTINES[${i}].start=document.getElementById('lsRrS_${i}').value; })" />
             <input id="lsRrE_${i}" type="text" readonly class="picker-field" dir="ltr" value="${escapeHtml(r.end)}" onclick="openTimePicker('lsRrE_${i}', function(){ LS_DRAFT_REST_ROUTINES[${i}].end=document.getElementById('lsRrE_${i}').value; })" />
             <button class="mini-btn del" style="padding:4px 6px;" onclick="LS_DRAFT_REST_ROUTINES.splice(${i},1); renderRestRoutinesList();">✕</button>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <select onchange="onRestRoutineItemChange(${i}, this.value)">${opts}</select>
-            <input type="text" dir="rtl" value="${escapeHtml(r.task_title || '')}" oninput="LS_DRAFT_REST_ROUTINES[${i}].task_title=this.value" placeholder="یا نام فعالیت (مثلاً کتاب‌خوانی)" />
+          <div class="ls-rr-sched-row">
+            <select onchange="LS_DRAFT_REST_ROUTINES[${i}].schedule_type=this.value; renderRestRoutinesList();">
+              <option value="daily" ${r.schedule_type === 'daily' ? 'selected' : ''}>🔄 روزانه</option>
+              <option value="weekly" ${r.schedule_type === 'weekly' ? 'selected' : ''}>📅 هفتگی (روزهای خاص)</option>
+              <option value="interval" ${r.schedule_type === 'interval' ? 'selected' : ''}>⏱️ هر چند روز یک‌بار</option>
+              <option value="monthly" ${r.schedule_type === 'monthly' ? 'selected' : ''}>🗓️ ماهانه (روز شمسی)</option>
+            </select>
+            ${schedExtraHtml}
+          </div>
+          <label class="check-row" style="font-size:11px; margin:2px 0; color:var(--muted);">
+            <input type="checkbox" ${r.rotate_same_priority ? 'checked' : ''} onchange="LS_DRAFT_REST_ROUTINES[${i}].rotate_same_priority=this.checked" style="width:14px; height:14px; accent-color:#c084fc;" />
+            <span>🔄 چرخش روزانه بین کارهای هم‌اولویت (به جای تکرار همیشگی مورد اول)</span>
+          </label>
+          <div class="ls-rr-tasks-wrap">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--muted);">
+              <span>کارهای زیرمجموعه (اولویت | حداقل د | حداکثر د):</span>
+              <button class="mini-btn" style="padding:3px 7px; font-size:10.5px;" onclick="addRestTask(${i})">+ افزودن کار</button>
+            </div>
+            ${tasksHtml || '<div style="font-size:11px; color:var(--muted); text-align:center; padding:4px;">کاری اضافه نشده — با «+ افزودن کار» لیستت را بساز.</div>'}
           </div>
         </div>`;
     }).join('');
   }
 
-  function onRestRoutineItemChange(idx, itemId) {
-    LS_DRAFT_REST_ROUTINES[idx].item_id = itemId;
+  function openRestRoutineWeekdayPicker(rrIdx) {
+    openWeekdayPicker('lsRrWd_' + rrIdx, function(val) {
+      LS_DRAFT_REST_ROUTINES[rrIdx].weekdays = val ? val.split(',').map(x => x.trim()).filter(Boolean) : [];
+    });
+  }
+  function openRestRoutineAnchorPicker(rrIdx) {
+    openJalaliPicker('lsRrAnc_' + rrIdx, function(val) {
+      LS_DRAFT_REST_ROUTINES[rrIdx].anchor_date = val || '';
+    });
+  }
+  function onRestMonthDaysInput(rrIdx, raw) {
+    const nums = String(raw || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split(/[,،\s]+/).map(Number).filter(n => n >= 1 && n <= 31);
+    LS_DRAFT_REST_ROUTINES[rrIdx].month_days = nums.length ? nums : [1];
+  }
+  function onRestTaskItemChange(rrIdx, tIdx, itemId) {
+    const t = LS_DRAFT_REST_ROUTINES[rrIdx].tasks[tIdx];
+    t.item_id = itemId;
     if (itemId) {
       const w = getAllWorkItems().find(x => x.item_id === itemId);
-      if (w) LS_DRAFT_REST_ROUTINES[idx].task_title = w.title;
-      LS_DRAFT_REST_ROUTINES[idx].enabled = true;
+      if (w) t.title = w.title;
+      LS_DRAFT_REST_ROUTINES[rrIdx].enabled = true;
       renderRestRoutinesList();
     }
   }
-
+  function addRestTask(rrIdx) {
+    const arr = LS_DRAFT_REST_ROUTINES[rrIdx].tasks;
+    if (arr.length >= 10) return toast('حداکثر ۱۰ کار زیر هر بازه استراحت مجاز است');
+    arr.push({ id: 'rt_' + Date.now().toString().slice(-4), item_id: '', title: '', priority: 'medium', min_min: 10, max_min: 30 });
+    LS_DRAFT_REST_ROUTINES[rrIdx].enabled = true;
+    renderRestRoutinesList();
+  }
+  function removeRestTask(rrIdx, tIdx) {
+    LS_DRAFT_REST_ROUTINES[rrIdx].tasks.splice(tIdx, 1);
+    renderRestRoutinesList();
+  }
+  function moveRestTask(rrIdx, tIdx, dir) {
+    const arr = LS_DRAFT_REST_ROUTINES[rrIdx].tasks;
+    const target = tIdx + dir;
+    if (target < 0 || target >= arr.length) return;
+    const tmp = arr[tIdx]; arr[tIdx] = arr[target]; arr[target] = tmp;
+    renderRestRoutinesList();
+  }
   function addRestRoutineDraft() {
-    if (LS_DRAFT_REST_ROUTINES.length >= 4) return toast('حداکثر ۴ روتین استراحت قابل تعریف است');
-    LS_DRAFT_REST_ROUTINES.push({ id: 'rr_' + Date.now().toString().slice(-4), label: 'روتین استراحت', start: '22:00', end: '22:45', enabled: true, item_id: '', task_title: 'مطالعه کتاب آزاد' });
+    if (LS_DRAFT_REST_ROUTINES.length >= 6) return toast('حداکثر ۶ بازه استراحت قابل تعریف است');
+    const nowG = getServerNowDate(), todayJStr = g2jUi(nowG.getFullYear(), nowG.getMonth() + 1, nowG.getDate()).str;
+    LS_DRAFT_REST_ROUTINES.push({
+      id: 'rr_' + Date.now().toString().slice(-4), label: 'روتین استراحت جدید', start: '22:00', end: '22:45', enabled: true,
+      schedule_type: 'daily', weekdays: [], interval_days: 2, anchor_date: todayJStr, month_days: [1], rotate_same_priority: false,
+      tasks: [{ id: 'rt_1', item_id: '', title: 'مطالعه کتاب آزاد', priority: 'high', min_min: 15, max_min: 45 }]
+    });
     renderRestRoutinesList();
   }
 
   function saveLifestyleUi(andPlanToday) {
     haptic('medium');
+    const cleanRRs = LS_DRAFT_REST_ROUTINES.map((r, i) => normalizeRestRoutineUi(r, i));
     const payload = {
       preset: LS_DRAFT_PRESET,
       configured: true,
@@ -4863,7 +5145,7 @@
       block_min: Number(document.getElementById('lsBlockMin').value) || 75,
       break_min: Number(document.getElementById('lsBreakMin').value) || 15,
       buffers: LS_DRAFT_BUFFERS.map(b => ({ ...b })),
-      rest_routines: LS_DRAFT_REST_ROUTINES.map(r => ({ ...r }))
+      rest_routines: cleanRRs
     };
     STATE.lifestyle = payload;
     saveLifestyleLocal(payload);
@@ -4873,11 +5155,11 @@
     if (andPlanToday) {
       executeClientDayPlanNow();
     } else {
-      toast('🧭 ریتم روزانه و روتین استراحت ذخیره شد ✓');
+      toast('🧭 ریتم روزانه و روتین‌های استراحت ذخیره شدند ✓');
     }
   }
 
-  // دکمه «✨ چیدمان امروز» همیشه ۱-کلیکی و ۲ میلی‌ثانیه‌ای اجرا می‌شود (هرگز مودال ریتم را خودکار باز نمی‌کند!)
+  // دکمه «✨ چیدمان امروز» همیشه ۱-کلیکی و ۲ میلی‌ثانیه‌ای اجرا می‌شود
   function runAutoPlanToday() {
     if (!STATE) return;
     executeClientDayPlanNow();
@@ -4916,6 +5198,8 @@
     const tomorrowIso = (nextDay && nextDay.date) || todayIso;
 
     const nowD = getServerNowDate();
+    const todayJObj = g2jUi(nowD.getFullYear(), nowD.getMonth() + 1, nowD.getDate());
+    const todayWeekday = (todayDay && todayDay.weekday) || ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'][nowD.getDay()];
     const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
 
     const wakePref = hhmmToMin(ls.wake_hhmm || '08:30');
@@ -4925,13 +5209,30 @@
     const nightEndMin = crossesMid ? sleepPref : 0;
 
     let dayStartAbs = wakePref;
+    let keepBeforeMin = 0;
     if (nowMin > wakePref + 20 && nowMin < sleepAbs - 45) {
       dayStartAbs = Math.ceil(nowMin / 15) * 15;
+      keepBeforeMin = nowMin;
     }
 
     let freeSlots = [{ s: dayStartAbs, e: sleepAbs }];
 
-    // ۱) قفل کردن Fixed امروز و بامداد فردا + امتحانات ساعت‌دار
+    // ۱) حفظ کامل پارت‌های قبل از الان و تیک‌خورده‌های امروز + جمع ساعات برنامه‌ریزی‌شده از صبح
+    const nonStudyRe = /نماز|ناهار|شام|استراحت|خواب|روتین|حمام|صبحانه|تنفس|سرویس|مسیر|رمان|سریال/;
+    const keptStudyToday = (STATE.events || []).filter(e => {
+      if (e.date !== todayIso || e.layer === 'Fixed') return false;
+      return e.done || (keepBeforeMin > 0 && hhmmToMin(e.start_time) < keepBeforeMin);
+    });
+    let keptStudyMins = 0;
+    keptStudyToday.forEach(ev => {
+      const sM = hhmmToMin(ev.start_time), eM = hhmmToMin(ev.end_time);
+      if (eM > sM) {
+        if (ev.source !== 'Rest Routine' && ev.color !== 'rest' && !nonStudyRe.test(ev.title)) keptStudyMins += (eM - sM);
+        if (eM > dayStartAbs) freeSlots = subtractSlotsUi(freeSlots, Math.max(dayStartAbs, sM), Math.min(1440, eM + 5));
+      }
+    });
+
+    // ۲) قفل کردن Fixed امروز و بامداد فردا + امتحانات با ساعت شروع و پایان واقعی
     (STATE.events || []).filter(e => e.date === todayIso && e.layer === 'Fixed').forEach(ev => {
       const sM = hhmmToMin(ev.start_time), eM = hhmmToMin(ev.end_time);
       if (eM > sM) freeSlots = subtractSlotsUi(freeSlots, Math.max(0, sM - 10), Math.min(1440, eM + 10));
@@ -4942,12 +5243,14 @@
         if (eM > sM && sM < nightEndMin) freeSlots = subtractSlotsUi(freeSlots, 1440 + Math.max(0, sM - 10), 1440 + eM + 10);
       });
     }
-    (STATE.weekDeadlines || []).filter(x => x.date === todayIso && x.kind === 'exam' && x.time).forEach(ex => {
-      const sM = hhmmToMin(ex.time);
-      freeSlots = subtractSlotsUi(freeSlots, Math.max(0, sM - 15), Math.min(1440, sM + 135));
+    (STATE.weekDeadlines || []).filter(x => x.date === todayIso && x.kind === 'exam' && (x.start_time || x.time)).forEach(ex => {
+      const rng = parseExamTimeRangeUi(ex.time_raw || (ex.start_time ? (ex.start_time + (ex.end_time ? '-' + ex.end_time : '')) : ex.time));
+      if (rng.startMin !== null) {
+        freeSlots = subtractSlotsUi(freeSlots, Math.max(0, rng.startMin - 15), Math.min(1440, (rng.endMin || (rng.startMin + 120)) + 15));
+      }
     });
 
-    // ۲) اعمال بافرهای فعال انتخابی خود کاربر
+    // ۳) اعمال بافرهای فعال انتخابی خود کاربر
     (ls.buffers || []).forEach(buf => {
       if (!buf || !buf.enabled) return;
       let bS = hhmmToMin(buf.start), bE = hhmmToMin(buf.end);
@@ -4956,24 +5259,75 @@
       freeSlots = subtractSlotsUi(freeSlots, bS, bE);
     });
 
-    // ۳) زمان‌بندی «روتین استراحت» طراحی‌شده توسط کاربر (سر ساعت خودش، مستقل از فشار کارها و ظرفیت مطالعه)
+    // ۴) زمان‌بندی «روتین استراحت چندتسکه» با اولویت (بالا→متوسط→پایین)، حداقل/حداکثر دقیقه، تکرار و چرخش
     const scheduled = [];
     const itemById = {};
     getAllWorkItems().forEach(w => { itemById[w.item_id] = w; });
+    const prioFaMap = { high: 'بالا', medium: 'متوسط', low: 'پایین' };
+    const todayDayNum = jalaliToDayNumUi(todayJObj.jy, todayJObj.jm, todayJObj.jd);
 
     (ls.rest_routines || []).forEach(rr => {
-      if (!rr || !rr.enabled) return;
+      if (!isRestRoutineActiveTodayUi(rr, todayJObj, todayWeekday)) return;
       let rS = hhmmToMin(rr.start), rE = hhmmToMin(rr.end);
       if (rE <= rS) rE += 1440;
       if (crossesMid && rS < wakePref && rS < nightEndMin) { rS += 1440; rE += 1440; }
       if (rE <= dayStartAbs) return;
-      const linked = rr.item_id ? itemById[rr.item_id] : null;
-      const rrTitle = linked ? `${linked.title} (${linked.item_id})` : (rr.task_title || rr.label || 'روتین استراحت');
-      scheduled.push({ s: Math.max(dayStartAbs, rS), e: rE, title: rrTitle, notes: rr.label || 'روتین استراحت', isRest: true });
+
+      const wStart = Math.max(dayStartAbs, rS);
+      let rem = rE - wStart;
+      if (rem < 5) return;
+
+      const buckets = { high: [], medium: [], low: [] };
+      (rr.tasks || []).forEach(t => {
+        let tTitle = String(t.title || '').trim();
+        if (t.item_id) {
+          const linked = itemById[t.item_id];
+          if (linked) {
+            if (isItemClosed(linked)) return; // رد شدن خودکار از گام‌های تکمیل یا بایگانی‌شده
+            tTitle = `${linked.title} (${linked.item_id})`;
+          }
+        }
+        if (!tTitle) tTitle = rr.label || 'استراحت';
+        const pr = buckets[t.priority] ? t.priority : 'medium';
+        buckets[pr].push({
+          title: tTitle, priority: pr,
+          min_min: Math.max(5, Number(t.min_min) || 10),
+          max_min: Math.max(5, Number(t.max_min) || 45)
+        });
+      });
+
+      if (rr.rotate_same_priority) {
+        ['high', 'medium', 'low'].forEach(pr => {
+          const arr = buckets[pr];
+          if (arr.length > 1) {
+            const shift = todayDayNum % arr.length;
+            buckets[pr] = arr.slice(shift).concat(arr.slice(0, shift));
+          }
+        });
+      }
+
+      const orderedRest = buckets.high.concat(buckets.medium, buckets.low);
+      if (!orderedRest.length) {
+        scheduled.push({ s: wStart, e: rE, title: rr.label || 'روتین استراحت', notes: 'روتین استراحت', isRest: true });
+      } else {
+        let cur = wStart;
+        orderedRest.forEach(rt => {
+          const minM = Math.max(5, rt.min_min), maxM = Math.max(minM, rt.max_min);
+          if (rem < minM) return;
+          const alloc = Math.min(rem, maxM);
+          scheduled.push({
+            s: cur, e: cur + alloc, title: rt.title,
+            notes: `${rr.label || 'روتین استراحت'} • اولویت ${prioFaMap[rt.priority] || ''}`,
+            isRest: true
+          });
+          cur += alloc;
+          rem -= alloc;
+        });
+      }
       freeSlots = subtractSlotsUi(freeSlots, rS - 5, rE + 5);
     });
 
-    // ۴) دسته‌بندی ترکیبی ۳-قاعده‌ای (فوری‌ها + تغذیه غول‌های سنگین >= 0.5h/روز + بستن یک‌ضرب کارهای کوچک + آبشاری سررسید)
+    // ۵) دسته‌بندی ترکیبی ۳-قاعده‌ای
     const tier1Urgent = [], tier2Giants = [], tier3NearSmall = [], tier4Waterfall = [], tier5Flexible = [];
     (STATE.goals || []).filter(g => g.status === 'فعال').forEach(g => {
       const subs = (g.work_items || []).filter(w => w.status === 'فعال');
@@ -4998,7 +5352,6 @@
 
       entries.forEach(en => {
         const share = (en.daysLeft !== null && en.daysLeft !== undefined && en.daysLeft >= 0) ? +(en.remHrs / Math.max(1, en.daysLeft)).toFixed(2) : 0;
-        // حذف آزمون‌ها و رویدادهای خالیِ دور (>۲۱ روز با سهم ناچیز) از برنامه امروز
         if (en.isEmptyMilestone && en.daysLeft !== null && en.daysLeft > 21 && share < 0.5) return;
 
         const cand = { ...en, dailyShare: share, isHeavy: share >= 0.5 && en.remHrs > 3, isSmall: en.remHrs <= 3 };
@@ -5017,11 +5370,16 @@
     tier4Waterfall.sort((a, b) => (a.daysLeft - b.daysLeft) || (b.dailyShare - a.dailyShare));
     tier5Flexible.sort((a, b) => ((b.weeklyTarget - b.weeklyDone) - (a.weeklyTarget - a.weeklyDone)));
 
-    // ۵) برش به پارت‌های استاندارد کاربر
+    // ۶) برش بازه‌های باقی‌مانده و محاسبه هدف دقیق نسبت به ظرفیت تطبیقی امروز
     const blockMin = Math.min(120, Math.max(30, Number(ls.block_min) || 75));
     const breakMin = Math.min(45, Math.max(5, Number(ls.break_min) || 15));
     const st = STATE.stats || {};
-    const targetMins = Math.round(Math.max(1.5, Math.min(11, st.adaptiveCapacityHrs || st.dailyCapacityHrs || 5)) * 60);
+    const adaptiveCap = st.adaptiveCapacityHrs || st.dailyCapacityHrs || 5;
+    const fullDayTargetMins = Math.round(Math.max(1.5, Math.min(11, adaptiveCap)) * 60);
+    const alreadyCoveredMins = Math.max(Math.round((st.todayActualHrs || 0) * 60), keptStudyMins);
+    const remTargetMins = (fullDayTargetMins - alreadyCoveredMins) >= 45
+      ? (fullDayTargetMins - alreadyCoveredMins)
+      : Math.min(180, blockMin * 2);
 
     const rawChunks = [];
     freeSlots.forEach(sl => {
@@ -5043,13 +5401,13 @@
 
     const orderedSlots = rawChunks.slice().sort((a, b) => (b.isPeak ? 1 : 0) - (a.isPeak ? 1 : 0) || (a.s - b.s));
     const chosenSlots = [];
-    let plannedMins = 0;
-    for (let i = 0; i < orderedSlots.length && plannedMins < targetMins; i++) {
-      const ch = orderedSlots[i], rem = targetMins - plannedMins;
+    let newPlannedMins = 0;
+    for (let i = 0; i < orderedSlots.length && newPlannedMins < remTargetMins; i++) {
+      const ch = orderedSlots[i], rem = remTargetMins - newPlannedMins;
       let useDur = ch.dur;
       if (rem < useDur && rem >= 45) useDur = Math.ceil(rem / 15) * 15;
       chosenSlots.push({ s: ch.s, e: ch.s + useDur, dur: useDur, isPeak: ch.isPeak });
-      plannedMins += useDur;
+      newPlannedMins += useDur;
     }
 
     const usedCount = {};
@@ -5065,12 +5423,12 @@
           }
         }
       }
-    const allOrdered = tier1Urgent.concat(tier2Giants, tier3NearSmall, tier4Waterfall, tier5Flexible);
-    const stillNeeded = allOrdered.filter(c => ((usedCount[c.title] || 0) * blockMin) < (c.remHrs * 60));
-    const fbPool = stillNeeded.length ? stillNeeded : allOrdered;
-    if (!fbPool.length) return null;
-    const minUsed = Math.min.apply(null, fbPool.map(c => usedCount[c.title] || 0));
-    const fb = fbPool.find(c => (usedCount[c.title] || 0) === minUsed) || fbPool[0];
+      const allOrdered = tier1Urgent.concat(tier2Giants, tier3NearSmall, tier4Waterfall, tier5Flexible);
+      const stillNeeded = allOrdered.filter(c => ((usedCount[c.title] || 0) * blockMin) < (c.remHrs * 60));
+      const fbPool = stillNeeded.length ? stillNeeded : allOrdered;
+      if (!fbPool.length) return null;
+      const minUsed = Math.min.apply(null, fbPool.map(c => usedCount[c.title] || 0));
+      const fb = fbPool.find(c => (usedCount[c.title] || 0) === minUsed) || fbPool[0];
       usedCount[fb.title] = (usedCount[fb.title] || 0) + 1;
       return fb;
     };
@@ -5108,28 +5466,35 @@
       };
     });
 
+    // حفظ کامل رویدادهای Fixed + تمام پارت‌های تیک‌خورده و گذشته امروز!
     STATE.events = (STATE.events || []).filter(e => {
       if (e.layer === 'Fixed') return true;
-      if (e.date === todayIso) return false;
-      if (crossesMid && e.date === tomorrowIso && hhmmToMin(e.start_time) < nightEndMin) return false;
+      if (e.date === todayIso) {
+        return e.done || (keepBeforeMin > 0 && hhmmToMin(e.start_time) < keepBeforeMin);
+      }
+      if (crossesMid && e.date === tomorrowIso && !e.done && hhmmToMin(e.start_time) < nightEndMin) return false;
       return true;
     }).concat(newEvents).sort((a, b) => a.start.localeCompare(b.start));
 
-    const plannedHrs = +(plannedMins / 60).toFixed(2);
-    if (plannedHrs >= 0.5 && STATE.stats) {
-      STATE.stats.todayPlannedHrs = plannedHrs;
-      STATE.stats.todayRealizationPct = Math.round(((STATE.stats.todayActualHrs || 0) / plannedHrs) * 100);
+    // مقایسه مجموع برنامه روز (حفظ‌شده + جدید) با ظرفیت تطبیقی امروز تا هرگز درصد نجومی ساخته نشود!
+    const totalDayStudyHrs = +((keptStudyMins + newPlannedMins) / 60).toFixed(2);
+    const effectivePlannedHrs = +Math.max(totalDayStudyHrs, adaptiveCap).toFixed(2);
+    if (effectivePlannedHrs >= 0.5 && STATE.stats) {
+      STATE.stats.todayPlannedHrs = effectivePlannedHrs;
+      STATE.stats.todayRealizationPct = Math.round(((STATE.stats.todayActualHrs || 0) / effectivePlannedHrs) * 100);
     }
 
     const studyCnt = newEvents.filter(x => x.source !== 'Rest Routine').length;
     const restCnt = newEvents.length - studyCnt;
+    const keptNote = keptStudyToday.length ? ' (با حفظ برنامه قبلی)' : '';
     renderWeeklyCalendar(false);
     renderWaterTank();
-    toast(`✨ برنامه امروز (${plannedHrs} ساعت در ${studyCnt} پارت${restCnt ? ` + ${restCnt} استراحت` : ''}) آنی چیده شد!`);
+    toast(`✨ ادامه امروز (${+(newPlannedMins / 60).toFixed(1)}h در ${studyCnt} پارت${restCnt ? ` + ${restCnt} استراحت` : ''}) چیده شد${keptNote}!`);
     enqueueSyncOp('apply_day_plan', {
       payload: {
         date_iso: todayIso, next_day_iso: tomorrowIso, night_end_min: nightEndMin,
-        total_planned_hrs: plannedHrs,
+        keep_before_min: keepBeforeMin,
+        total_planned_hrs: effectivePlannedHrs,
         blocks: newEvents.map(ev => ({
           event_id: ev.event_id, date: ev.date, start_time: ev.start_time, end_time: ev.end_time,
           title: ev.title, notes: ev.notes, source: ev.source, color: ev.color, is_rest: ev.source === 'Rest Routine'
@@ -5140,23 +5505,26 @@
 
   function openGoalModal(editId) {
     const g = editId ? (STATE.goals || []).find(x => x.id === editId) : null;
-    document.getElementById('goalModalTitle').textContent = g ? '✏️ ویرایش هدف / پروژه' : '🎯 هدف / پروژه جدید';
+    document.getElementById('goalModalTitle').textContent = g ? '✏️ ویرایش هدف / درس' : '🎯 هدف / درس جدید';
     document.getElementById('gEditId').value = g ? g.id : '';
     if (g && g.mega_id) document.getElementById('gMega').value = g.mega_id;
     else if (ACTIVE_CAT && ACTIVE_CAT !== 'همه') document.getElementById('gMega').value = ACTIVE_CAT;
     document.getElementById('gTitle').value = g ? g.title : '';
     document.getElementById('gType').value = g ? (g.goal_type || 'درس / امتحان پایان‌ترم') : 'درس / امتحان پایان‌ترم';
     document.getElementById('gDeadline').value = g ? (g.deadline || '') : '';
+    const gRng = g ? parseExamTimeRangeUi(g.exam_time || (g.exam_start ? `${g.exam_start}-${g.exam_end || ''}` : '')) : { start: '', end: '' };
+    document.getElementById('gExamStart').value = (g && (g.exam_start || gRng.start)) || '';
+    document.getElementById('gExamEnd').value = (g && (g.exam_end || (g.exam_time && g.exam_time.includes('-') ? gRng.end : ''))) || '';
     document.getElementById('gTrackMode').value = g ? (g.track_mode || 'deadline') : 'deadline';
     document.getElementById('gWeeklyHrs').value = g ? (g.weekly_target_hrs || 0) : 0;
     document.getElementById('gEst').value = g ? (g.est_hours || 20) : 20;
-    document.getElementById('gExamTime').value = g ? (g.exam_time || '') : '';
     document.getElementById('gGraceDays').value = g ? (g.grace_days || 0) : 0;
     document.getElementById('gGracePen').value = g ? (g.grace_penalty || '') : '';
     document.getElementById('gPrio').value = g ? (g.priority || 'متوسط') : 'متوسط';
     document.getElementById('gPhase').value = g ? (g.phase || 'فاز ۱') : 'فاز ۱';
     document.getElementById('gNotes').value = g ? (g.notes || '') : '';
     document.getElementById('gAdvDetails').open = false;
+    onGoalTypeChange();
     openModal('goalModal');
   }
 
@@ -5166,17 +5534,25 @@
     const title = document.getElementById('gTitle').value.trim();
     if (!title) return toast('عنوان هدف را بنویس');
 
+    const gType = document.getElementById('gType').value;
+    const exStart = document.getElementById('gExamStart').value.trim();
+    const exEnd = document.getElementById('gExamEnd').value.trim();
+    if (exStart && exEnd && exEnd <= exStart) return toast('ساعت پایان امتحان باید بعد از ساعت شروع باشد!');
+    const examTimeStr = (gType === 'درس / امتحان پایان‌ترم' || gType === 'آزمون ماک') ? formatExamTimeRangeUi(exStart, exEnd) : '';
+
     const goalId = editId || ('GL' + String(Date.now()).slice(-6));
     const megaId = document.getElementById('gMega').value;
     const mObj = (STATE.megaGoals || []).find(m => m.mega_id === megaId) || { title: 'عمومی', icon: '🎯', domain: 'academic', color: '#10b981' };
     const payload = {
       id: goalId, mega_id: megaId, title,
-      goal_type: document.getElementById('gType').value,
+      goal_type: gType,
       deadline: dl,
+      exam_time: examTimeStr,
+      exam_start: (gType === 'درس / امتحان پایان‌ترم' || gType === 'آزمون ماک') ? exStart : '',
+      exam_end: (gType === 'درس / امتحان پایان‌ترم' || gType === 'آزمون ماک') ? exEnd : '',
       track_mode: dl ? document.getElementById('gTrackMode').value : (document.getElementById('gTrackMode').value === 'weekly' ? 'weekly' : 'flexible'),
       weekly_target_hrs: Number(document.getElementById('gWeeklyHrs').value) || 0,
       est_hours: Number(document.getElementById('gEst').value) || 15,
-      exam_time: document.getElementById('gExamTime').value.trim(),
       grace_days: Number(document.getElementById('gGraceDays').value) || 0,
       grace_penalty: document.getElementById('gGracePen').value.trim(),
       priority: document.getElementById('gPrio').value,
@@ -5392,11 +5768,12 @@
   function openGoalModalForExam() {
     openGoalModal();
     document.getElementById('gType').value = 'درس / امتحان پایان‌ترم';
-    document.getElementById('gAdvDetails').open = true;
+    onGoalTypeChange();
   }
   function openWorkItemModalForQuiz() {
     openWorkItemModal();
-    document.getElementById('wiSecType').value = 'کوییز';
+    document.getElementById('wiSecType').value = 'امتحان';
+    onWorkItemSecTypeChange();
   }
 
   function reopenWorkItemUi(itemId) {
@@ -5485,7 +5862,8 @@
       }
     });
     if (sum >= 0.5) {
-      STATE.stats.todayPlannedHrs = +sum.toFixed(2);
+      const adpCap = STATE.stats.adaptiveCapacityHrs || STATE.stats.dailyCapacityHrs || 5;
+      STATE.stats.todayPlannedHrs = +Math.max(sum, adpCap).toFixed(2);
       STATE.stats.todayRealizationPct = Math.round(((STATE.stats.todayActualHrs || 0) / STATE.stats.todayPlannedHrs) * 100);
     }
   }
@@ -5617,9 +5995,10 @@
     return m ? g2jUi(Number(m[1]), Number(m[2]), Number(m[3])).str : '';
   }
 
-  let JP_TARGET_ID = '', JP_YEAR = 1405, JP_MONTH = 10, JP_SELECTED = '';
-  function openJalaliPicker(targetInputId) {
+  let JP_TARGET_ID = '', JP_YEAR = 1405, JP_MONTH = 10, JP_SELECTED = '', JP_CB = null;
+  function openJalaliPicker(targetInputId, onDoneCb) {
     JP_TARGET_ID = targetInputId;
+    JP_CB = onDoneCb || null;
     const curVal = (document.getElementById(targetInputId).value || '').trim();
     const nowG = new Date(), todayJ = g2jUi(nowG.getFullYear(), nowG.getMonth() + 1, nowG.getDate());
     const m = curVal.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
@@ -5661,6 +6040,7 @@
     haptic('light');
     if (JP_TARGET_ID) document.getElementById(JP_TARGET_ID).value = jStr;
     closeModal('jalaliPickerModal');
+    if (typeof JP_CB === 'function') JP_CB(jStr);
   }
   function pickJalaliToday() {
     const nowG = new Date();
@@ -5669,6 +6049,7 @@
   function clearJalaliPickerVal() {
     if (JP_TARGET_ID) document.getElementById(JP_TARGET_ID).value = '';
     closeModal('jalaliPickerModal');
+    if (typeof JP_CB === 'function') JP_CB('');
   }
 
   // ============================================================
@@ -5712,9 +6093,10 @@
   // 🗓️ انتخابگر ۷ روزه تکرار هفتگی (Weekday Multi-Select Picker)
   // ============================================================
   const WD_DAYS_LIST = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
-  let WD_TARGET_ID = '', WD_SELECTED = new Set();
-  function openWeekdayPicker(targetInputId) {
+  let WD_TARGET_ID = '', WD_SELECTED = new Set(), WD_CB = null;
+  function openWeekdayPicker(targetInputId, onDoneCb) {
     WD_TARGET_ID = targetInputId;
+    WD_CB = onDoneCb || null;
     const cur = (document.getElementById(targetInputId).value || '').trim();
     WD_SELECTED = new Set(cur ? cur.split(/[,،\s]+/).map(x => x.trim()).filter(Boolean) : []);
     renderWeekdayPickerList();
@@ -5733,13 +6115,16 @@
   }
   function confirmWeekdayPicker() {
     const ordered = WD_DAYS_LIST.filter(d => WD_SELECTED.has(d));
-    if (WD_TARGET_ID) document.getElementById(WD_TARGET_ID).value = ordered.join(',');
+    const joined = ordered.join(',');
+    if (WD_TARGET_ID) document.getElementById(WD_TARGET_ID).value = joined;
     closeModal('weekdayPickerModal');
+    if (typeof WD_CB === 'function') WD_CB(joined);
   }
   function clearWeekdayPicker() {
     WD_SELECTED.clear();
     if (WD_TARGET_ID) document.getElementById(WD_TARGET_ID).value = '';
     closeModal('weekdayPickerModal');
+    if (typeof WD_CB === 'function') WD_CB('');
   }
 
   async function resolveProp(id, approve) {
